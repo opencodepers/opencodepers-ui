@@ -171,13 +171,12 @@ impl Widget for TextInput<'_> {
         let focused = ui.memory(|mem| mem.has_focus(edit_id));
         let hovered = frame.hovered() && ui.is_enabled();
         let border = if self.error {
-            p.danger
-        } else if focused {
+            p.danger_text()
+        } else if focused || hovered {
             p.accent_text
-        } else if hovered {
-            p.border_strong
         } else {
-            p.border
+            // The outline carries 3:1 against the panel and the well.
+            p.border_strong
         };
         ui.painter().rect(
             rect,

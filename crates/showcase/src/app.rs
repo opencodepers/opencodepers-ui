@@ -80,6 +80,16 @@ impl App {
         });
     }
 
+    /// Switch page: 0 workspace, 1 components gallery. Used by `xtask/shots`.
+    pub fn set_page(&mut self, page: usize) {
+        self.page = page;
+    }
+
+    /// The gallery, for tools that reposition it.
+    pub fn gallery_mut(&mut self) -> &mut Gallery {
+        &mut self.gallery
+    }
+
     fn theme(&self) -> Theme {
         let mode = if self.dark { Mode::Dark } else { Mode::Light };
         let mut t = Theme::new(APPS[self.app], mode, Density::ALL[self.density]);

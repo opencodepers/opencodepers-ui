@@ -72,6 +72,12 @@ impl Theme {
         style.spacing.icon_width = m.icon;
         style.animation_time = self.anim(motion::BASE);
         style.interaction.selectable_labels = false;
+        // Solid, slim scroll bars in the palette's own colours.
+        style.spacing.scroll.floating = false;
+        style.spacing.scroll.bar_width = (m.icon * 0.55).clamp(6.0, 10.0);
+        style.spacing.scroll.handle_min_length = 24.0;
+        style.spacing.scroll.bar_inner_margin = 2.0;
+        style.spacing.scroll.bar_outer_margin = 2.0;
 
         let v = &mut style.visuals;
         v.dark_mode = self.mode == Mode::Dark;
@@ -173,22 +179,79 @@ mod tests {
         for accent in [CORE, GROVE, STREAM, MUSLIN] {
             for mode in [Mode::Dark, Mode::Light] {
                 let p = Theme::new(accent, mode, Density::Compact).palette;
-                for (name, fg, bg) in [
+                let danger_text = p.danger_text();
+                // Body and placeholder text: 4.5:1 on every surface it can sit on.
+                let body: &[(&str, Color32, Color32)] = &[
+                    ("text/canvas", p.text, p.canvas),
                     ("text/surface", p.text, p.surface),
                     ("text/control", p.text, p.control),
                     ("text/control hover", p.text, p.control_hover),
+                    ("text/control active", p.text, p.control_active),
+                    ("text/well", p.text, p.well),
+                    ("text/overlay", p.text, p.overlay),
+                    ("text/selection", p.text, p.accent_soft),
+                    ("muted/canvas", p.text_muted, p.canvas),
                     ("muted/surface", p.text_muted, p.surface),
-                    ("muted/control", p.text_muted, p.control),
+                    ("muted/well", p.text_muted, p.well),
+                    ("muted/overlay", p.text_muted, p.overlay),
+                    ("muted/selection", p.text_muted, p.accent_soft),
+                    ("faint/surface", p.text_faint, p.surface),
+                    ("faint/well", p.text_faint, p.well),
+                    ("faint/overlay", p.text_faint, p.overlay),
+                    ("accent text/canvas", p.accent_text, p.canvas),
+                    ("accent text/surface", p.accent_text, p.surface),
+                    ("accent text/well", p.accent_text, p.well),
+                    ("accent text/overlay", p.accent_text, p.overlay),
+                    ("accent text/selection", p.accent_text, p.accent_soft),
                     ("on accent", p.on_accent, p.accent),
                     ("on accent hover", p.on_accent, p.accent_hover),
                     ("on accent active", p.on_accent, p.accent_active),
-                    ("accent text/surface", p.accent_text, p.surface),
-                    ("text/selection", p.text, p.accent_soft),
                     ("on danger", p.on_danger, p.danger),
-                ] {
+                    ("on danger hover", p.on_danger, p.danger_hover),
+                    ("on danger active", p.on_danger, p.danger_active),
+                    ("danger text/surface", danger_text, p.surface),
+                    ("danger text/well", danger_text, p.well),
+                    ("danger text/overlay", danger_text, p.overlay),
+                    ("accent hover text", p.on_accent, p.accent_hover),
+                    ("badge neutral", p.text_muted, p.control),
+                    ("badge accent", p.accent_text, p.accent_soft),
+                    ("banner neutral", p.text, p.control),
+                    ("banner accent", p.text, p.accent_soft),
+                    ("banner danger", p.on_danger, p.danger),
+                ];
+                for &(name, fg, bg) in body {
                     let c = contrast(fg, bg);
-                    assert!(c >= 4.5, "{} {:?} {name}: {c:.2}", accent.name, mode);
+                    assert!(c >= 4.5, "{} {:?} body {name}: {c:.2}", accent.name, mode);
                 }
+                // Large text, icons, focus rings and control outlines: 3:1.
+                let controls: &[(&str, Color32, Color32)] = &[
+                    ("outline/canvas", p.border_strong, p.canvas),
+                    ("outline/surface", p.border_strong, p.surface),
+                    ("outline/well", p.border_strong, p.well),
+                    ("outline/overlay", p.border_strong, p.overlay),
+                    ("focus/canvas", p.accent_text, p.canvas),
+                    ("focus/surface", p.accent_text, p.surface),
+                    ("focus/well", p.accent_text, p.well),
+                    ("focus/overlay", p.accent_text, p.overlay),
+                    ("focus/control", p.accent_text, p.control),
+                    ("focus/control hover", p.accent_text, p.control_hover),
+                    ("focus/control active", p.accent_text, p.control_active),
+                    ("focus/selection", p.accent_text, p.accent_soft),
+                    ("danger text/control", danger_text, p.control),
+                    ("track/well", p.border_strong, p.well),
+                    ("ring on hovered control", p.accent_text, p.control_hover),
+                ];
+                for &(name, fg, bg) in controls {
+                    let c = contrast(fg, bg);
+                    assert!(
+                        c >= 3.0,
+                        "{} {:?} control {name}: {c:.2}",
+                        accent.name,
+                        mode
+                    );
+                }
+                // Accent fill carries white text; that text is the 4.5:1 test.
+                assert!(contrast(p.on_accent, p.accent) >= 4.5);
             }
         }
     }

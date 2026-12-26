@@ -22,13 +22,28 @@ From a local checkout next to your app:
 opencodepers-ui = { path = "../opencodepers-ui/crates/opencodepers-ui" }
 ```
 
-Once this repository is on GitHub (pin a tag or revision for releases):
+From GitHub, pinned to a release tag (recommended):
 
 ```toml
-opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui" }
+opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.2.0" }
 ```
 
+Or track a branch: `git = "https://github.com/opencodepers/opencodepers-ui", branch = "main"`.
+
 Your app must use **egui 0.38**. Two egui versions cannot share widgets.
+Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
+
+## Components
+
+23 components and counting. The 0.2.0 kit has:
+
+| Group | Components |
+|---|---|
+| Actions | `Button`, `IconButton`, `Splitter` |
+| Text | `TextInput`, `NumberInput`, `Slider` |
+| Selection | `Checkbox`, `Toggle`, `Radio` / `RadioGroup`, `Segmented`, `Dropdown`, `Tabs`, `AccentPicker` |
+| Feedback | `Badge`, `ProgressBar`, `Spinner`, `Banner`, `Tooltip` |
+| Panels | `SectionHeader`, `Scroll`, `ListRow`, `Modal`, `ContextMenu` |
 
 ## Use
 
@@ -64,17 +79,30 @@ The only runtime dependency is `egui`.
 
 ## Docs
 
+- [Adoption guide](docs/ADOPTION.md): move an app onto the kit by git tag, step by step
 - [UX guide](docs/ux.md): layout, interaction, wording, accessibility
 - [Typography](docs/typography.md)
 - [Components](docs/components.md): APIs, examples, keyboard behaviour
 - [Theming and density](docs/theming.md)
+- [Changelog](CHANGELOG.md)
+- [Screenshots](docs/shots/showcase/)
 - [Next batch](docs/next-batch.md)
 
 ## Checks
 
 ```sh
-cargo test -p opencodepers-ui
-cargo clippy --all-targets
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked -p opencodepers-ui
+cargo build --locked -p showcase
+```
+
+Screenshots (`docs/shots/showcase/`) come from `xtask/shots`, a standalone
+maintainer tool. It renders headlessly through egui_kittest's wgpu backend
+(CPU adapter; on Linux install `mesa-vulkan-drivers`):
+
+```sh
+cargo run --manifest-path xtask/shots/Cargo.toml -- docs/shots/showcase
 ```
 
 ## Licence

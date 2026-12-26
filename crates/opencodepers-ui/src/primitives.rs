@@ -71,6 +71,19 @@ pub fn key(ui: &Ui, key: Key) -> bool {
     ui.input_mut(|i| i.consume_key(Modifiers::NONE, key))
 }
 
+/// The next enabled index from `from`, stepping by `dir` and wrapping.
+/// Returns `from` when no index is enabled.
+pub fn step_enabled(len: usize, from: usize, dir: isize, enabled: impl Fn(usize) -> bool) -> usize {
+    if len == 0 {
+        return from;
+    }
+    let n = len as isize;
+    (1..=n)
+        .map(|k| (from as isize + dir * k).rem_euclid(n) as usize)
+        .find(|&i| enabled(i))
+        .unwrap_or(from)
+}
+
 /// Coarse (Ctrl/Cmd) or fine (Shift) multiplier for stepping and scrubbing.
 pub fn step_scale(ui: &Ui) -> f64 {
     ui.input(|i| {
@@ -126,14 +139,9 @@ pub fn property_row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R)
 pub fn field_message(ui: &mut Ui, message: &str, error: bool) {
     let theme = ui.theme();
     let color = if error {
-        theme.palette.danger
+        theme.palette.danger_text()
     } else {
         theme.palette.text_muted
-    };
-    let color = if error && theme.palette.surface.r() < 128 {
-        mix(color, Color32::WHITE, 0.4)
-    } else {
-        color
     };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;

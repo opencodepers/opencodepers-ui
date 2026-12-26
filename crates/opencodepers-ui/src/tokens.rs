@@ -55,29 +55,30 @@ pub struct Accent {
     pub name: &'static str,
     /// Filled controls. White text must reach 4.5:1 on it.
     pub fill: u32,
-    /// Accent used as text or a thin line on dark surfaces.
+    /// Accent used as text or a thin line on dark surfaces. Must reach 4.5:1
+    /// on every dark surface, and 3:1 on the hovered control fill.
     pub on_dark: u32,
 }
 
 pub const CORE: Accent = Accent {
     name: "Core",
     fill: 0x1473E6,
-    on_dark: 0x66B0FF,
+    on_dark: 0x94C8FF,
 };
 pub const GROVE: Accent = Accent {
     name: "Grove",
     fill: 0x12805C,
-    on_dark: 0x4FCB9A,
+    on_dark: 0x7CDDB4,
 };
 pub const STREAM: Accent = Accent {
     name: "Stream",
     fill: 0x5C5CE0,
-    on_dark: 0xAAAAFF,
+    on_dark: 0xC0C0FF,
 };
 pub const MUSLIN: Accent = Accent {
     name: "Muslin",
     fill: 0xB8307A,
-    on_dark: 0xFF8FC4,
+    on_dark: 0xFFB0D4,
 };
 
 /// Linear blend in sRGB space. `t` = 0 gives `a`, 1 gives `b`.
@@ -120,10 +121,14 @@ impl Palette {
                 well: rgb(0x262626),
                 overlay: rgb(0x2C2C2C),
                 border: rgb(0x454545),
-                border_strong: rgb(0x6E6E6E),
+                // Control outlines carry 3:1 against every panel surface
+                // (was 0x6E6E6E, 2.5:1 on surface).
+                border_strong: rgb(0x808080),
                 text: rgb(0xEFEFEF),
                 text_muted: rgb(0xC4C4C4),
-                text_faint: rgb(0x8A8A8A),
+                // Placeholder and quiet labels stay at WCAG AA body contrast
+                // on panels, wells and overlays (was 0x8A8A8A, 3.7:1).
+                text_faint: rgb(0x9C9C9C),
                 accent: a,
                 accent_hover,
                 accent_active,
@@ -144,21 +149,37 @@ impl Palette {
                 well: rgb(0xFFFFFF),
                 overlay: rgb(0xFFFFFF),
                 border: rgb(0xD5D5D5),
-                border_strong: rgb(0x8E8E8E),
+                // Control outlines carry 3:1 against every panel surface
+                // (was 0x8E8E8E, 2.5:1 on the canvas).
+                border_strong: rgb(0x7A7A7A),
                 text: rgb(0x222222),
                 text_muted: rgb(0x505050),
-                text_faint: rgb(0x8E8E8E),
+                // Placeholder and quiet labels at WCAG AA body contrast
+                // (was 0x8E8E8E, 3.0:1 on surface).
+                text_faint: rgb(0x6E6E6E),
                 accent: a,
                 accent_hover,
                 accent_active,
                 on_accent: white,
                 accent_soft: mix(rgb(0xF5F5F5), a, 0.14),
-                accent_text: mix(a, black, 0.15),
-                danger: rgb(0xD7373F),
-                danger_hover: rgb(0xC9252D),
-                danger_active: rgb(0xBB121A),
+                accent_text: mix(a, black, 0.18),
+                // Deep enough for error text on light panels and for white
+                // text on the filled danger button (was 0xD7373F, 4.3:1).
+                danger: rgb(0xC9252D),
+                danger_hover: rgb(0xB81F27),
+                danger_active: rgb(0xA81A22),
                 on_danger: white,
             },
+        }
+    }
+
+    /// Error text and icons that sit on a panel surface. On dark surfaces the
+    /// danger fill is lifted until it reaches AA body contrast.
+    pub fn danger_text(&self) -> Color32 {
+        if self.surface.r() < 128 {
+            mix(self.danger, Color32::WHITE, 0.45)
+        } else {
+            self.danger
         }
     }
 }

@@ -1,10 +1,7 @@
 //! The OpenCodePers UI playground: `cargo run -p showcase`.
 //! The same code builds for the browser with `web/build.sh`.
 
-mod app;
-mod gallery;
-mod tree;
-mod workspace;
+use showcase::app;
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
