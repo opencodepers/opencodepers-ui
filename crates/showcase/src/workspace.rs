@@ -1,0 +1,678 @@
+//! A realistic creative-tool layout assembled only from library components.
+
+use crate::tree::{self, Look, TreeParams};
+use eframe::egui::{
+    self, Align, Align2, Color32, Key, KeyboardShortcut, Layout, Modifiers, Panel, Sense, Stroke,
+    pos2, vec2,
+};
+use opencodepers_ui::primitives::{self, Join, property_row};
+use opencodepers_ui::tokens::mix;
+use opencodepers_ui::*;
+
+struct Node {
+    name: String,
+    icon: Icon,
+    visible: bool,
+}
+
+pub struct Workspace {
+    tree: TreeParams,
+    nodes: Vec<Node>,
+    selected: usize,
+    filter: String,
+    tool: usize,
+    inspector_tab: usize,
+    species: usize,
+    bark: usize,
+    lod: usize,
+    preset: String,
+    path: String,
+    grid: bool,
+    wireframe: bool,
+    playing: bool,
+    frame: f64,
+    pub status: String,
+    committed: TreeParams,
+    undo: Vec<TreeParams>,
+    redo: Vec<TreeParams>,
+}
+
+impl Default for Workspace {
+    fn default() -> Self {
+        let node = |name: &str, icon| Node {
+            name: name.into(),
+            icon,
+            visible: true,
+        };
+        Self {
+            tree: TreeParams::default(),
+            nodes: vec![
+                node("English Oak", Icon::Leaf),
+                node("Trunk", Icon::Cube),
+                node("Primary branches", Icon::Layers),
+                node("Twigs", Icon::Layers),
+                node("Leaf cards", Icon::Leaf),
+                node("Ground scatter", Icon::Grid),
+                node("Wind field", Icon::Sliders),
+            ],
+            selected: 0,
+            filter: String::new(),
+            tool: 0,
+            inspector_tab: 0,
+            species: 0,
+            bark: 1,
+            lod: 0,
+            preset: "Autumn hedgerow".into(),
+            path: "exports/oak_01".into(),
+            grid: true,
+            wireframe: false,
+            playing: false,
+            frame: 1.0,
+            status: "Ready".into(),
+            committed: TreeParams::default(),
+            undo: Vec::new(),
+            redo: Vec::new(),
+        }
+    }
+}
+
+const SPECIES: [&str; 8] = [
+    "English Oak",
+    "Silver Birch",
+    "Scots Pine",
+    "Weeping Willow",
+    "Field Maple",
+    "Common Ash",
+    "Hornbeam",
+    "Rowan",
+];
+
+impl Workspace {
+    pub fn show(&mut self, ui: &mut egui::Ui) {
+        let theme = ui.theme();
+        let (p, m) = (theme.palette, theme.metrics);
+        // Each area is its own rounded region with a dark gutter around it.
+        let frame = |margin: i8| {
+            egui::Frame::new()
+                .fill(p.surface)
+                .inner_margin(egui::Margin::same(margin))
+                .outer_margin(egui::Margin::same(1))
+                .corner_radius(4)
+        };
+
+        if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(Modifiers::COMMAND, Key::G)))
+        {
+            self.regrow();
+        }
+        // Tool shortcuts, ignored while a field is being typed into.
+        if !ui.egui_wants_keyboard_input() {
+            for (i, key) in [Key::V, Key::G, Key::R, Key::S].into_iter().enumerate() {
+                if ui.input_mut(|input| input.consume_key(Modifiers::NONE, key)) {
+                    self.tool = i;
+                }
+            }
+        }
+        let command_shift = Modifiers::COMMAND | Modifiers::SHIFT;
+        if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(command_shift, Key::Z))) {
+            self.redo();
+        }
+        if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(Modifiers::COMMAND, Key::Z)))
+        {
+            self.undo();
+        }
+        if self.playing {
+            self.frame = (self.frame + f64::from(ui.input(|i| i.stable_dt)) * 24.0 - 1.0)
+                .rem_euclid(240.0)
+                + 1.0;
+            ui.ctx().request_repaint();
+        }
+
+        Panel::bottom("timeline")
+            .show_separator_line(false)
+            .frame(frame(4))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    let (icon, label) = if self.playing {
+                        (Icon::Pause, "Pause")
+                    } else {
+                        (Icon::Play, "Play")
+                    };
+                    if ui.add(IconButton::new(icon, label)).clicked() {
+                        self.playing = !self.playing;
+                    }
+                    let mut f = self.frame.round();
+                    if ui
+                        .add(
+                            NumberInput::new(&mut f)
+                                .range(1.0..=240.0)
+                                .label("Frame")
+                                .width(m.label_col),
+                        )
+                        .changed()
+                    {
+                        self.frame = f;
+                    }
+                    ui.add(
+                        Slider::new(&mut self.frame, 1.0..=240.0)
+                            .label("Timeline")
+                            .width(ui.available_width()),
+                    );
+                });
+            });
+
+        Panel::left("tools")
+            .resizable(false)
+            .exact_size(m.control + 8.0)
+            .show_separator_line(false)
+            .frame(frame(3))
+            .show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                let tools = [
+                    (Icon::Cursor, "Select", "V"),
+                    (Icon::Move, "Move", "G"),
+                    (Icon::Rotate, "Rotate", "R"),
+                    (Icon::Scale, "Scale", "S"),
+                ];
+                for (i, (icon, label, key)) in tools.into_iter().enumerate() {
+                    if ui
+                        .add(
+                            IconButton::new(icon, label)
+                                .selected(self.tool == i)
+                                .shortcut(key),
+                        )
+                        .clicked()
+                    {
+                        self.tool = i;
+                    }
+                }
+            });
+
+        let side = (m.label_col * 2.2).round();
+        Panel::left("outliner")
+            .default_size(side)
+            .size_range(160.0..=360.0)
+            .show_separator_line(false)
+            .frame(frame(1))
+            .show(ui, |ui| self.outliner(ui));
+        let inspector = (m.label_col * 3.2).round();
+        Panel::right("inspector")
+            .default_size(inspector)
+            .size_range(260.0..=480.0)
+            .show_separator_line(false)
+            .frame(frame(0))
+            .show(ui, |ui| self.inspector(ui));
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(p.canvas)
+                    .outer_margin(egui::Margin::same(1)),
+            )
+            .show(ui, |ui| self.viewport(ui));
+        self.record(ui);
+    }
+
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+    pub fn can_redo(&self) -> bool {
+        !self.redo.is_empty()
+    }
+    pub fn undo(&mut self) {
+        if let Some(previous) = self.undo.pop() {
+            self.redo.push(std::mem::replace(&mut self.tree, previous));
+            self.committed = self.tree.clone();
+            self.status = "Undo".into();
+        }
+    }
+    pub fn redo(&mut self) {
+        if let Some(next) = self.redo.pop() {
+            self.undo.push(std::mem::replace(&mut self.tree, next));
+            self.committed = self.tree.clone();
+            self.status = "Redo".into();
+        }
+    }
+    pub fn toggle_grid(&mut self) {
+        self.grid = !self.grid;
+    }
+    pub fn toggle_wireframe(&mut self) {
+        self.wireframe = !self.wireframe;
+    }
+
+    /// One drag is one undo step: record only once the pointer is released.
+    fn record(&mut self, ui: &egui::Ui) {
+        if self.tree != self.committed && !ui.input(|i| i.pointer.any_down()) {
+            self.undo
+                .push(std::mem::replace(&mut self.committed, self.tree.clone()));
+            self.redo.clear();
+        }
+    }
+
+    pub fn regrow(&mut self) {
+        self.tree.seed = (self.tree.seed * 31.0 + 17.0) % 9973.0;
+        self.status = format!("Grew seed {}", self.tree.seed);
+    }
+
+    fn outliner(&mut self, ui: &mut egui::Ui) {
+        let theme = ui.theme();
+        let (p, m) = (theme.palette, theme.metrics);
+        let mut add = false;
+        SectionHeader::new("Outliner")
+            .fixed()
+            .actions(|ui| add = ui.add(IconButton::new(Icon::Plus, "Add layer")).clicked())
+            .show(ui, |ui| {
+                ui.add(TextInput::search(&mut self.filter).hint("Filter layers"));
+                let q = self.filter.to_lowercase();
+                ui.spacing_mut().item_spacing.y = 1.0;
+                for i in 0..self.nodes.len() {
+                    if !self.nodes[i].name.to_lowercase().contains(&q) {
+                        continue;
+                    }
+                    ui.push_id(i, |ui| {
+                        let (row, _) = ui.allocate_exact_size(
+                            vec2(ui.available_width(), m.control),
+                            Sense::hover(),
+                        );
+                        let pick = ui.interact(row, ui.scope_id().with("row"), Sense::CLICK);
+                        if pick.clicked() {
+                            self.selected = i;
+                        }
+                        if self.selected == i {
+                            ui.painter().rect_filled(row, 3, p.accent_soft);
+                        } else if ui.rect_contains_pointer(row) {
+                            ui.painter().rect_filled(row, 3, p.control);
+                        }
+                        let indent = if i == 0 { 2.0 } else { 12.0 };
+                        let node = &mut self.nodes[i];
+                        let tint = if node.visible {
+                            p.text_muted
+                        } else {
+                            p.text_faint
+                        };
+                        node.icon.paint(
+                            ui.painter(),
+                            pos2(row.left() + indent + m.icon / 2.0, row.center().y),
+                            m.icon - 1.0,
+                            tint,
+                        );
+                        let name = egui::Rect::from_min_max(
+                            pos2(row.left() + indent + m.icon + 2.0, row.top()),
+                            pos2(row.right() - m.control, row.bottom()),
+                        );
+                        ui.scope_builder(egui::UiBuilder::new().max_rect(name), |ui| {
+                            if ui
+                                .add(TextInput::editable(&mut node.name).label("Layer name"))
+                                .clicked()
+                            {
+                                self.selected = i;
+                            }
+                        });
+                        let eye = egui::Rect::from_min_max(
+                            pos2(row.right() - m.control, row.top()),
+                            row.max,
+                        );
+                        let icon = if node.visible { Icon::Eye } else { Icon::Minus };
+                        if ui
+                            .put(
+                                eye,
+                                IconButton::new(icon, if node.visible { "Hide" } else { "Show" }),
+                            )
+                            .clicked()
+                        {
+                            node.visible = !node.visible;
+                        }
+                    });
+                }
+                ui.add_space(m.gap);
+                ui.label(
+                    egui::RichText::new("Double-click a name to rename")
+                        .size(m.font_small)
+                        .color(p.text_muted),
+                );
+            });
+        if add {
+            self.nodes.push(Node {
+                name: format!("Layer {}", self.nodes.len()),
+                icon: Icon::Layers,
+                visible: true,
+            });
+            self.selected = self.nodes.len() - 1;
+        }
+        SectionHeader::new("Preset")
+            .default_open(true)
+            .show(ui, |ui| {
+                ui.add(TextInput::new(&mut self.preset).label("Preset name"));
+                ui.horizontal(|ui| {
+                    if ui.add(Button::new("Save").icon(Icon::Check)).clicked() {
+                        self.status = format!("Saved \u{201c}{}\u{201d}", self.preset);
+                    }
+                    let can_delete = self.selected > 0 && self.selected < self.nodes.len();
+                    if ui
+                        .add_enabled(can_delete, Button::destructive("Delete").icon(Icon::Trash))
+                        .tooltip_with(Tooltip::new("Delete layer").description(
+                            "Removes the selected layer. The species root cannot be deleted.",
+                        ))
+                        .clicked()
+                    {
+                        self.status = format!("Deleted {}", self.nodes.remove(self.selected).name);
+                        self.selected = 0;
+                    }
+                });
+            });
+    }
+
+    fn inspector(&mut self, ui: &mut egui::Ui) {
+        let theme = ui.theme();
+        let (p, m) = (theme.palette, theme.metrics);
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            // Blender's property tab column.
+            egui::Frame::new()
+                .fill(p.canvas)
+                .inner_margin(egui::Margin::same(2))
+                .show(ui, |ui| {
+                    ui.set_min_height(ui.available_height());
+                    let tabs = [
+                        Tab::new("Shape").icon(Icon::Cube),
+                        Tab::new("Foliage").icon(Icon::Leaf),
+                        Tab::new("Export").icon(Icon::Export),
+                    ];
+                    ui.add(Tabs::new(&mut self.inspector_tab, &tabs).vertical());
+                });
+            ui.vertical(|ui| {
+                ui.add_space(3.0);
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing.y = m.gap;
+                        match self.inspector_tab {
+                            0 => self.shape(ui),
+                            1 => self.foliage(ui),
+                            _ => self.export(ui),
+                        }
+                    });
+            });
+        });
+    }
+
+    fn shape(&mut self, ui: &mut egui::Ui) {
+        let t = &mut self.tree;
+        let d = TreeParams::default();
+        let mut reset = false;
+        SectionHeader::new("Species").show(ui, |ui| {
+            ui.add(
+                Dropdown::new("species", &mut self.species, &SPECIES)
+                    .searchable()
+                    .label("Species"),
+            );
+            ui.horizontal(|ui| {
+                let w =
+                    ui.available_width() - ui.theme().metrics.control - ui.spacing().item_spacing.x;
+                ui.add(
+                    NumberInput::new(&mut t.seed)
+                        .inline("Seed")
+                        .range(0.0..=9999.0)
+                        .width(w),
+                );
+                if ui
+                    .add(
+                        IconButton::new(Icon::Shuffle, "New seed")
+                            .variant(ButtonVariant::Secondary),
+                    )
+                    .clicked()
+                {
+                    t.seed = (t.seed * 31.0 + 17.0) % 9973.0;
+                }
+            });
+        });
+        SectionHeader::new("Trunk")
+            .actions(|ui| reset = ui.add(IconButton::new(Icon::Undo, "Reset trunk")).clicked())
+            .show(ui, |ui| {
+                primitives::stack(ui, |ui| {
+                    ui.add(
+                        NumberInput::new(&mut t.height)
+                            .inline("Height")
+                            .range(1.0..=14.0)
+                            .step(0.1)
+                            .decimals(2)
+                            .unit("m")
+                            .default_value(d.height)
+                            .join(Join::Top),
+                    );
+                    ui.add(
+                        NumberInput::new(&mut t.radius)
+                            .inline("Radius")
+                            .range(0.05..=1.2)
+                            .step(0.01)
+                            .decimals(2)
+                            .unit("m")
+                            .default_value(d.radius)
+                            .join(Join::Bottom),
+                    );
+                });
+                property_row(ui, "Bark", |ui| {
+                    ui.add(Dropdown::new(
+                        "bark",
+                        &mut self.bark,
+                        &["Smooth", "Furrowed", "Peeling"],
+                    ))
+                });
+            });
+        if reset {
+            (t.height, t.radius) = (d.height, d.radius);
+        }
+        SectionHeader::new("Branching").show(ui, |ui| {
+            primitives::stack(ui, |ui| {
+                ui.add(
+                    Slider::new(&mut t.levels, 2.0..=7.0)
+                        .inline("Levels")
+                        .default_value(d.levels)
+                        .join(Join::Top),
+                );
+                ui.add(
+                    Slider::new(&mut t.children, 1.0..=3.0)
+                        .inline("Children")
+                        .default_value(d.children)
+                        .join(Join::Middle),
+                );
+                ui.add(
+                    Slider::new(&mut t.spread, 5.0..=80.0)
+                        .inline("Spread")
+                        .unit("\u{b0}")
+                        .default_value(d.spread)
+                        .join(Join::Middle),
+                );
+                ui.add(
+                    Slider::new(&mut t.gravity, -0.4..=0.6)
+                        .inline("Droop")
+                        .step(0.01)
+                        .decimals(2)
+                        .default_value(d.gravity)
+                        .join(Join::Bottom),
+                );
+            });
+        });
+        SectionHeader::new("Wind").show(ui, |ui| {
+            ui.add(Toggle::new(&mut t.wind).label("Animate").checkbox());
+            ui.add_enabled_ui(t.wind, |ui| {
+                ui.add(
+                    Slider::new(&mut t.wind_strength, 0.0..=1.0)
+                        .inline("Strength")
+                        .step(0.01)
+                        .decimals(2)
+                        .default_value(d.wind_strength),
+                );
+            });
+        });
+        egui::Frame::new()
+            .inner_margin(egui::Margin::symmetric(4, 4))
+            .show(ui, |ui| {
+                if ui
+                    .add(Button::primary("Grow tree").shortcut("Ctrl+G").full_width())
+                    .clicked()
+                {
+                    self.regrow();
+                }
+            });
+    }
+
+    fn foliage(&mut self, ui: &mut egui::Ui) {
+        let t = &mut self.tree;
+        let d = TreeParams::default();
+        SectionHeader::new("Leaves").show(ui, |ui| {
+            ui.add(Toggle::new(&mut t.leaves).label("Show leaves").checkbox());
+            ui.add_enabled_ui(t.leaves, |ui| {
+                primitives::stack(ui, |ui| {
+                    ui.add(
+                        Slider::new(&mut t.leaf_size, 0.2..=2.5)
+                            .inline("Size")
+                            .step(0.05)
+                            .decimals(2)
+                            .default_value(d.leaf_size)
+                            .join(Join::Top),
+                    );
+                    ui.add(
+                        Slider::new(&mut t.leaf_density, 0.0..=1.0)
+                            .inline("Density")
+                            .step(0.01)
+                            .decimals(2)
+                            .default_value(d.leaf_density)
+                            .join(Join::Bottom),
+                    );
+                });
+            });
+        });
+        SectionHeader::new("Level of detail").show(ui, |ui| {
+            property_row(ui, "Active LOD", |ui| {
+                ui.add(Dropdown::new(
+                    "lod",
+                    &mut self.lod,
+                    &["LOD0 (full)", "LOD1", "LOD2", "Billboard"],
+                ))
+            });
+        });
+    }
+
+    fn export(&mut self, ui: &mut egui::Ui) {
+        SectionHeader::new("Destination").show(ui, |ui| {
+            let bad = self.path.trim().is_empty() || self.path.contains(' ');
+            property_row(ui, "Path", |ui| {
+                ui.add(TextInput::new(&mut self.path).error(bad))
+            });
+            if bad {
+                primitives::field_message(ui, "Enter a path without spaces.", true);
+            } else {
+                primitives::field_message(ui, "Relative to the project folder.", false);
+            }
+            ui.add_enabled_ui(!bad, |ui| {
+                if ui
+                    .add(
+                        Button::primary("Export mesh")
+                            .icon(Icon::Export)
+                            .full_width(),
+                    )
+                    .clicked()
+                {
+                    self.status = format!("Exported to {}", self.path);
+                }
+            });
+        });
+    }
+
+    fn viewport(&mut self, ui: &mut egui::Ui) {
+        let theme = ui.theme();
+        let (p, m) = (theme.palette, theme.metrics);
+        let rect = ui.available_rect_before_wrap();
+        ui.allocate_rect(rect, Sense::hover());
+        let painter = ui.painter_at(rect);
+        if self.grid {
+            let horizon = rect.bottom() - rect.height() * 0.22;
+            let base = rect.bottom() - rect.height() * 0.08;
+            let line = Stroke::new(1.0, mix(p.canvas, p.border_strong, 0.45));
+            for k in -8..=8 {
+                let k = k as f32;
+                painter.line_segment(
+                    [
+                        pos2(rect.center().x + k * 26.0, horizon),
+                        pos2(rect.center().x + k * 90.0, rect.bottom()),
+                    ],
+                    line,
+                );
+            }
+            for t in [0.0, 0.14, 0.33, 0.6, 1.0] {
+                painter.hline(rect.x_range(), egui::lerp(horizon..=rect.bottom(), t), line);
+            }
+            painter.hline(rect.x_range(), base, Stroke::new(1.0, p.border_strong));
+        }
+        let green = Color32::from_rgb(0x6F, 0x94, 0x55);
+        let look = Look {
+            bark: mix(p.text_muted, Color32::from_rgb(0x7A, 0x5C, 0x46), 0.7),
+            leaf: [
+                mix(green, p.canvas, 0.25),
+                green,
+                mix(green, Color32::from_rgb(0xC9, 0xD9, 0x8B), 0.45),
+            ],
+            wireframe: self.wireframe,
+        };
+        let time = ui.input(|i| i.time) as f32 + self.frame as f32 / 24.0;
+        let stats = if self.nodes.first().is_some_and(|n| n.visible) {
+            tree::draw(&painter, rect, &self.tree, &look, time)
+        } else {
+            painter.text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                "Species layer is hidden",
+                fonts::regular(m.font),
+                p.text_muted,
+            );
+            tree::Stats {
+                branches: 0,
+                leaves: 0,
+            }
+        };
+        if self.tree.wind {
+            ui.ctx().request_repaint();
+        }
+        let info = format!(
+            "{}\n{} branches\n{} leaves\nseed {}",
+            SPECIES[self.species], stats.branches, stats.leaves, self.tree.seed
+        );
+        painter.text(
+            rect.min + vec2(10.0, 8.0),
+            Align2::LEFT_TOP,
+            info,
+            fonts::mono(m.font_small),
+            p.text_muted,
+        );
+
+        let bar = egui::Rect::from_min_size(
+            pos2(rect.right() - m.control * 2.0 - 20.0, rect.top() + 8.0),
+            vec2(m.control * 2.0 + 12.0, m.control + 6.0),
+        );
+        painter.rect(
+            bar,
+            4,
+            p.surface,
+            Stroke::new(1.0, p.border),
+            egui::StrokeKind::Inside,
+        );
+        ui.scope_builder(
+            egui::UiBuilder::new()
+                .max_rect(bar.shrink(3.0))
+                .layout(Layout::left_to_right(Align::Center)),
+            |ui| {
+                if ui
+                    .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
+                    .clicked()
+                {
+                    self.grid = !self.grid;
+                }
+                if ui
+                    .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
+                    .clicked()
+                {
+                    self.wireframe = !self.wireframe;
+                }
+            },
+        );
+    }
+}

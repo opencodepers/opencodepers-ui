@@ -1,0 +1,18 @@
+[package]
+name = "opencodepers-ui"
+description = "OpenCodePers design system and component library for egui desktop apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["bundled-fonts"]
+# Ship Inter and JetBrains Mono inside the library.
+bundled-fonts = []
+
+[dependencies]
+egui.workspace = true
+
+[dev-dependencies]
+egui_kittest = "0.38"
