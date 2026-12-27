@@ -153,6 +153,13 @@
   --op-accent-fill: #bc4c00;
   --op-accent-text: #953800;
 }
+@media (prefers-color-scheme: light) {
+  .op-ui[data-op-accent="openember"][data-op-mode="auto"],
+  [data-op-ui][data-op-accent="openember"][data-op-mode="auto"] {
+    --op-accent-fill: #bc4c00;
+    --op-accent-text: #953800;
+  }
+}
 
 /* Density changes dimensions and spacing, not merely type size. */
 .op-ui[data-op-density="comfortable"], [data-op-ui][data-op-density="comfortable"] {
