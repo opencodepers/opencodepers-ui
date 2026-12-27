@@ -332,8 +332,9 @@ impl Metrics {
 
 /// Corner radii.
 pub mod radius {
-    pub const CONTROL: u8 = 4;
-    pub const OVERLAY: u8 = 4;
+    // Spectrum 2's softer controls, restrained to suit dense desktop editors.
+    pub const CONTROL: u8 = 6;
+    pub const OVERLAY: u8 = 8;
 }
 
 /// Motion durations in seconds. Set `Theme::reduced_motion` to zero them.
