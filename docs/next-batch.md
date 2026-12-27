@@ -11,15 +11,16 @@ spinner, banner and scroll area. See `CHANGELOG.md` and `components.md`.
 Ordered by what apps still hand-build today:
 
 1. Toolbar (grouped buttons with overflow)
-2. Tree view (expand/collapse on top of `ListRow`; the showcase outliner is
-   still hand-made)
-3. Popover / anchored panel
-4. Property inspector helpers (reset-to-default indicator, vector XYZ input)
-5. Toast host (stacked, timed, on top of `Banner`)
-6. Command palette
-7. Data table (sortable columns, virtualised rows on top of `ListRow` and
+2. Popover / anchored panel
+3. Property inspector helpers (reset-to-default indicator, vector XYZ input)
+4. Toast host (stacked, timed, on top of `Banner`)
+5. Command palette
+6. Data table (sortable columns, virtualised rows on top of `ListRow` and
    `Scroll`)
 
 Then: curve editor, timeline, node-editor primitives.
 
-Not started until approved.
+The reusable TreeView now covers hierarchical outliners, disclosure, focus
+navigation and optional per-row visibility. The showcase uses it in the Grove
+workspace; see [components](components.md#tree-view).
+
