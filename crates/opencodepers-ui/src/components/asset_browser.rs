@@ -19,6 +19,7 @@
 use crate::fonts;
 use crate::primitives::{focus_ring, state_fill};
 use crate::theme::ThemeExt;
+use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Icon, IconButton, ListRow, TextInput};
 use egui::{Align2, Color32, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
@@ -141,7 +142,7 @@ impl<'a> AssetBrowser<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> AssetBrowserResponse {
-        let before = self.selected.clone();
+        let before = (*self.selected).clone();
         let browser_id = ui.next_auto_id();
         let theme = ui.theme();
         let metrics = theme.metrics;
@@ -316,7 +317,7 @@ impl<'a> AssetBrowser<'a> {
                                         let name = ui.painter().layout(
                                             item.name.to_owned(),
                                             fonts::semibold(metrics.font_small),
-                                            if selected { palette.text } else { palette.text },
+                                            palette.text,
                                             tile_width - 14.0,
                                         );
                                         ui.painter().galley(
@@ -324,11 +325,15 @@ impl<'a> AssetBrowser<'a> {
                                             name,
                                             palette.text,
                                         );
-                                        let detail = item.detail.unwrap_or(item.kind);
+                                        let detail = item
+                                            .detail
+                                            .map_or_else(|| item.kind.to_owned(), |value| {
+                                                format!("{} · {}", item.kind, value)
+                                            });
                                         ui.painter().text(
                                             pos2(rect.left() + 7.0, rect.bottom() - 8.0),
                                             Align2::LEFT_BOTTOM,
-                                            detail,
+                                            &detail,
                                             fonts::regular(metrics.font_small - 1.0),
                                             palette.text_muted,
                                         );
