@@ -63,6 +63,66 @@ font sizes and spacing. Use sentence case.
 Density changes dimensions and spacing, not just font size. Dense mode must
 never become a way to hide poor layout decisions.
 
+
+## Information-dense editor rules
+
+Creative software needs many controls without making every control equally
+prominent. Use this hierarchy:
+
+1. **Editor boundary:** the region's header, viewport/canvas, optional toolbar,
+   and contextual footer.
+2. **Section:** a collapsible property group with a short title and optional
+   reset or context action.
+3. **Property row:** a stable label column followed by a value/control column.
+4. **Inline detail:** units, ranges, warnings, counts and secondary metadata.
+
+Keep high-frequency controls close to the viewport. Put less-used settings in
+collapsible groups, not in modal dialogs. Avoid large page titles inside the
+workspace once the user is editing.
+
+### 3D inspector conventions
+
+- Use the icon rail for major property contexts: object, modifier, material,
+  world, render and output.
+- Keep the inspector content vertically scrollable; do not shrink the type to
+  fit all properties.
+- Align numeric values and units. Keep axis triplets together as X/Y/Z.
+- Reset actions belong in the relevant section header or beside the value.
+- Show mixed values explicitly when several objects are selected; never imply
+  every object has one identical value when it does not.
+- Use semantic status badges for ready, warning and failed states. Do not use
+  app accent colours for every status.
+- Tables should use stable row identity, aligned numeric columns, restrained
+  row separators and a clear selected row.
+- Show only the most useful live performance metrics in the status area:
+  frame, selected count, memory, render time or GPU time. More detail belongs
+  in a dedicated profiler/editor.
+
+### Editor region anatomy
+
+A useful editor region has a predictable anatomy:
+
+- Header: editor name, context selector and small actions.
+- Toolbar: groups of related commands, with clear separators.
+- Main content: viewport, graph, pattern canvas, table or inspector.
+- Sidebar: optional contextual tools, overlays or secondary controls.
+- Footer: current tool hint, selection summary, playback state or diagnostics.
+
+Not every region needs every part. Do not force a toolbar or footer into a
+small inspector just because the pattern exists.
+
+### Surface and component emphasis
+
+- Canvas and recessed wells are distinct from docked editor surfaces.
+- Docked regions use thin dividers; floating popovers and dialogs get stronger
+  separation and their own elevation.
+- Primary actions are rare. Most toolbar actions should be subtle icon buttons.
+- Selected rows use the accent wash and an explicit selected state.
+- Success, warning and danger use semantic status roles; accent remains the
+  product identity and active selection colour.
+- The 6-point control radius and 8-point overlay radius soften components
+  without turning a dense workspace into a dashboard of pills.
+
 ## Workspace patterns
 
 The library should provide reusable primitives and patterns for:
