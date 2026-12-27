@@ -80,6 +80,7 @@ The only runtime dependency is `egui`.
 ## Docs
 
 - [Adoption guide](docs/ADOPTION.md): move an app onto the kit by git tag, step by step
+- [Design language](docs/design-language.md): Spectrum 2 clarity + Blender workspace principles
 - [UX guide](docs/ux.md): layout, interaction, wording, accessibility
 - [Typography](docs/typography.md)
 - [Components](docs/components.md): APIs, examples, keyboard behaviour
