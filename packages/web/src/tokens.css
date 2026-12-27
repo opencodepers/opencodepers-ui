@@ -56,6 +56,10 @@
   --op-danger-hover: #c9252d;
   --op-danger-active: #bb121a;
   --op-on-danger: #ffffff;
+  --op-node-geometry: #5b9bd5;
+  --op-node-scalar: #d4a54c;
+  --op-node-vector: #61a477;
+  --op-node-colour: #bd6a9b;
   --op-shadow-overlay: 0 8px 24px rgb(0 0 0 / 28%);
   --op-focus-ring: 0 0 0 2px var(--op-canvas), 0 0 0 4px var(--op-accent-text);
 
