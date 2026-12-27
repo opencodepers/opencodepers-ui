@@ -181,9 +181,8 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                         }
                     }
                 } else if response.has_focus() && key(ui, Key::ArrowLeft) {
-                    if let Some(parent_key) = parent {
-                        focus_target = Some(tree_id.with(("ocp-tree-row", parent_key)));
-                    }
+                    focus_target =
+                        parent.map(|parent_key| tree_id.with(("ocp-tree-row", parent_key)));
                 }
 
                 if response.clicked() {
