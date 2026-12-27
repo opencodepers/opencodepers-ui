@@ -19,7 +19,7 @@ use crate::fonts;
 use crate::primitives::{focus_ring, key};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
-use egui::{Align2, Key, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Align2, Key, Rect, Response, Sense, Stroke, Ui, pos2, vec2};
 use std::ops::RangeInclusive;
 
 /// Interpolation metadata for the segment leaving a keyframe.
@@ -55,7 +55,7 @@ impl TimelineKeyframe {
 }
 
 /// One named animation or simulation channel.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct TimelineTrack {
     pub key: String,
     pub label: String,
