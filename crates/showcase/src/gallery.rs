@@ -721,8 +721,7 @@ impl Default for Gallery {
                     .color(egui::Color32::from_rgb(0x6D, 0xA5, 0xD8))
                     .keyframe(TimelineKeyframe::new(1, 1))
                     .keyframe(
-                        TimelineKeyframe::new(2, 48)
-                            .interpolation(KeyframeInterpolation::Bezier),
+                        TimelineKeyframe::new(2, 48).interpolation(KeyframeInterpolation::Bezier),
                     )
                     .keyframe(TimelineKeyframe::new(3, 120)),
                 TimelineTrack::new("growth", "Growth")
@@ -804,19 +803,17 @@ impl Default for Gallery {
             graph_view: GraphCanvasView::default(),
             profiler_selected: Some("frame".into()),
             profiler_frame_ms: vec![
-                8.4, 8.2, 8.7, 9.1, 8.9, 9.4, 10.2, 9.5, 8.8, 9.0, 9.3, 10.1,
-                11.2, 9.8, 10.4, 12.6, 10.8, 9.4, 8.9, 9.6, 10.1, 18.2, 12.4, 9.7,
-                8.8, 9.2, 10.0, 9.1, 8.7, 9.4, 10.2, 11.0,
+                8.4, 8.2, 8.7, 9.1, 8.9, 9.4, 10.2, 9.5, 8.8, 9.0, 9.3, 10.1, 11.2, 9.8, 10.4,
+                12.6, 10.8, 9.4, 8.9, 9.6, 10.1, 18.2, 12.4, 9.7, 8.8, 9.2, 10.0, 9.1, 8.7, 9.4,
+                10.2, 11.0,
             ],
             profiler_gpu_ms: vec![
-                7.2, 7.4, 7.6, 7.5, 7.9, 8.2, 8.1, 8.4, 8.0, 8.7, 9.1, 8.6,
-                10.2, 9.8, 10.4, 14.2, 11.1, 9.5, 8.7, 8.5, 9.0, 12.2, 10.5, 8.8,
-                8.4, 8.9, 9.1, 8.6, 8.2, 8.8, 9.3, 9.0,
+                7.2, 7.4, 7.6, 7.5, 7.9, 8.2, 8.1, 8.4, 8.0, 8.7, 9.1, 8.6, 10.2, 9.8, 10.4, 14.2,
+                11.1, 9.5, 8.7, 8.5, 9.0, 12.2, 10.5, 8.8, 8.4, 8.9, 9.1, 8.6, 8.2, 8.8, 9.3, 9.0,
             ],
             profiler_memory_gb: vec![
-                3.1, 3.1, 3.2, 3.2, 3.3, 3.4, 3.4, 3.5, 3.5, 3.6, 3.6, 3.7,
-                3.8, 3.8, 3.9, 4.0, 4.0, 4.1, 4.1, 4.2, 4.2, 4.3, 4.4, 4.4,
-                4.5, 4.5, 4.6, 4.6, 4.7, 4.8, 4.8, 4.9,
+                3.1, 3.1, 3.2, 3.2, 3.3, 3.4, 3.4, 3.5, 3.5, 3.6, 3.6, 3.7, 3.8, 3.8, 3.9, 4.0,
+                4.0, 4.1, 4.1, 4.2, 4.2, 4.3, 4.4, 4.4, 4.5, 4.5, 4.6, 4.6, 4.7, 4.8, 4.8, 4.9,
             ],
             dock_layout: DockNode::split(
                 DockAxis::Horizontal,
@@ -1243,30 +1240,15 @@ impl Gallery {
             }
             "Profiler panel" => {
                 let metrics = [
-                    ProfileMetric::new(
-                        "frame",
-                        "Frame time",
-                        "ms",
-                        &self.profiler_frame_ms,
-                    )
-                    .warning_at(16.7)
-                    .critical_at(33.3),
-                    ProfileMetric::new(
-                        "gpu",
-                        "GPU time",
-                        "ms",
-                        &self.profiler_gpu_ms,
-                    )
-                    .warning_at(14.0)
-                    .critical_at(25.0),
-                    ProfileMetric::new(
-                        "memory",
-                        "Memory",
-                        "GB",
-                        &self.profiler_memory_gb,
-                    )
-                    .warning_at(8.0)
-                    .critical_at(12.0),
+                    ProfileMetric::new("frame", "Frame time", "ms", &self.profiler_frame_ms)
+                        .warning_at(16.7)
+                        .critical_at(33.3),
+                    ProfileMetric::new("gpu", "GPU time", "ms", &self.profiler_gpu_ms)
+                        .warning_at(14.0)
+                        .critical_at(25.0),
+                    ProfileMetric::new("memory", "Memory", "GB", &self.profiler_memory_gb)
+                        .warning_at(8.0)
+                        .critical_at(12.0),
                 ];
                 let result = ProfilerPanel::new(&metrics, &mut self.profiler_selected)
                     .height(340.0)
@@ -1450,10 +1432,7 @@ impl Gallery {
                 .max_height(260.0)
                 .show(ui);
                 if out.changed {
-                    self.last_command = format!(
-                        "{} animated tracks",
-                        self.timeline_tracks.len(),
-                    );
+                    self.last_command = format!("{} animated tracks", self.timeline_tracks.len(),);
                 }
                 if out.frame_changed {
                     self.timeline_playing = false;
