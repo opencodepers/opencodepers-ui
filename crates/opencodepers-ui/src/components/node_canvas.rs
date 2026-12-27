@@ -174,6 +174,8 @@ pub struct NodeCanvasResponse {
     pub node_removed: Option<String>,
     pub nodes_removed: Vec<String>,
     pub connection_added: Option<GraphConnection>,
+    pub connection_selected: Option<GraphConnection>,
+    pub connection_removed: Option<GraphConnection>,
     pub connection_pending: bool,
     pub view_changed: bool,
 }
@@ -354,6 +356,11 @@ impl<'a> NodeCanvas<'a> {
             ))
         };
 
+        let selected_wire_id = canvas_response.id.with("selected-wire");
+        let mut selected_wire = ui.data(|data| data.get_temp::<GraphConnection>(selected_wire_id));
+        let mut wire_clicked = false;
+        let mut connection_removed = None;
+
         // Draw wires before nodes so nodes and sockets sit above their ends.
         for connection in self.connections.iter() {
             let from = self
@@ -398,8 +405,52 @@ impl<'a> NodeCanvas<'a> {
                 );
                 points.push(position);
             }
-            ui.painter()
-                .add(egui::Shape::line(points, Stroke::new(2.0, color)));
+            for (segment_index, segment) in points.windows(2).enumerate() {
+                let hit_rect = Rect::from_two_pos(segment[0], segment[1]).expand(6.0);
+                let wire_response = ui.interact(
+                    hit_rect,
+                    canvas_response.id.with((
+                        "wire",
+                        connection.from_node.as_str(),
+                        connection.from_port.as_str(),
+                        connection.to_node.as_str(),
+                        connection.to_port.as_str(),
+                        segment_index,
+                    )),
+                    Sense::click(),
+                );
+                wire_response.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        Role::Button,
+                        ui.is_enabled(),
+                        format!(
+                            "Connection {}.{}.{} to {}.{}",
+                            connection.from_node,
+                            connection.from_port,
+                            connection.to_node,
+                            connection.to_port,
+                            segment_index
+                        ),
+                    )
+                });
+                if wire_response.clicked() {
+                    selected_wire = Some(connection.clone());
+                    wire_clicked = true;
+                    ui.data_mut(|data| data.insert_temp(selected_wire_id, connection.clone()));
+                    ui.memory_mut(|memory| memory.request_focus(wire_response.id));
+                }
+                if wire_response.has_focus() && key(ui, Key::Delete) {
+                    connection_removed = Some(connection.clone());
+                }
+            }
+            let is_selected = selected_wire.as_ref() == Some(connection);
+            ui.painter().add(egui::Shape::line(
+                points,
+                Stroke::new(
+                    if is_selected { 3.0 } else { 2.0 },
+                    if is_selected { palette.accent_text } else { color },
+                ),
+            ));
         }
 
         let mut node_moved = false;
@@ -588,8 +639,10 @@ impl<'a> NodeCanvas<'a> {
             focus_ring(ui, &node_response, rect.shrink(1.0));
         }
 
-        if canvas_response.clicked() && !node_clicked {
+        if canvas_response.clicked() && !node_clicked && !wire_clicked {
             *self.selected = None;
+            selected_wire = None;
+            ui.data_mut(|data| data.remove::<GraphConnection>(selected_wire_id));
             *self.pending = None;
             if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
                 selected_nodes.clear();
@@ -694,6 +747,12 @@ impl<'a> NodeCanvas<'a> {
                     canvas_rect.height() * 0.5 - center[1] * self.view.zoom,
                 ];
             }
+        }
+
+        if let Some(removed_connection) = connection_removed.as_ref() {
+            self.connections.retain(|connection| connection != removed_connection);
+            ui.data_mut(|data| data.remove::<GraphConnection>(selected_wire_id));
+            selected_wire = None;
         }
 
         if let Some(removed) = node_removed.as_deref() {
@@ -854,6 +913,8 @@ impl<'a> NodeCanvas<'a> {
             node_removed: nodes_removed.first().cloned(),
             nodes_removed,
             connection_added,
+            connection_selected: selected_wire,
+            connection_removed,
             connection_pending: self.pending.is_some(),
             view_changed,
         }
