@@ -231,11 +231,11 @@ impl<'a> Timeline<'a> {
                 .circle_filled(pos2(x, rect.top() + 9.0), 3.0, p.warning_text);
         }
 
-        if ruler.clicked() || ruler.dragged() {
-            if let Some(pointer) = ruler.interact_pointer_pos() {
-                let fraction = ((pointer.x - rect.left()) / rect.width()).clamp(0.0, 1.0);
-                *self.frame = frame_from_fraction(start, end, fraction);
-            }
+        if (ruler.clicked() || ruler.dragged())
+            && let Some(pointer) = ruler.interact_pointer_pos()
+        {
+            let fraction = ((pointer.x - rect.left()) / rect.width()).clamp(0.0, 1.0);
+            *self.frame = frame_from_fraction(start, end, fraction);
         }
         if ruler.hovered() || ruler.dragged() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
