@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **39 reusable component families**. Widgets are added
+The library currently exposes **40 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -212,6 +212,30 @@ form-like options.
 
 Use radio groups for visible choices and Segmented for compact mutually
 exclusive modes.
+
+### EditorTabBar
+
+    let mut editors = vec![
+        EditorTab::new("viewport", "Viewport").icon(Icon::Cube),
+        EditorTab::new("outliner", "Outliner").icon(Icon::Layers),
+        EditorTab::new("shader", "Shader Editor").icon(Icon::Grid),
+    ];
+    let mut active = Some("viewport".to_owned());
+
+    let result = EditorTabBar::new(&mut editors, &mut active).show(ui);
+    if result.add_clicked {
+        open_editor_picker();
+    }
+    if let Some(key) = result.closed {
+        close_editor(&key);
+    }
+
+A draggable editor tab strip with active state, optional icons, close buttons
+and an app-owned add action. Drag tabs to reorder them; close returns the
+stable editor key so the app can dispose of the correct editor instance. The
+plus button only signals the request to add an editor; the app owns the picker,
+panel content, editor lifecycle and workspace persistence. Tabs without
+.closeable(false) can be kept pinned.
 
 ### Tabs
 
