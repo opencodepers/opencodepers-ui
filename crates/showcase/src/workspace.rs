@@ -6,10 +6,12 @@ use eframe::egui::{
     pos2, vec2,
 };
 use opencodepers_ui::primitives::{self, Join, property_row};
+use opencodepers_ui::{TreeNode, TreeView};
 use opencodepers_ui::tokens::mix;
 use opencodepers_ui::*;
 
 struct Node {
+    key: &'static str,
     name: String,
     icon: Icon,
     visible: bool,
@@ -39,7 +41,8 @@ pub struct Workspace {
 
 impl Default for Workspace {
     fn default() -> Self {
-        let node = |name: &str, icon| Node {
+        let node = |key: &'static str, name: &str, icon| Node {
+            key,
             name: name.into(),
             icon,
             visible: true,
@@ -47,13 +50,13 @@ impl Default for Workspace {
         Self {
             tree: TreeParams::default(),
             nodes: vec![
-                node("English Oak", Icon::Leaf),
-                node("Trunk", Icon::Cube),
-                node("Primary branches", Icon::Layers),
-                node("Twigs", Icon::Layers),
-                node("Leaf cards", Icon::Leaf),
-                node("Ground scatter", Icon::Grid),
-                node("Wind field", Icon::Sliders),
+                node("oak", "English Oak", Icon::Leaf),
+                node("trunk", "Trunk", Icon::Cube),
+                node("branches", "Primary branches", Icon::Layers),
+                node("twigs", "Twigs", Icon::Layers),
+                node("leaf-cards", "Leaf cards", Icon::Leaf),
+                node("ground-scatter", "Ground scatter", Icon::Grid),
+                node("wind-field", "Wind field", Icon::Sliders),
             ],
             selected: 0,
             filter: String::new(),
@@ -261,77 +264,60 @@ impl Workspace {
             .actions(|ui| add = ui.add(IconButton::new(Icon::Plus, "Add layer")).clicked())
             .show(ui, |ui| {
                 ui.add(TextInput::search(&mut self.filter).hint("Filter layers"));
-                let q = self.filter.to_lowercase();
-                ui.spacing_mut().item_spacing.y = 1.0;
-                for i in 0..self.nodes.len() {
-                    if !self.nodes[i].name.to_lowercase().contains(&q) {
-                        continue;
-                    }
-                    ui.push_id(i, |ui| {
-                        let (row, _) = ui.allocate_exact_size(
-                            vec2(ui.available_width(), m.control),
-                            Sense::hover(),
-                        );
-                        let pick = ui.interact(row, ui.scope_id().with("row"), Sense::CLICK);
-                        if pick.clicked() {
-                            self.selected = i;
-                        }
-                        if self.selected == i {
-                            ui.painter().rect_filled(row, 3, p.accent_soft);
-                        } else if ui.rect_contains_pointer(row) {
-                            ui.painter().rect_filled(row, 3, p.control);
-                        }
-                        let indent = if i == 0 { 2.0 } else { 12.0 };
-                        let node = &mut self.nodes[i];
-                        let tint = if node.visible {
-                            p.text_muted
+                let query = self.filter.to_lowercase();
+                let mut selected_key = self.nodes.get(self.selected).map(|node| node.key.to_owned());
+                let mut tree_nodes: Vec<TreeNode<'_>> = self
+                    .nodes
+                    .iter_mut()
+                    .enumerate()
+                    .filter(|(index, node)| {
+                        *index == 0 || node.name.to_lowercase().contains(&query)
+                    })
+                    .map(|(index, node)| {
+                        let item = TreeNode::new(node.key, &node.name)
+                            .icon(node.icon)
+                            .detail(if index == 0 { "Species" } else { "Layer" })
+                            .visibility(&mut node.visible);
+                        if index == 0 {
+                            item.expanded(true)
                         } else {
-                            p.text_faint
-                        };
-                        node.icon.paint(
-                            ui.painter(),
-                            pos2(row.left() + indent + m.icon / 2.0, row.center().y),
-                            m.icon - 1.0,
-                            tint,
-                        );
-                        let name = egui::Rect::from_min_max(
-                            pos2(row.left() + indent + m.icon + 2.0, row.top()),
-                            pos2(row.right() - m.control, row.bottom()),
-                        );
-                        ui.scope_builder(egui::UiBuilder::new().max_rect(name), |ui| {
-                            if ui
-                                .add(TextInput::editable(&mut node.name).label("Layer name"))
-                                .clicked()
-                            {
-                                self.selected = i;
-                            }
-                        });
-                        let eye = egui::Rect::from_min_max(
-                            pos2(row.right() - m.control, row.top()),
-                            row.max,
-                        );
-                        let icon = if node.visible { Icon::Eye } else { Icon::Minus };
-                        if ui
-                            .put(
-                                eye,
-                                IconButton::new(icon, if node.visible { "Hide" } else { "Show" }),
-                            )
-                            .clicked()
-                        {
-                            node.visible = !node.visible;
+                            item.parent("oak")
                         }
+                    })
+                    .collect();
+                TreeView::new(&mut tree_nodes, &mut selected_key).show(ui);
+                drop(tree_nodes);
+
+                if let Some(key) = selected_key {
+                    if let Some(index) = self.nodes.iter().position(|node| node.key == key) {
+                        self.selected = index;
+                    }
+                }
+
+                if let Some(node) = self.nodes.get_mut(self.selected) {
+                    property_row(ui, "Name", |ui| {
+                        ui.add(TextInput::editable(&mut node.name))
                     });
                 }
                 ui.add_space(m.gap);
                 ui.label(
-                    egui::RichText::new("Double-click a name to rename")
+                    egui::RichText::new(format!("{} layers  ·  Double-click a name to rename", self.nodes.len()))
                         .size(m.font_small)
                         .color(p.text_muted),
                 );
             });
         if add {
+            let next = self.nodes.len();
+            let key = match next {
+                7 => "layer-07",
+                8 => "layer-08",
+                9 => "layer-09",
+                10 => "layer-10",
+                _ => "layer-new",
+            };
             self.nodes.push(Node {
-                name: format!("Layer {}", self.nodes.len()),
+                key,
+                name: format!("Layer {next}"),
                 icon: Icon::Layers,
                 visible: true,
             });
@@ -343,7 +329,7 @@ impl Workspace {
                 ui.add(TextInput::new(&mut self.preset).label("Preset name"));
                 ui.horizontal(|ui| {
                     if ui.add(Button::new("Save").icon(Icon::Check)).clicked() {
-                        self.status = format!("Saved \u{201c}{}\u{201d}", self.preset);
+                        self.status = format!("Saved “{}”", self.preset);
                     }
                     let can_delete = self.selected > 0 && self.selected < self.nodes.len();
                     if ui
