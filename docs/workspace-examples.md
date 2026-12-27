@@ -142,8 +142,9 @@ without covering the simulation. Use Timeline for frame scrubbing and cache
 markers, CurveEditor for buoyancy and dissipation profiles, and ColorRampEditor
 for temperature-to-colour, flame and smoke transfer ramps;
 use ToastHost for bake progress outcomes, cache failures and
-persistent warnings. Use the shared StatusBar for frame, cache state, memory
-and GPU time; use badges for success and warning states.
+persistent warnings. Use the shared StatusBar for frame, cache state and concise memory/GPU
+readouts. Use ProfilerPanel for recent frame time, GPU time, memory histories
+and threshold breaches; use badges for success and warning states.
 
 
 
