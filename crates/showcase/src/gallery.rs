@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 40] = [
+const PAGES: [Page; 41] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -235,6 +235,31 @@ Popover::new(&trigger)
 if out.stops_changed {
     update_material_ramp(&stops);
 }"#,
+    },
+    Page {
+        name: "Dock space",
+        icon: Icon::Grid,
+        about: "A nested editor workspace with resizable splits and tabbed regions, designed for multi-panel creative applications.",
+        keys: &[
+            ("Drag split handles", "Resize editor regions"),
+            ("Click a tab", "Switch the active editor"),
+            ("Drag a tab", "Reorder tabs in its region"),
+            ("Close", "Request app-owned panel removal"),
+        ],
+        code: r#"let mut layout = DockNode::split(
+    DockAxis::Horizontal,
+    0.22,
+    DockNode::stack(vec![EditorTab::new("outliner", "Outliner")]),
+    DockNode::split(
+        DockAxis::Vertical,
+        0.72,
+        DockNode::stack(vec![EditorTab::new("viewport", "Viewport")]),
+        DockNode::stack(vec![EditorTab::new("timeline", "Timeline")]),
+    ),
+);
+let result = DockSpace::new(&mut layout).show(ui, |panel, ui| {
+    draw_editor(panel, ui);
+});"#,
     },
     Page {
         name: "Editor tabs",
@@ -524,7 +549,7 @@ const GROUPS: [(&str, usize); 7] = [
     ("Inputs", 6),
     ("Selection", 5),
     ("Appearance", 2),
-    ("Layout", 12),
+    ("Layout", 13),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -591,6 +616,7 @@ pub struct Gallery {
     graph_multi_selected: Vec<String>,
     graph_pending: Option<GraphEndpoint>,
     graph_view: GraphCanvasView,
+    dock_layout: DockNode,
 }
 
 impl Default for Gallery {
@@ -700,6 +726,34 @@ impl Default for Gallery {
             graph_multi_selected: vec!["subdivide".into()],
             graph_pending: None,
             graph_view: GraphCanvasView::default(),
+            dock_layout: DockNode::split(
+                DockAxis::Horizontal,
+                0.2,
+                DockNode::stack(vec![
+                    EditorTab::new("outliner", "Outliner").icon(Icon::Layers),
+                    EditorTab::new("assets", "Assets").icon(Icon::Cube),
+                ]),
+                DockNode::split(
+                    DockAxis::Horizontal,
+                    0.74,
+                    DockNode::split(
+                        DockAxis::Vertical,
+                        0.72,
+                        DockNode::stack(vec![
+                            EditorTab::new("viewport", "Viewport").icon(Icon::Cube),
+                            EditorTab::new("graph", "Node Graph").icon(Icon::Layers),
+                        ]),
+                        DockNode::stack(vec![
+                            EditorTab::new("timeline", "Timeline").icon(Icon::Play),
+                            EditorTab::new("console", "Console"),
+                        ]),
+                    ),
+                    DockNode::stack(vec![
+                        EditorTab::new("inspector", "Inspector").icon(Icon::Sliders),
+                        EditorTab::new("materials", "Materials").icon(Icon::Leaf),
+                    ]),
+                ),
+            ),
         }
     }
 }
@@ -860,7 +914,10 @@ impl Gallery {
         });
 
         // A dialog and typography have nothing to compare side by side.
-        if matches!(page.name, "Command palette" | "Toast host" | "Node canvas") {
+        if matches!(
+            page.name,
+            "Command palette" | "Toast host" | "Node canvas" | "Dock space"
+        ) {
             card(ui, "Live example", |ui| self.sample(ui));
         } else if !matches!(page.name, "Modal" | "Typography") {
             card(ui, "Density", |ui| {
@@ -1086,6 +1143,83 @@ impl Gallery {
             }
             "Color input" => {
                 ui.add(ColorInput::new(&mut self.color).label("Base colour"));
+            }
+            "Dock space" => {
+                let result = DockSpace::new(&mut self.dock_layout)
+                    .height(520.0)
+                    .min_panel_size(112.0)
+                    .show(ui, |panel, ui| match panel {
+                        "outliner" => {
+                            ui.label("SCENE");
+                            ui.add(ListRow::new("English Oak").icon(Icon::Tree).selected(true));
+                            ui.add(ListRow::new("Ground").icon(Icon::Grid));
+                            ui.add(ListRow::new("Wind").icon(Icon::Sliders));
+                        }
+                        "assets" => {
+                            ui.label("ASSET LIBRARY");
+                            ui.add(ListRow::new("Oak Bark").icon(Icon::Leaf).detail("Material"));
+                            ui.add(ListRow::new("Leaf Card").icon(Icon::Layers).detail("Geometry"));
+                        }
+                        "viewport" => {
+                            ui.centered_and_justified(|ui| {
+                                ui.label(
+                                    egui::RichText::new("3D VIEWPORT")
+                                        .color(ui.theme().palette.text_muted),
+                                );
+                            });
+                        }
+                        "graph" => {
+                            ui.label("PROCEDURAL GRAPH");
+                            ui.add(ListRow::new("Mesh → Subdivide").icon(Icon::Layers));
+                            ui.add(ListRow::new("Wind → Scene Output").icon(Icon::Play));
+                        }
+                        "timeline" => {
+                            let markers = [
+                                TimelineMarker::new(1, "Start"),
+                                TimelineMarker::new(48, "Growth"),
+                                TimelineMarker::new(120, "End"),
+                            ];
+                            Timeline::new(
+                                &mut self.timeline_frame,
+                                &mut self.timeline_playing,
+                                1..=120,
+                            )
+                            .markers(&markers)
+                            .show(ui);
+                        }
+                        "console" => {
+                            ui.label("Build completed · 0 warnings");
+                            ui.label("Viewport cache updated");
+                        }
+                        "inspector" => {
+                            ui.label("TRANSFORM");
+                            ui.add(
+                                VectorInput::new(&mut self.vector)
+                                    .label("Location")
+                                    .unit("m")
+                                    .step(0.01)
+                                    .decimals(2),
+                            );
+                        }
+                        "materials" => {
+                            ui.label("MATERIALS");
+                            ui.add(ColorInput::new(&mut self.color).label("Leaf colour"));
+                        }
+                        _ => {
+                            ui.label("Unknown editor");
+                        }
+                    });
+                if let Some(closed) = result.closed_panels.first() {
+                    self.last_command = format!("Closed panel {closed}");
+                } else if result.reordered {
+                    self.last_command = "Reordered workspace tabs".into();
+                } else if result.add_clicked {
+                    self.last_command = "Choose an editor to add to this workspace".into();
+                }
+                ui.horizontal(|ui| {
+                    ui.add(Badge::new(format!("{} active editors", result.active_panels.len())));
+                    ui.add(Badge::new("Nested split layout").tone(BadgeTone::Accent));
+                });
             }
             "Editor tabs" => {
                 let result =
@@ -1869,6 +2003,16 @@ impl Gallery {
                         Dropdown::new("off", &mut self.choice.clone(), &options)
                             .label("Disabled noise"),
                     );
+                });
+            }
+            "Dock space" => {
+                row(ui, "Workspace structure", |ui| {
+                    ui.add(Badge::new("Nested splits"));
+                    ui.add(Badge::new("Tabbed regions"));
+                    ui.add(Badge::new("Resizable panels").tone(BadgeTone::Accent));
+                });
+                row(ui, "App-owned content", |ui| {
+                    ui.label("The layout stores panel IDs; each application draws its own editors.");
                 });
             }
             "Editor tabs" => {
