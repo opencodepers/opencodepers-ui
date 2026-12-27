@@ -20,9 +20,7 @@ use crate::primitives::{focus_ring, hint, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Icon, fonts};
-use egui::{
-    Align2, Id, Key, Rect, Response, Role, Sense, Ui, Widget, WidgetInfo, pos2, vec2,
-};
+use egui::{Align2, Id, Key, Rect, Response, Role, Sense, Ui, Widget, WidgetInfo, pos2, vec2};
 
 /// One row in a tree. Nodes are kept in display order and reference their
 /// parent by key, which makes it straightforward to build from app data.
@@ -77,10 +75,7 @@ pub struct TreeView<'nodes, 'data> {
 }
 
 impl<'nodes, 'data> TreeView<'nodes, 'data> {
-    pub fn new(
-        nodes: &'nodes [TreeNode<'data>],
-        selected: &'nodes mut Option<String>,
-    ) -> Self {
+    pub fn new(nodes: &'nodes [TreeNode<'data>], selected: &'nodes mut Option<String>) -> Self {
         Self { nodes, selected }
     }
 
@@ -154,10 +149,8 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 let depth = Self::depth(self.nodes, index);
                 let was_selected = self.selected.as_deref() == Some(node_key);
 
-                let (rect, _) = ui.allocate_exact_size(
-                    vec2(ui.available_width(), m.control),
-                    Sense::hover(),
-                );
+                let (rect, _) =
+                    ui.allocate_exact_size(vec2(ui.available_width(), m.control), Sense::hover());
                 let row_id = tree_id.with(("ocp-tree-row", node_key));
                 let response = ui.interact(rect, row_id, Sense::click());
                 response.widget_info(|| {
@@ -240,7 +233,11 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     }
                     let mut x = arrow_rect.right() + 2.0;
                     if let Some(icon) = icon {
-                        let tint = if selected { p.accent_text } else { p.text_muted };
+                        let tint = if selected {
+                            p.accent_text
+                        } else {
+                            p.text_muted
+                        };
                         icon.paint(
                             ui.painter(),
                             pos2(x + m.icon / 2.0, rect.center().y),
@@ -261,7 +258,11 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     }
                     let text_end = rect.right()
                         - m.pad
-                        - if detail.is_some() { m.label_col.min(48.0) } else { 0.0 };
+                        - if detail.is_some() {
+                            m.label_col.min(48.0)
+                        } else {
+                            0.0
+                        };
                     let text_rect = Rect::from_min_max(
                         pos2(x, rect.top()),
                         pos2(text_end.max(x), rect.bottom()),
@@ -269,12 +270,20 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     let galley = ui.painter().layout_no_wrap(
                         label.to_owned(),
                         fonts::regular(m.font),
-                        if ui.is_enabled() { p.text } else { p.text_faint },
+                        if ui.is_enabled() {
+                            p.text
+                        } else {
+                            p.text_faint
+                        },
                     );
                     ui.painter().with_clip_rect(text_rect).galley(
                         pos2(x, rect.center().y - galley.size().y / 2.0),
                         galley,
-                        if ui.is_enabled() { p.text } else { p.text_faint },
+                        if ui.is_enabled() {
+                            p.text
+                        } else {
+                            p.text_faint
+                        },
                     );
                     focus_ring(ui, &response, rect.shrink(1.0));
                 }
@@ -286,12 +295,10 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                             self.nodes[visible_rows[(position + 1) % visible_rows.len()]].key,
                         )));
                     } else if key(ui, Key::ArrowUp) && !visible_rows.is_empty() {
-                        let previous =
-                            (position + visible_rows.len() - 1) % visible_rows.len();
-                        focus_target = Some(tree_id.with((
-                            "ocp-tree-row",
-                            self.nodes[visible_rows[previous]].key,
-                        )));
+                        let previous = (position + visible_rows.len() - 1) % visible_rows.len();
+                        focus_target = Some(
+                            tree_id.with(("ocp-tree-row", self.nodes[visible_rows[previous]].key)),
+                        );
                     }
                 }
                 last_response = Some(response);
@@ -301,9 +308,8 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
         if let Some(target) = focus_target {
             ui.memory_mut(|memory| memory.request_focus(target));
         }
-        let mut response = last_response.unwrap_or_else(|| {
-            ui.allocate_response(vec2(0.0, 0.0), Sense::hover())
-        });
+        let mut response =
+            last_response.unwrap_or_else(|| ui.allocate_response(vec2(0.0, 0.0), Sense::hover()));
         if *self.selected != before {
             response.mark_changed();
         }

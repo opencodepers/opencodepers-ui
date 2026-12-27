@@ -1019,11 +1019,24 @@ impl Gallery {
             }
             "Tree view" => {
                 let nodes = [
-                    TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true),
-                    TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak").detail("6.2 m"),
-                    TreeNode::new("branches", "Primary branches").icon(Icon::Layers).parent("oak").detail("48"),
-                    TreeNode::new("twigs", "Twigs").icon(Icon::Layers).parent("branches").detail("310"),
-                    TreeNode::new("canopy", "Canopy").icon(Icon::Leaf).parent("oak"),
+                    TreeNode::new("oak", "English oak")
+                        .icon(Icon::Leaf)
+                        .expanded(true),
+                    TreeNode::new("trunk", "Trunk")
+                        .icon(Icon::Cube)
+                        .parent("oak")
+                        .detail("6.2 m"),
+                    TreeNode::new("branches", "Primary branches")
+                        .icon(Icon::Layers)
+                        .parent("oak")
+                        .detail("48"),
+                    TreeNode::new("twigs", "Twigs")
+                        .icon(Icon::Layers)
+                        .parent("branches")
+                        .detail("310"),
+                    TreeNode::new("canopy", "Canopy")
+                        .icon(Icon::Leaf)
+                        .parent("oak"),
                 ];
                 TreeView::new(&nodes, &mut self.tree_selected).show(ui);
                 ui.add_space(6.0);

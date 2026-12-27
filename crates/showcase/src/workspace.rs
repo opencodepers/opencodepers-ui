@@ -6,9 +6,9 @@ use eframe::egui::{
     pos2, vec2,
 };
 use opencodepers_ui::primitives::{self, Join, property_row};
-use opencodepers_ui::{TreeNode, TreeView};
 use opencodepers_ui::tokens::mix;
 use opencodepers_ui::*;
+use opencodepers_ui::{TreeNode, TreeView};
 
 struct Node {
     key: String,
@@ -156,7 +156,11 @@ impl Workspace {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(Button::primary("Grow tree").icon(Icon::Play).shortcut("Ctrl+G"))
+                            .add(
+                                Button::primary("Grow tree")
+                                    .icon(Icon::Play)
+                                    .shortcut("Ctrl+G"),
+                            )
                             .clicked()
                         {
                             self.regrow();
@@ -357,7 +361,10 @@ impl Workspace {
             .show(ui, |ui| {
                 ui.add(TextInput::search(&mut self.filter).hint("Filter layers"));
                 let query = self.filter.to_lowercase();
-                let mut selected_key = self.nodes.get(self.selected).map(|node| node.key.to_owned());
+                let mut selected_key = self
+                    .nodes
+                    .get(self.selected)
+                    .map(|node| node.key.to_owned());
                 let tree_nodes: Vec<TreeNode<'_>> = self
                     .nodes
                     .iter()
@@ -385,9 +392,7 @@ impl Workspace {
 
                 if let Some(node) = self.nodes.get_mut(self.selected) {
                     ui.add(Toggle::new(&mut node.visible).label("Visible").checkbox());
-                    property_row(ui, "Name", |ui| {
-                        ui.add(TextInput::editable(&mut node.name))
-                    });
+                    property_row(ui, "Name", |ui| ui.add(TextInput::editable(&mut node.name)));
                 }
                 ui.add_space(m.gap);
                 ui.label(
@@ -697,10 +702,7 @@ impl Workspace {
             "{}\n{} branches\n{} leaves\nseed {}",
             SPECIES[self.species], stats.branches, stats.leaves, self.tree.seed
         );
-        let info_rect = egui::Rect::from_min_size(
-            rect.min + vec2(10.0, 10.0),
-            vec2(174.0, 68.0),
-        );
+        let info_rect = egui::Rect::from_min_size(rect.min + vec2(10.0, 10.0), vec2(174.0, 68.0));
         painter.rect(
             info_rect,
             4,
@@ -715,6 +717,5 @@ impl Workspace {
             fonts::mono(m.font_small),
             p.text_muted,
         );
-
     }
 }
