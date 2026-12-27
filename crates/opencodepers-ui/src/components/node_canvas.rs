@@ -1,0 +1,605 @@
+//! Node-graph canvas primitives for procedural editors.
+//!
+//! The canvas owns interaction, navigation and graph connections. The app
+//! owns node evaluation, node creation and command registration.
+//!
+//! Example:
+//! let mut nodes = vec![
+//!     GraphNode::new("mesh", "Mesh", [40.0, 80.0])
+//!         .output(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry)),
+//!     GraphNode::new("transform", "Transform", [360.0, 80.0])
+//!         .input(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry))
+//!         .output(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry)),
+//! ];
+//! let mut connections = Vec::new();
+//! let mut selected = None;
+//! let mut pending = None;
+//! let mut view = GraphCanvasView::default();
+//! let out = NodeCanvas::new(
+//!     &mut nodes, &mut connections, &mut selected, &mut pending, &mut view,
+//! ).show(ui);
+
+use crate::fonts;
+use crate::primitives::{focus_ring, key, own_arrows};
+use crate::theme::ThemeExt;
+use crate::tokens::radius;
+use egui::{
+    Align2, Key, PointerButton, Pos2, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2,
+    vec2,
+};
+
+/// Socket data types. Any can connect to every type.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GraphPortKind {
+    #[default]
+    Any,
+    Geometry,
+    Scalar,
+    Vector,
+    Color,
+    Boolean,
+    Field,
+}
+
+impl GraphPortKind {
+    fn compatible(self, other: Self) -> bool {
+        self == Self::Any || other == Self::Any || self == other
+    }
+
+    fn color(self, palette: &crate::tokens::Palette) -> egui::Color32 {
+        match self {
+            Self::Any | Self::Geometry => palette.text_muted,
+            Self::Scalar => palette.accent_text,
+            Self::Vector => palette.success_text,
+            Self::Color => palette.warning_text,
+            Self::Boolean => palette.danger_text(),
+            Self::Field => palette.text,
+        }
+    }
+}
+
+/// An input or output socket on a node.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GraphPort {
+    pub key: String,
+    pub label: String,
+    pub kind: GraphPortKind,
+}
+
+impl GraphPort {
+    pub fn new(key: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            kind: GraphPortKind::Any,
+        }
+    }
+
+    pub fn kind(mut self, kind: GraphPortKind) -> Self {
+        self.kind = kind;
+        self
+    }
+}
+
+/// One node in the canvas. Position is stored in graph/world coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GraphNode {
+    pub key: String,
+    pub title: String,
+    pub position: [f32; 2],
+    pub inputs: Vec<GraphPort>,
+    pub outputs: Vec<GraphPort>,
+}
+
+impl GraphNode {
+    pub fn new(key: impl Into<String>, title: impl Into<String>, position: [f32; 2]) -> Self {
+        Self {
+            key: key.into(),
+            title: title.into(),
+            position,
+            inputs: Vec::new(),
+            outputs: Vec::new(),
+        }
+    }
+
+    pub fn input(mut self, port: GraphPort) -> Self {
+        self.inputs.push(port);
+        self
+    }
+
+    pub fn output(mut self, port: GraphPort) -> Self {
+        self.outputs.push(port);
+        self
+    }
+}
+
+/// Direction of a pending socket connection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GraphPortDirection {
+    Input,
+    Output,
+}
+
+/// An endpoint selected while the user is making a connection.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GraphEndpoint {
+    pub node: String,
+    pub port: String,
+    pub direction: GraphPortDirection,
+    pub kind: GraphPortKind,
+}
+
+/// A directed output-to-input wire between two nodes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GraphConnection {
+    pub from_node: String,
+    pub from_port: String,
+    pub to_node: String,
+    pub to_port: String,
+}
+
+impl GraphConnection {
+    fn new(output: &GraphEndpoint, input: &GraphEndpoint) -> Self {
+        Self {
+            from_node: output.node.clone(),
+            from_port: output.port.clone(),
+            to_node: input.node.clone(),
+            to_port: input.port.clone(),
+        }
+    }
+}
+
+/// User-owned pan and zoom state. Store this alongside the graph between frames.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GraphCanvasView {
+    pub pan: [f32; 2],
+    pub zoom: f32,
+}
+
+impl Default for GraphCanvasView {
+    fn default() -> Self {
+        Self {
+            pan: [0.0, 0.0],
+            zoom: 1.0,
+        }
+    }
+}
+
+/// Events produced by the node canvas.
+pub struct NodeCanvasResponse {
+    pub response: Response,
+    pub selection_changed: bool,
+    pub node_moved: bool,
+    pub node_removed: Option<String>,
+    pub connection_added: Option<GraphConnection>,
+    pub connection_pending: bool,
+    pub view_changed: bool,
+}
+
+/// A pan/zoom node editor canvas with movable nodes and typed sockets.
+pub struct NodeCanvas<'a> {
+    nodes: &'a mut Vec<GraphNode>,
+    connections: &'a mut Vec<GraphConnection>,
+    selected: &'a mut Option<String>,
+    pending: &'a mut Option<GraphEndpoint>,
+    view: &'a mut GraphCanvasView,
+    height: f32,
+    zoom_range: (f32, f32),
+    grid_size: f32,
+}
+
+impl<'a> NodeCanvas<'a> {
+    pub fn new(
+        nodes: &'a mut Vec<GraphNode>,
+        connections: &'a mut Vec<GraphConnection>,
+        selected: &'a mut Option<String>,
+        pending: &'a mut Option<GraphEndpoint>,
+        view: &'a mut GraphCanvasView,
+    ) -> Self {
+        Self {
+            nodes,
+            connections,
+            selected,
+            pending,
+            view,
+            height: 520.0,
+            zoom_range: (0.35, 2.5),
+            grid_size: 32.0,
+        }
+    }
+
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height.max(160.0);
+        self
+    }
+
+    pub fn zoom_range(mut self, min: f32, max: f32) -> Self {
+        self.zoom_range = (min.max(0.1), max.max(min.max(0.1)));
+        self
+    }
+
+    pub fn grid_size(mut self, size: f32) -> Self {
+        self.grid_size = size.max(8.0);
+        self
+    }
+
+    pub fn show(self, ui: &mut Ui) -> NodeCanvasResponse {
+        let before_selected = self.selected.clone();
+        let before_view = *self.view;
+        let theme = ui.theme();
+        let (palette, metrics) = (theme.palette, theme.metrics);
+        let width = ui.available_width().max(220.0);
+        let (canvas_rect, canvas_response) =
+            ui.allocate_exact_size(vec2(width, self.height), Sense::click_and_drag());
+        canvas_response.widget_info(|| {
+            egui::WidgetInfo::labeled(Role::Group, ui.is_enabled(), "Node graph canvas")
+        });
+        ui.painter().rect(
+            canvas_rect,
+            radius::CONTROL,
+            palette.canvas,
+            Stroke::new(1.0, palette.border),
+            StrokeKind::Inside,
+        );
+
+        // Middle-drag pans. The wheel zooms around the pointer so the graph
+        // point beneath the cursor stays stationary.
+        if canvas_response.dragged_by(PointerButton::Middle) {
+            let delta = canvas_response.drag_delta();
+            self.view.pan[0] += delta.x;
+            self.view.pan[1] += delta.y;
+        }
+        if canvas_response.hovered() {
+            let scroll = ui.input(|input| input.smooth_scroll_delta.y);
+            if scroll.abs() > f32::EPSILON {
+                if let Some(pointer) = ui.ctx().pointer_hover_pos() {
+                    let world = [
+                        (pointer.x - canvas_rect.left() - self.view.pan[0]) / self.view.zoom,
+                        (pointer.y - canvas_rect.top() - self.view.pan[1]) / self.view.zoom,
+                    ];
+                    let factor = (scroll * 0.0015).exp();
+                    self.view.zoom =
+                        (self.view.zoom * factor).clamp(self.zoom_range.0, self.zoom_range.1);
+                    self.view.pan[0] =
+                        pointer.x - canvas_rect.left() - world[0] * self.view.zoom;
+                    self.view.pan[1] =
+                        pointer.y - canvas_rect.top() - world[1] * self.view.zoom;
+                }
+            }
+        }
+
+        let zoom = self.view.zoom.clamp(self.zoom_range.0, self.zoom_range.1);
+        self.view.zoom = zoom;
+        let grid = (self.grid_size * zoom).max(6.0);
+        let origin = pos2(
+            canvas_rect.left() + self.view.pan[0],
+            canvas_rect.top() + self.view.pan[1],
+        );
+        let first_x = canvas_rect.left() + (origin.x - canvas_rect.left()).rem_euclid(grid);
+        let first_y = canvas_rect.top() + (origin.y - canvas_rect.top()).rem_euclid(grid);
+        let mut x = first_x;
+        while x < canvas_rect.right() {
+            ui.painter().vline(
+                x,
+                canvas_rect.y_range(),
+                Stroke::new(1.0, palette.border.gamma_multiply(0.5)),
+            );
+            x += grid;
+        }
+        let mut y = first_y;
+        while y < canvas_rect.bottom() {
+            ui.painter().hline(
+                canvas_rect.x_range(),
+                y,
+                Stroke::new(1.0, palette.border.gamma_multiply(0.5)),
+            );
+            y += grid;
+        }
+
+        let world_to_screen = |position: [f32; 2]| {
+            pos2(
+                canvas_rect.left() + self.view.pan[0] + position[0] * zoom,
+                canvas_rect.top() + self.view.pan[1] + position[1] * zoom,
+            )
+        };
+        let node_height = |node: &GraphNode| {
+            let rows = node.inputs.len().max(node.outputs.len());
+            (42.0 + rows as f32 * 24.0 + 10.0) * zoom
+        };
+        let node_width = 212.0 * zoom;
+        let port_y = |node_rect: Rect, index: usize| {
+            node_rect.top() + 42.0 * zoom + (index as f32 + 0.5) * 24.0 * zoom
+        };
+        let socket_position = |node: &GraphNode, direction: GraphPortDirection, key: &str| {
+            let rect = Rect::from_min_size(
+                world_to_screen(node.position),
+                vec2(node_width, node_height(node)),
+            );
+            let ports = match direction {
+                GraphPortDirection::Input => &node.inputs,
+                GraphPortDirection::Output => &node.outputs,
+            };
+            let index = ports.iter().position(|port| port.key == key)?;
+            Some(pos2(
+                if direction == GraphPortDirection::Input {
+                    rect.left()
+                } else {
+                    rect.right()
+                },
+                port_y(rect, index),
+            ))
+        };
+
+        // Draw wires before nodes so nodes and sockets sit above their ends.
+        for connection in self.connections.iter() {
+            let from = self.nodes.iter().find(|node| node.key == connection.from_node);
+            let to = self.nodes.iter().find(|node| node.key == connection.to_node);
+            let (Some(from), Some(to)) = (from, to) else {
+                continue;
+            };
+            let Some(start) =
+                socket_position(from, GraphPortDirection::Output, &connection.from_port)
+            else {
+                continue;
+            };
+            let Some(end) = socket_position(to, GraphPortDirection::Input, &connection.to_port)
+            else {
+                continue;
+            };
+            let dx = ((end.x - start.x).abs() * 0.5).max(36.0 * zoom);
+            let color = from
+                .outputs
+                .iter()
+                .find(|port| port.key == connection.from_port)
+                .map_or(palette.text_muted, |port| port.kind.color(&palette));
+            let mut points = Vec::with_capacity(17);
+            for step in 0..=16 {
+                let t = step as f32 / 16.0;
+                let one = 1.0 - t;
+                let position = pos2(
+                    one.powi(3) * start.x
+                        + 3.0 * one.powi(2) * t * (start.x + dx)
+                        + 3.0 * one * t.powi(2) * (end.x - dx)
+                        + t.powi(3) * end.x,
+                    one.powi(3) * start.y
+                        + 3.0 * one.powi(2) * t * start.y
+                        + 3.0 * one * t.powi(2) * end.y
+                        + t.powi(3) * end.y,
+                );
+                points.push(position);
+            }
+            ui.painter().add(egui::Shape::line(points, Stroke::new(2.0, color)));
+        }
+
+        let mut node_moved = false;
+        let mut node_removed = None;
+        let mut connection_added = None;
+        for node in self.nodes.iter_mut() {
+            let position = world_to_screen(node.position);
+            let rect = Rect::from_min_size(position, vec2(node_width, node_height(node)));
+            let node_response = ui.interact(
+                rect,
+                canvas_response.id.with(("node", node.key.as_str())),
+                Sense::click_and_drag(),
+            );
+            if node_response.clicked() {
+                *self.selected = Some(node.key.clone());
+            }
+            if node_response.dragged_by(PointerButton::Primary) {
+                let delta = node_response.drag_delta() / zoom;
+                node.position[0] += delta.x;
+                node.position[1] += delta.y;
+                node_moved |= delta.length_sq() > 0.0;
+            }
+            if node_response.has_focus()
+                && key(ui, Key::Delete)
+            {
+                node_removed = Some(node.key.clone());
+                break;
+            }
+
+            let selected = self.selected.as_deref() == Some(node.key.as_str());
+            ui.painter().rect(
+                rect,
+                radius::CONTROL,
+                palette.surface,
+                Stroke::new(
+                    if selected { 1.5 } else { 1.0 },
+                    if selected {
+                        palette.accent_text
+                    } else {
+                        palette.border
+                    },
+                ),
+                StrokeKind::Inside,
+            );
+            let title_rect = Rect::from_min_max(
+                rect.min,
+                pos2(rect.right(), rect.top() + 42.0 * zoom),
+            );
+            ui.painter().rect_filled(
+                title_rect,
+                radius::CONTROL,
+                if selected { palette.control_hover } else { palette.control },
+            );
+            ui.painter().text(
+                pos2(title_rect.left() + 10.0 * zoom, title_rect.center().y),
+                Align2::LEFT_CENTER,
+                &node.title,
+                fonts::semibold(metrics.font_small * zoom),
+                palette.text,
+            );
+
+            for (direction, ports) in [
+                (GraphPortDirection::Input, &node.inputs),
+                (GraphPortDirection::Output, &node.outputs),
+            ] {
+                for (index, port) in ports.iter().enumerate() {
+                    let socket = pos2(
+                        if direction == GraphPortDirection::Input {
+                            rect.left()
+                        } else {
+                            rect.right()
+                        },
+                        port_y(rect, index),
+                    );
+                    let socket_rect = Rect::from_center_size(socket, vec2(15.0, 15.0) * zoom);
+                    let port_response = ui.interact(
+                        socket_rect,
+                        canvas_response.id.with((
+                            "socket",
+                            node.key.as_str(),
+                            port.key.as_str(),
+                            direction,
+                        )),
+                        Sense::click(),
+                    );
+                    port_response.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            Role::Button,
+                            ui.is_enabled(),
+                            format!("{} {}", direction.label(), port.label),
+                        )
+                    });
+                    let port_color = port.kind.color(&palette);
+                    ui.painter().circle(
+                        socket,
+                        5.0 * zoom,
+                        palette.surface,
+                        Stroke::new(1.8 * zoom, port_color),
+                    );
+                    let text_position = pos2(
+                        if direction == GraphPortDirection::Input {
+                            socket.x + 11.0 * zoom
+                        } else {
+                            socket.x - 11.0 * zoom
+                        },
+                        socket.y,
+                    );
+                    ui.painter().text(
+                        text_position,
+                        if direction == GraphPortDirection::Input {
+                            Align2::LEFT_CENTER
+                        } else {
+                            Align2::RIGHT_CENTER
+                        },
+                        &port.label,
+                        fonts::regular(metrics.font_small * zoom),
+                        palette.text_muted,
+                    );
+
+                    if port_response.clicked() {
+                        let clicked = GraphEndpoint {
+                            node: node.key.clone(),
+                            port: port.key.clone(),
+                            direction,
+                            kind: port.kind,
+                        };
+                        if let Some(existing) = self.pending.take() {
+                            if existing.direction != clicked.direction
+                                && existing.node != clicked.node
+                                && existing.kind.compatible(clicked.kind)
+                            {
+                                let (output, input) =
+                                    if existing.direction == GraphPortDirection::Output {
+                                        (&existing, &clicked)
+                                    } else {
+                                        (&clicked, &existing)
+                                    };
+                                let connection = GraphConnection::new(output, input);
+                                if !self.connections.contains(&connection) {
+                                    self.connections.push(connection.clone());
+                                    connection_added = Some(connection);
+                                }
+                            } else {
+                                *self.pending = Some(clicked);
+                            }
+                        } else {
+                            *self.pending = Some(clicked);
+                        }
+                    }
+                }
+            }
+            focus_ring(ui, &node_response, rect.shrink(1.0));
+        }
+
+        if let Some(removed) = node_removed.as_deref() {
+            self.nodes.retain(|node| node.key != removed);
+            self.connections.retain(|connection| {
+                connection.from_node != removed && connection.to_node != removed
+            });
+            *self.selected = None;
+            *self.pending = None;
+        }
+
+        if let Some(pending) = self.pending.as_ref() {
+            if let Some(node) = self.nodes.iter().find(|node| node.key == pending.node) {
+                if let Some(start) =
+                    socket_position(node, pending.direction, pending.port.as_str())
+                {
+                    if let Some(pointer) = ui.ctx().pointer_hover_pos() {
+                        if canvas_rect.contains(pointer) {
+                            ui.painter().line_segment(
+                                [start, pointer],
+                                Stroke::new(2.0, palette.accent_text),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        focus_ring(ui, &canvas_response, canvas_rect.shrink(1.0));
+        let selection_changed = *self.selected != before_selected;
+        let view_changed = *self.view != before_view;
+        NodeCanvasResponse {
+            response: canvas_response,
+            selection_changed,
+            node_moved,
+            node_removed,
+            connection_added,
+            connection_pending: self.pending.is_some(),
+            view_changed,
+        }
+    }
+}
+
+impl GraphPortDirection {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Input => "Input",
+            Self::Output => "Output",
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn port_types_only_connect_when_compatible() {
+        assert!(GraphPortKind::Any.compatible(GraphPortKind::Geometry));
+        assert!(GraphPortKind::Scalar.compatible(GraphPortKind::Scalar));
+        assert!(!GraphPortKind::Scalar.compatible(GraphPortKind::Vector));
+    }
+
+    #[test]
+    fn connections_are_directed_output_to_input() {
+        let output = GraphEndpoint {
+            node: "mesh".into(),
+            port: "geometry".into(),
+            direction: GraphPortDirection::Output,
+            kind: GraphPortKind::Geometry,
+        };
+        let input = GraphEndpoint {
+            node: "transform".into(),
+            port: "geometry".into(),
+            direction: GraphPortDirection::Input,
+            kind: GraphPortKind::Geometry,
+        };
+        let wire = GraphConnection::new(&output, &input);
+        assert_eq!(wire.from_node, "mesh");
+        assert_eq!(wire.to_node, "transform");
+    }
+}
