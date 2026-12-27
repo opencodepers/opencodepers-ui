@@ -169,7 +169,8 @@ pub fn reset_to_default<T: Clone + PartialEq>(
     default: &T,
     label: &str,
 ) -> bool {
-    reset_to_default_if(ui, value, default, label, *value != *default)
+    let needs_reset = *value != *default;
+    reset_to_default_if(ui, value, default, label, needs_reset)
 }
 
 /// Reset a value when the caller knows it differs across a selection.
