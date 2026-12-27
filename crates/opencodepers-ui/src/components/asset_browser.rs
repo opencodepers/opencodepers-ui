@@ -157,13 +157,19 @@ impl<'a> AssetBrowser<'a> {
                     .width(width),
             );
             if ui
-                .add(IconButton::new(Icon::Layers, "List view").selected(*self.view == AssetView::List))
+                .add(
+                    IconButton::new(Icon::Layers, "List view")
+                        .selected(*self.view == AssetView::List),
+                )
                 .clicked()
             {
                 *self.view = AssetView::List;
             }
             if ui
-                .add(IconButton::new(Icon::Grid, "Grid view").selected(*self.view == AssetView::Grid))
+                .add(
+                    IconButton::new(Icon::Grid, "Grid view")
+                        .selected(*self.view == AssetView::Grid),
+                )
                 .clicked()
             {
                 *self.view = AssetView::Grid;
@@ -325,11 +331,10 @@ impl<'a> AssetBrowser<'a> {
                                             name,
                                             palette.text,
                                         );
-                                        let detail = item
-                                            .detail
-                                            .map_or_else(|| item.kind.to_owned(), |value| {
-                                                format!("{} · {}", item.kind, value)
-                                            });
+                                        let detail = item.detail.map_or_else(
+                                            || item.kind.to_owned(),
+                                            |value| format!("{} · {}", item.kind, value),
+                                        );
                                         ui.painter().text(
                                             pos2(rect.left() + 7.0, rect.bottom() - 8.0),
                                             Align2::LEFT_BOTTOM,
@@ -371,8 +376,7 @@ mod tests {
 
     #[test]
     fn asset_search_matches_name_kind_key_and_detail() {
-        let item = AssetItem::new("oak_bark_2k", "Oak Bark", "Material")
-            .detail("2K · PBR");
+        let item = AssetItem::new("oak_bark_2k", "Oak Bark", "Material").detail("2K · PBR");
         assert!(matches_asset(&item, "oak"));
         assert!(matches_asset(&item, "material"));
         assert!(matches_asset(&item, "oak_bark"));
