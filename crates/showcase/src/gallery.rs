@@ -1039,8 +1039,8 @@ impl Gallery {
             }
             "Colour ramp" => {
                 let out = ColorRampEditor::new(&mut self.ramp_stops, &mut self.ramp_selected)
-                .interpolation(ColorRampInterpolation::Rgb)
-                .show(ui);
+                    .interpolation(ColorRampInterpolation::Rgb)
+                    .show(ui);
                 if out.stops_changed {
                     self.last_command = format!("{} colour stops", self.ramp_stops.len());
                 }
