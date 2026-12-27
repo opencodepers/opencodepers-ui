@@ -1038,10 +1038,7 @@ impl Gallery {
                 ui.add(Dropdown::new("sample", &mut self.choice, &options).label("Noise"));
             }
             "Colour ramp" => {
-                let out = ColorRampEditor::new(
-                    &mut self.ramp_stops,
-                    &mut self.ramp_selected,
-                )
+                let out = ColorRampEditor::new(&mut self.ramp_stops, &mut self.ramp_selected)
                 .interpolation(ColorRampInterpolation::Rgb)
                 .show(ui);
                 if out.stops_changed {
