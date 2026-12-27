@@ -4,7 +4,7 @@ use crate::{gallery::Gallery, workspace::Workspace};
 use eframe::egui::{self, Panel};
 use opencodepers_ui::*;
 
-const APPS: [Accent; 4] = [GROVE, STREAM, MUSLIN, CORE];
+const APPS: [Accent; 5] = [GROVE, STREAM, MUSLIN, CORE, OPENEMBER];
 
 pub struct App {
     page: usize,
