@@ -1,8 +1,8 @@
 # Theming and density
 
-A `Theme` is an `Accent` (app identity), a `Mode` (dark or light) and a
-`Density`. `install` applies it to the whole app; `theme::scope` applies one to
-part of the UI.
+A Theme is an Accent (app identity), a Mode (dark or light) and a Density.
+The Palette also exposes semantic success, warning and danger roles. install
+applies a theme to the whole app; theme::scope applies one to part of the UI.
 
 ## Built-in accents
 
@@ -28,8 +28,8 @@ modes:
 
 | Pair | Minimum |
 |---|---|
-| Body text on canvas, surface, panel, well and overlay; control and hover fills; placeholder; error text; `on_accent` and `on_danger` | 4.5:1 |
-| Large text (headings) and accent text on its wash; control outlines (`border_strong`), focus rings and error outlines (`accent_text`, `danger_text()`) | 3:1 |
+| Body text on canvas, surface, panel, well and overlay; control and hover fills; placeholder; error text; `on_accent`, `on_success`, `on_warning` and `on_danger` | 4.5:1 |
+| Large text (headings) and accent/status text on its wash; control outlines (`border_strong`), focus rings and error outlines (`accent_text`, `danger_text()`) | 3:1 |
 
 `cargo test -p opencodepers-ui theme::tests::text_contrast` computes the ratios
 from the palette and fails if any pair drops below its line.
@@ -60,6 +60,29 @@ Notes:
 When you add an accent, run the contrast test and add it to the list in
 `theme.rs`.
 
+
+### Semantic status roles
+
+Use these roles for meaning, not decoration:
+
+| Role | Use |
+|---|---|
+| Accent | Current product selection or active operation |
+| Success | Saved, baked, ready or completed |
+| Warning | Needs attention, degraded quality or pending action |
+| Danger | Failed operation or destructive state |
+| Neutral | Counts, versions and passive metadata |
+
+| Token | Dark | Light |
+|---|---|---|
+| success / on_success | 0x176B4D / white | 0x1A684E / white |
+| success_text / success_soft | 0x7CDDB4 / 0x243B33 | 0x15543F / 0xDDE7E4 |
+| warning / on_warning | 0x805600 / white | 0x805100 / white |
+| warning_text / warning_soft | 0xF2C36D / 0x41361E | 0x704600 / 0xEAE4DA |
+
+BadgeTone exposes Neutral, Accent, Info, Success, Warning and Danger. Use
+text and iconography as well as colour to communicate status.
+
 ## Density
 
 | | Comfortable | Compact | Dense |
@@ -74,7 +97,12 @@ When you add an accent, run the contrast test and add it to the list in
 All values are in `Metrics::new`. Size your own panels from
 `ui.theme().metrics` so layouts follow density.
 
-## Motion
+## Shape and motion
+
+Controls use a 6-point radius and floating overlays use an 8-point radius.
+Keep docked editor boundaries square or lightly softened; save larger corners
+for transient overlays. Motion durations remain functional rather than decorative.
+
 
 Hover takes 80 ms and state changes 140 ms. Set `theme.reduced_motion = true`
 to turn both off.
