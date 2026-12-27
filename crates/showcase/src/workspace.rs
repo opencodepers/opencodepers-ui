@@ -98,9 +98,10 @@ impl Workspace {
         let frame = |margin: i8| {
             egui::Frame::new()
                 .fill(p.surface)
+                .stroke(Stroke::new(1.0, p.border))
                 .inner_margin(egui::Margin::same(margin))
                 .outer_margin(egui::Margin::same(1))
-                .corner_radius(4)
+                .corner_radius(2)
         };
 
         if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(Modifiers::COMMAND, Key::G)))
@@ -152,27 +153,28 @@ impl Workspace {
                             .color(p.text_muted),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add(Badge::new("Live preview").tone(BadgeTone::Accent));
                         if ui
                             .add(Button::primary("Grow tree").icon(Icon::Play).shortcut("Ctrl+G"))
                             .clicked()
                         {
                             self.regrow();
                         }
-                        ui.add_enabled(
-                            self.can_redo(),
-                            IconButton::new(Icon::Redo, "Redo"),
-                        )
-                        .on_hover_text("Redo · Ctrl+Shift+Z")
-                        .clicked()
-                        .then(|| self.redo());
-                        ui.add_enabled(
-                            self.can_undo(),
-                            IconButton::new(Icon::Undo, "Undo"),
-                        )
-                        .on_hover_text("Undo · Ctrl+Z")
-                        .clicked()
-                        .then(|| self.undo());
+                        ui.separator();
+                        if ui
+                            .add_enabled(self.can_undo(), IconButton::new(Icon::Undo, "Undo"))
+                            .on_hover_text("Undo · Ctrl+Z")
+                            .clicked()
+                        {
+                            self.undo();
+                        }
+                        if ui
+                            .add_enabled(self.can_redo(), IconButton::new(Icon::Redo, "Redo"))
+                            .on_hover_text("Redo · Ctrl+Shift+Z")
+                            .clicked()
+                        {
+                            self.redo();
+                        }
+                        ui.separator();
                         if ui
                             .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
                             .clicked()
@@ -185,6 +187,7 @@ impl Workspace {
                         {
                             self.grid = !self.grid;
                         }
+                        ui.add(Badge::new("Live preview").tone(BadgeTone::Accent));
                     });
                 });
             });
@@ -267,6 +270,7 @@ impl Workspace {
             .frame(
                 egui::Frame::new()
                     .fill(p.well)
+                    .stroke(Stroke::new(1.0, p.border))
                     .outer_margin(egui::Margin::same(1)),
             )
             .show(ui, |ui| self.viewport(ui));
@@ -551,16 +555,6 @@ impl Workspace {
                 );
             });
         });
-        egui::Frame::new()
-            .inner_margin(egui::Margin::symmetric(4, 4))
-            .show(ui, |ui| {
-                if ui
-                    .add(Button::primary("Grow tree").shortcut("Ctrl+G").full_width())
-                    .clicked()
-                {
-                    self.regrow();
-                }
-            });
     }
 
     fn foliage(&mut self, ui: &mut egui::Ui) {
@@ -635,7 +629,7 @@ impl Workspace {
         if self.grid {
             let horizon = rect.bottom() - rect.height() * 0.22;
             let base = rect.bottom() - rect.height() * 0.08;
-            let line = Stroke::new(1.0, mix(p.canvas, p.border_strong, 0.45));
+            let line = Stroke::new(1.0, mix(p.well, p.border_strong, 0.35));
             for k in -8..=8 {
                 let k = k as f32;
                 painter.line_segment(
@@ -684,8 +678,19 @@ impl Workspace {
             "{}\n{} branches\n{} leaves\nseed {}",
             SPECIES[self.species], stats.branches, stats.leaves, self.tree.seed
         );
+        let info_rect = egui::Rect::from_min_size(
+            rect.min + vec2(10.0, 10.0),
+            vec2(174.0, 68.0),
+        );
+        painter.rect(
+            info_rect,
+            4,
+            p.surface,
+            Stroke::new(1.0, p.border),
+            egui::StrokeKind::Inside,
+        );
         painter.text(
-            rect.min + vec2(10.0, 8.0),
+            info_rect.min + vec2(8.0, 7.0),
             Align2::LEFT_TOP,
             info,
             fonts::mono(m.font_small),
