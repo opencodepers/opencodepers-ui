@@ -96,7 +96,38 @@ Apps can override semantic variables for their own accent or extra roles. Avoid 
 
 The stylesheet includes app shells, responsive workspace grids, editor regions, rails, panels, headers, toolbars, buttons, fields, property rows, collapsible sections, tabs, badges, tables, status bars, empty states, dialogs, splitters, menus and progress bars.
 
-The optional behaviour module adds keyboard-operable tabs, collapsible sections, mobile panel switching and pointer/keyboard-resizable splitters. Project editing, simulation, graph evaluation, file I/O, rendering and undo remain application responsibilities.
+The optional behaviour module adds keyboard-operable tabs, collapsible sections,
+mobile panel switching and pointer/keyboard-resizable splitters. It also wires
+the browser-native editor interactions below; the app still owns its data and
+domain operations.
+
+### Interactive editor patterns
+
+| Pattern | Markup hooks | Events emitted from the mounted root |
+|---|---|---|
+| Command palette | `data-op-command-open`, `data-op-command-palette`, `data-op-command-search`, `data-op-command` | `opcommand` with `{ key, element }` |
+| Asset browser | `data-op-asset-browser`, `data-op-asset-search`, `data-op-asset-item`, `data-op-asset-view` | `opassetselect`, `opassetviewchange` |
+| Node canvas | `data-op-node-canvas`, `data-op-node`, `data-op-node-drag`, `data-op-port` | `opgraphnodeselect`, `opgraphnodechange`, `opgraphconnect`, `opgraphviewchange` |
+| Timeline | `data-op-timeline`, `data-op-timeline-lane`, `data-op-timeline-key`, `data-op-frame` | `opframechange`, `opkeyframeselect`, `opkeyframechange`, `opkeyframedelete` |
+| Notifications | `data-op-toast`, `data-op-toast-dismiss` | `optoastdismiss` |
+
+Listen on the root element (or its owner document) and update your own project
+state when an event fires. Event details contain stable app keys and the
+relevant frame, port or element data. The behaviour layer changes only
+presentation and direct manipulation; it does not evaluate a graph, edit
+simulation data, persist keyframes or execute commands.
+
+Command palettes support Ctrl/Cmd+P, text filtering, Up/Down/Home/End,
+Enter and Escape. Asset browsers filter by name, type and tags and can switch
+between grid and list layouts. Node canvases support Alt-drag or middle-drag
+to pan, wheel zoom around the pointer, dragging node headers, and compatible
+output-to-input socket clicks. Timeline keys can be selected, dragged,
+nudged with arrow keys and removed with Delete. Dismiss buttons remove toast
+elements after emitting the dismissal event.
+
+The behaviour module uses delegated event listeners. The cleanup function
+returned by `mountOpenCodePersUI` removes those listeners, so call it when
+the app region unmounts.
 
 ## Design rules
 
