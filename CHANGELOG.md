@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Browser builds: compile the same egui app and component library to
+  WebAssembly with Eframe WebRunner; CI packages a self-contained playground
+  HTML artifact and checks the complete browser build.
+- Native/browser target-specific eframe features to keep X11 and Wayland out
+  of WebAssembly builds.
+- A browser integration guide covering platform service adapters, browser
+  constraints and reuse across Grove, Stream, Muslin and OpenEmber.
+
 ### Changed
 
 - The showcase components page is now a browser: a grouped sidebar, one
