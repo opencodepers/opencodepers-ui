@@ -353,8 +353,6 @@ impl<'a> EditorTabBar<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     fn target_index(from: usize, target: usize, len: usize) -> usize {
         target
             .saturating_sub(usize::from(from < target))
