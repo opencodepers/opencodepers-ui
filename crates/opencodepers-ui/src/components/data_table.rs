@@ -561,7 +561,7 @@ fn table_cell_text(cell: Option<TableCell<'_>>) -> String {
             Some(display) => display.to_owned(),
             None => value.to_string(),
         },
-        Some(TableCell::Boolean(value)) => if value { "true" } else { "false" }.to_owned(),
+        Some(TableCell::Boolean(value)) => if value { "Yes" } else { "No" }.to_owned(),
         Some(TableCell::Badge { label, .. }) => label.to_owned(),
         None => String::new(),
     }
@@ -689,8 +689,8 @@ mod tests {
         assert!(row.matches_query("english"));
         assert!(row.matches_query("12480"));
         assert!(row.matches_query("ready"));
-        assert!(!row.matches_query("yes"));
-        assert!(row.matches_query("true"));
+        assert!(row.matches_query("yes"));
+        assert!(!row.matches_query("true"));
         assert!(!row.matches_query("pine"));
     }
 
