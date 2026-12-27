@@ -6,6 +6,8 @@
 
 - The showcase components page is now a browser: a grouped sidebar, one
   component per page with its variants, the three densities, controls and code.
+- All three densities are tighter, closer to Blender. Compact controls are
+  22 points high with 12.5 point text (were 26 and 14).
 - Scroll bar handles use the control colour instead of the text colour.
 - Interface font is now Inter (was Source Sans 3), hinted vertically only
   with sub-pixel positioning, for even spacing and cleaner small text.
