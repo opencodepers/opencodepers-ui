@@ -210,7 +210,7 @@ Popover::new(&trigger)
         icon: Icon::Leaf,
         about: "Swatches for the accent presets of each app.",
         keys: &[("Arrows", "Move"), ("Home, End", "First, last")],
-        code: r#"ui.add(AccentPicker::new(&mut index, &[CORE, GROVE, STREAM, MUSLIN]).names(true));"#,
+        code: r#"ui.add(AccentPicker::new(&mut index, &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER]).names(true));"#,
     },
     Page {
         name: "Color input",
@@ -1490,7 +1490,7 @@ impl Gallery {
             }
             "Accent picker" => {
                 ui.add(
-                    AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN])
+                    AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER])
                         .label("Accent"),
                 );
             }
@@ -2352,7 +2352,7 @@ impl Gallery {
             "Accent picker" => {
                 row(ui, "With name", |ui| {
                     ui.add(
-                        AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN])
+                        AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER])
                             .label("Accent preview")
                             .names(true),
                     );
@@ -2360,7 +2360,7 @@ impl Gallery {
                 row(ui, "Disabled", |ui| {
                     ui.add_enabled(
                         false,
-                        AccentPicker::new(&mut self.accent.clone(), &[CORE, GROVE, STREAM, MUSLIN])
+                        AccentPicker::new(&mut self.accent.clone(), &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER])
                             .label("Disabled accent"),
                     );
                 });
