@@ -1057,7 +1057,10 @@ impl Gallery {
 
             "Toast host" => {
                 ui.horizontal_wrapped(|ui| {
-                    if ui.add(Button::new("Export complete").icon(Icon::Export)).clicked() {
+                    if ui
+                        .add(Button::new("Export complete").icon(Icon::Export))
+                        .clicked()
+                    {
                         let id = self.next_toast_id;
                         self.next_toast_id = self.next_toast_id.saturating_add(1);
                         self.toasts.push(
@@ -1069,7 +1072,10 @@ impl Gallery {
                             .tone(ToastTone::Success),
                         );
                     }
-                    if ui.add(Button::new("Bake warning").icon(Icon::Alert)).clicked() {
+                    if ui
+                        .add(Button::new("Bake warning").icon(Icon::Alert))
+                        .clicked()
+                    {
                         let id = self.next_toast_id;
                         self.next_toast_id = self.next_toast_id.saturating_add(1);
                         self.toasts.push(
@@ -1082,7 +1088,10 @@ impl Gallery {
                             .duration(8.0),
                         );
                     }
-                    if ui.add(Button::new("Persistent error").icon(Icon::Close)).clicked() {
+                    if ui
+                        .add(Button::new("Persistent error").icon(Icon::Close))
+                        .clicked()
+                    {
                         let id = self.next_toast_id;
                         self.next_toast_id = self.next_toast_id.saturating_add(1);
                         self.toasts.push(
