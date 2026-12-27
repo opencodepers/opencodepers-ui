@@ -169,6 +169,8 @@ impl Default for GraphCanvasView {
 pub struct NodeCanvasResponse {
     pub response: Response,
     pub selection_changed: bool,
+    pub multi_selection_changed: bool,
+    pub selected_nodes: Vec<String>,
     pub node_moved: bool,
     pub node_removed: Option<String>,
     pub connection_added: Option<GraphConnection>,
@@ -181,6 +183,7 @@ pub struct NodeCanvas<'a> {
     nodes: &'a mut Vec<GraphNode>,
     connections: &'a mut Vec<GraphConnection>,
     selected: &'a mut Option<String>,
+    multi_selected: Option<&'a mut Vec<String>>,
     pending: &'a mut Option<GraphEndpoint>,
     view: &'a mut GraphCanvasView,
     height: f32,
@@ -200,12 +203,19 @@ impl<'a> NodeCanvas<'a> {
             nodes,
             connections,
             selected,
+            multi_selected: None,
             pending,
             view,
             height: 520.0,
             zoom_range: (0.35, 2.5),
             grid_size: 32.0,
         }
+    }
+
+    /// Enable Shift-click and marquee multi-selection with app-owned state.
+    pub fn multi_selection(mut self, selected: &'a mut Vec<String>) -> Self {
+        self.multi_selected = Some(selected);
+        self
     }
 
     pub fn height(mut self, height: f32) -> Self {
@@ -225,6 +235,7 @@ impl<'a> NodeCanvas<'a> {
 
     pub fn show(self, ui: &mut Ui) -> NodeCanvasResponse {
         let before_selected = (*self.selected).clone();
+        let before_multi_selected = self.multi_selected.as_deref().cloned();
         let before_view = *self.view;
         let theme = ui.theme();
         let (palette, metrics) = (theme.palette, theme.metrics);
@@ -396,9 +407,30 @@ impl<'a> NodeCanvas<'a> {
                 Sense::click_and_drag(),
             );
             if node_response.clicked() {
-                *self.selected = Some(node.key.clone());
                 node_clicked = true;
                 ui.memory_mut(|memory| memory.request_focus(node_response.id));
+                if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
+                    let shift = ui.input(|input| input.modifiers.shift);
+                    if shift {
+                        if let Some(index) =
+                            selected_nodes.iter().position(|selected| selected == &node.key)
+                        {
+                            selected_nodes.remove(index);
+                        } else {
+                            selected_nodes.push(node.key.clone());
+                        }
+                    } else {
+                        selected_nodes.clear();
+                        selected_nodes.push(node.key.clone());
+                    }
+                    *self.selected = if selected_nodes.contains(&node.key) {
+                        Some(node.key.clone())
+                    } else {
+                        selected_nodes.last().cloned()
+                    };
+                } else {
+                    *self.selected = Some(node.key.clone());
+                }
             }
             if node_response.dragged_by(PointerButton::Primary) {
                 let delta = node_response.drag_delta() / zoom;
@@ -411,7 +443,11 @@ impl<'a> NodeCanvas<'a> {
                 break;
             }
 
-            let selected = self.selected.as_deref() == Some(node.key.as_str());
+            let selected = self.selected.as_deref() == Some(node.key.as_str())
+                || self
+                    .multi_selected
+                    .as_deref()
+                    .is_some_and(|selected_nodes| selected_nodes.contains(&node.key));
             ui.painter().rect(
                 rect,
                 radius::CONTROL,
@@ -541,7 +577,58 @@ impl<'a> NodeCanvas<'a> {
         if canvas_response.clicked() && !node_clicked {
             *self.selected = None;
             *self.pending = None;
+            if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
+                selected_nodes.clear();
+            }
             ui.memory_mut(|memory| memory.request_focus(canvas_response.id));
+        }
+
+        // Dragging the empty canvas with the primary button draws a marquee.
+        // Nodes are tested in screen space, but their stored coordinates remain
+        // in graph space, so selection follows pan and zoom.
+        let marquee_id = canvas_response.id.with("marquee-start");
+        if canvas_response.drag_started_by(PointerButton::Primary)
+            && let Some(pointer) = canvas_response.interact_pointer_pos()
+        {
+            ui.data_mut(|data| data.insert_temp(marquee_id, pointer));
+        }
+        if canvas_response.dragged_by(PointerButton::Primary)
+            && let (Some(start), Some(pointer)) = (
+                ui.data(|data| data.get_temp::<egui::Pos2>(marquee_id)),
+                canvas_response.interact_pointer_pos(),
+            )
+        {
+            let marquee = Rect::from_two_pos(start, pointer);
+            ui.painter().rect_filled(
+                marquee,
+                2.0,
+                palette.accent_soft.gamma_multiply(0.45),
+            );
+            ui.painter().rect_stroke(
+                marquee,
+                2.0,
+                Stroke::new(1.0, palette.accent_text),
+                StrokeKind::Inside,
+            );
+            let hits: Vec<String> = self
+                .nodes
+                .iter()
+                .filter(|node| {
+                    let node_rect =
+                        Rect::from_min_size(world_to_screen(node.position), vec2(node_width, node_height(node)));
+                    marquee.intersects(node_rect)
+                })
+                .map(|node| node.key.clone())
+                .collect();
+            if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
+                *selected_nodes = hits;
+                *self.selected = selected_nodes.last().cloned();
+            } else {
+                *self.selected = hits.last().cloned();
+            }
+        }
+        if canvas_response.drag_stopped_by(PointerButton::Primary) {
+            ui.data_mut(|data| data.remove::<egui::Pos2>(marquee_id));
         }
 
         if canvas_response.has_focus() {
@@ -602,6 +689,9 @@ impl<'a> NodeCanvas<'a> {
                 connection.from_node != removed && connection.to_node != removed
             });
             *self.selected = None;
+            if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
+                selected_nodes.retain(|key| key != removed);
+            }
             *self.pending = None;
         }
 
@@ -622,11 +712,19 @@ impl<'a> NodeCanvas<'a> {
         }
 
         focus_ring(ui, &canvas_response, canvas_rect.shrink(1.0));
+        let selected_nodes = self
+            .multi_selected
+            .as_deref()
+            .map_or_else(|| self.selected.iter().cloned().collect(), |selected| selected.clone());
         let selection_changed = *self.selected != before_selected;
+        let multi_selection_changed =
+            self.multi_selected.as_deref().cloned() != before_multi_selected;
         let view_changed = *self.view != before_view;
         NodeCanvasResponse {
             response: canvas_response,
             selection_changed,
+            multi_selection_changed,
+            selected_nodes,
             node_moved,
             node_removed,
             connection_added,
