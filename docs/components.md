@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **35 reusable component families**. Widgets are added
+The library currently exposes **36 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -324,6 +324,33 @@ sections share one title.
         .show(ui, |ui| { /* rows */ });
 
 Splitters resize editor regions. Scroll provides the themed egui scroll area.
+
+### CurveEditor
+
+    let mut points = vec![
+        CurvePoint::new(0.0, 0.0),
+        CurvePoint::new(0.35, 0.8),
+        CurvePoint::new(1.0, 1.0),
+    ];
+    let mut selected = None;
+
+    let out = CurveEditor::new(&mut points, &mut selected)
+        .x_range(0.0..=1.0)
+        .y_range(0.0..=1.0)
+        .interpolation(CurveInterpolation::Smooth)
+        .show(ui);
+
+    if out.points_changed {
+        update_procedural_response(&points);
+    }
+
+An editable graph for procedural responses, animation and simulation curves.
+Double-click the graph to add a point, drag points to move them, use arrow
+keys for fine edits and Delete to remove the selected point. Points stay
+ordered along X. Interpolation modes are Linear, Smooth (smoothstep) and
+Step. The component edits the data; evaluating the curve and applying it to
+the app's simulation or animation system remains the app's responsibility.
+At least two points are retained.
 
 ### Timeline
 
