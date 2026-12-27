@@ -1,9 +1,10 @@
 # opencodepers-ui
 
-The OpenCodePers design system for native desktop and browser apps, built on
-[egui](https://github.com/emilk/egui) 0.38. It is one Rust crate for Stream,
-Grove, Muslin and OpenEmber; browser builds compile the same UI to WebAssembly,
-so there is no duplicate npm component library.
+The OpenCodePers design system for native desktop and browser apps. It has
+two matching renderers: the Rust/egui crate for desktop and egui/WebAssembly
+apps, and the framework-free @opencodepers/ui-web package for DOM-based web
+frontends such as Muslin Web and OpenEmber Web. Both use the same semantic
+palette, product accents, density scale, typography roles and editor anatomy.
 
 ## Try it
 
@@ -17,6 +18,16 @@ needs `rustup target add wasm32-unknown-unknown` and a `wasm-bindgen-cli`
 version matching Cargo.lock. See [the web build guide](docs/WEB.md) for using
 the same component set in browser versions of Grove, Stream, Muslin and
 OpenEmber.
+
+## Web UI
+
+The DOM web package is available from the repository root as
+@opencodepers/ui-web. It includes semantic CSS tokens, responsive editor
+layouts, controls, inspector rows, tabs, tables, status bars and optional
+keyboard/pointer behaviours. It has no runtime framework dependency.
+
+See [Web adoption](docs/web-adoption.md) and the browser reference at
+[packages/web/demo/index.html](packages/web/demo/index.html).
 
 ## Install
 
@@ -88,7 +99,8 @@ The only runtime dependency is `egui`.
 
 ## Docs
 
-- [Adoption guide](docs/ADOPTION.md): move an app onto the kit by git tag, step by step
+- [Adoption guide](docs/ADOPTION.md): move a Rust app onto the kit by git tag, step by step
+- [Web adoption](docs/web-adoption.md): use the matching browser renderer in DOM apps
 - [Web build guide](docs/WEB.md): compile the same egui component system for browsers
 - [Design language](docs/design-language.md): Spectrum 2 clarity + Blender workspace principles
 - [Workspace examples](docs/workspace-examples.md): suggested layouts for the creative apps
