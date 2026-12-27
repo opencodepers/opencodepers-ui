@@ -86,7 +86,7 @@ impl ToastMessage {
 }
 
 /// Where the stack should appear relative to the app's content rectangle.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ToastPlacement {
     TopRight,
     BottomLeft,
@@ -183,6 +183,13 @@ impl ToastHost {
                 ui.set_width(self.width);
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = self.gap;
+                    if first_visible > 0 {
+                        let palette = ui.theme().palette;
+                        ui.label(
+                            egui::RichText::new(format!("{first_visible} older notifications"))
+                                .color(palette.text_muted),
+                        );
+                    }
                     for message in messages.iter().skip(first_visible) {
                         let outcome = Banner::new(&message.message)
                             .title(&message.title)
