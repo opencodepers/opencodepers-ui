@@ -15,6 +15,7 @@ pub struct TableColumn<'a> {
     width: Option<f32>,
     align: Align,
     sortable: bool,
+    visible: bool,
 }
 
 impl<'a> TableColumn<'a> {
@@ -24,6 +25,7 @@ impl<'a> TableColumn<'a> {
             width: None,
             align: Align::Min,
             sortable: true,
+            visible: true,
         }
     }
     pub fn width(mut self, width: f32) -> Self {
@@ -36,6 +38,11 @@ impl<'a> TableColumn<'a> {
     }
     pub fn sortable(mut self, sortable: bool) -> Self {
         self.sortable = sortable;
+        self
+    }
+    /// Include or hide this column without changing the row's cell data.
+    pub fn visible(mut self, visible: bool) -> Self {
+        self.visible = visible;
         self
     }
 }
@@ -157,25 +164,31 @@ impl<'a> DataTable<'a> {
         self
     }
 
-    fn widths(&self, available: f32) -> Vec<f32> {
-        if self.columns.is_empty() {
+    fn widths(&self, available: f32, visible_columns: &[usize]) -> Vec<f32> {
+        if visible_columns.is_empty() {
             return Vec::new();
         }
-        let fixed: f32 = self.columns.iter().filter_map(|column| column.width).sum();
-        let flexible = self
-            .columns
+        let fixed: f32 = visible_columns
             .iter()
-            .filter(|column| column.width.is_none())
+            .filter_map(|index| self.columns[*index].width)
+            .sum();
+        let flexible = visible_columns
+            .iter()
+            .filter(|index| self.columns[**index].width.is_none())
             .count();
         let flexible_width = if flexible == 0 {
             0.0
         } else {
             (available - fixed).max(0.0) / flexible as f32
         };
-        let mut widths: Vec<f32> = self
-            .columns
+        let mut widths: Vec<f32> = visible_columns
             .iter()
-            .map(|column| column.width.unwrap_or(flexible_width).max(32.0))
+            .map(|index| {
+                self.columns[*index]
+                    .width
+                    .unwrap_or(flexible_width)
+                    .max(32.0)
+            })
             .collect();
         let total: f32 = widths.iter().sum();
         if total > available && available > 0.0 {
@@ -195,7 +208,14 @@ impl<'a> DataTable<'a> {
             .data(|data| data.get_temp::<Vec<(usize, bool)>>(sort_id))
             .unwrap_or_default();
         let width = ui.available_width().max(1.0);
-        let widths = self.widths(width);
+        let visible_columns: Vec<usize> = self
+            .columns
+            .iter()
+            .enumerate()
+            .filter_map(|(index, column)| column.visible.then_some(index))
+            .collect();
+        let widths = self.widths(width, &visible_columns);
+        sort.retain(|(column, _)| visible_columns.contains(column));
         let row_height = self.row_height.unwrap_or(metrics.control + 2.0);
         let mut sort_changed = false;
         let mut focus_target: Option<Id> = None;
@@ -208,10 +228,13 @@ impl<'a> DataTable<'a> {
                 ui.set_width(width);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
-                    for (index, column) in self.columns.iter().enumerate() {
+                    for (visible_index, column_index) in
+                        visible_columns.iter().copied().enumerate()
+                    {
+                        let column = &self.columns[column_index];
                         let rect = ui
                             .allocate_exact_size(
-                                vec2(widths[index], metrics.control),
+                                vec2(widths[visible_index], metrics.control),
                                 Sense::hover(),
                             )
                             .0;
@@ -220,27 +243,29 @@ impl<'a> DataTable<'a> {
                         } else {
                             Sense::hover()
                         };
-                        let button = ui.interact(rect, table_id.with(("heading", index)), sense);
+                        let button =
+                            ui.interact(rect, table_id.with(("heading", column_index)), sense);
                         button.widget_info(|| {
                             egui::WidgetInfo::labeled(Role::Button, ui.is_enabled(), column.label)
                         });
                         if button.clicked() && column.sortable {
                             let additive = ui.input(|input| input.modifiers.shift);
                             if additive {
-                                if let Some((_, ascending)) =
-                                    sort.iter_mut().find(|(column_index, _)| *column_index == index)
+                                if let Some((_, ascending)) = sort
+                                    .iter_mut()
+                                    .find(|(sorted_column, _)| *sorted_column == column_index)
                                 {
                                     *ascending = !*ascending;
                                 } else {
-                                    sort.push((index, true));
+                                    sort.push((column_index, true));
                                 }
                             } else {
                                 let ascending = sort
                                     .first()
-                                    .filter(|(column_index, _)| *column_index == index)
+                                    .filter(|(sorted_column, _)| *sorted_column == column_index)
                                     .map_or(true, |(_, ascending)| !*ascending);
                                 sort.clear();
-                                sort.push((index, ascending));
+                                sort.push((column_index, ascending));
                             }
                             sort_changed = true;
                         }
@@ -254,7 +279,7 @@ impl<'a> DataTable<'a> {
                         }
                         let marker = sort
                             .iter()
-                            .position(|(column_index, _)| *column_index == index)
+                            .position(|(sorted_column, _)| *sorted_column == column_index)
                             .map_or_else(String::new, |rank| {
                                 let direction = if sort[rank].1 { "↑" } else { "↓" };
                                 if sort.len() > 1 {
@@ -369,10 +394,13 @@ impl<'a> DataTable<'a> {
                                 };
                                 ui.painter().rect_filled(rect, 0, fill);
                                 let mut x = rect.left();
-                                for (column_index, column) in self.columns.iter().enumerate() {
+                                for (visible_index, column_index) in
+                                    visible_columns.iter().copied().enumerate()
+                                {
+                                    let column = &self.columns[column_index];
                                     let cell_rect = Rect::from_min_size(
                                         pos2(x, rect.top()),
-                                        vec2(widths[column_index], rect.height()),
+                                        vec2(widths[visible_index], rect.height()),
                                     );
                                     let cell = row.cell(column_index);
                                     if let Some(TableCell::Badge { label, tone }) = cell {
@@ -427,7 +455,7 @@ impl<'a> DataTable<'a> {
                                         );
                                     }
                                     x += widths[column_index];
-                                    if column_index + 1 < self.columns.len() {
+                                    if visible_index + 1 < visible_columns.len() {
                                         ui.painter().vline(
                                             cell_rect.right(),
                                             cell_rect.y_range(),
