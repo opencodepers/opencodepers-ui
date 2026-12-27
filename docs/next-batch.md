@@ -12,7 +12,7 @@ The library now includes:
 - ColorInput and ColorRampEditor for material colours, alpha-aware ramps and simulation transfer colours.
 - AssetBrowser with searchable list/grid modes, sorting, optional thumbnails
   and stable-key selection.
-- DataTable with sorting, selection, virtualised rows and empty states.
+- DataTable with typed text/number/boolean/status cells, per-column visibility, all-cell filtering and ranked multi-column sorting.
 - Timeline with transport, frame scrubbing, clickable markers and keyboard controls.
 - CurveEditor with editable points and Linear, Smooth and Step interpolation.
 - NodeCanvas with movable nodes, typed sockets, compatible wire creation, selectable/deletable wires, pan/zoom, Shift-click multi-selection, marquee selection and fit/focus navigation.
@@ -35,7 +35,7 @@ Prioritised for information-heavy creative applications:
    reset indicators and multi-object editing patterns.
 4. AssetBrowser drag-to-viewport handoff, collection navigation, favourites,
    thumbnail loading/caching and metadata inspectors.
-5. DataTable filtering, row context actions and typed custom cell delegates.
+5. DataTable row context actions and typed custom cell delegates.
 6. Curve editor extensions: Bezier handles, tangent modes, channels and ranges.
 7. Extend NodeCanvas with collapsed nodes, reroute nodes, connection editing, node search and socket collections.
 8. Profiler/diagnostics panels for frame time, memory, GPU and cache activity.
@@ -43,5 +43,5 @@ Prioritised for information-heavy creative applications:
 Then: richer timeline tracks, keyframe editing, curve interpolation modes,
 asset metadata inspectors and app-specific workspace templates.
 
-The first DataTable supports string cells with numeric/text comparison;
-richer typed rendering and custom cell delegates remain future work.
+DataTable keeps the legacy string-row constructor alongside typed cell rows.
+Custom per-cell delegates and row context actions remain future work.
