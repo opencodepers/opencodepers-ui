@@ -48,6 +48,28 @@ export function mountOpenCodePersUI(root = document) {
       return;
     }
 
+    const mobileTab = target.closest("[data-op-mobile-target]");
+    if (mobileTab && root.contains(mobileTab)) {
+      const workspace = mobileTab.closest("[data-op-mobile-workspace]") ||
+        root.querySelector("[data-op-mobile-workspace]");
+      const targetId = mobileTab.dataset.opMobileTarget;
+      const panel = byId(root, targetId);
+      if (workspace && panel) {
+        workspace.querySelectorAll(":scope > [data-op-mobile-panel]").forEach((item) => {
+          const active = item === panel;
+          item.toggleAttribute("data-op-mobile-active", active);
+        });
+        const nav = mobileTab.closest("[data-op-mobile-nav]");
+        if (nav) {
+          nav.querySelectorAll("[data-op-mobile-target]").forEach((item) => {
+            const active = item === mobileTab;
+            item.setAttribute("aria-selected", String(active));
+          });
+        }
+      }
+      return;
+    }
+
     const tab = target.closest('[role="tab"][data-op-target]');
     if (tab && root.contains(tab)) {
       const tabsRoot = tab.closest("[data-op-tabs]");
