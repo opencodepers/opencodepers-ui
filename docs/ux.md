@@ -65,6 +65,15 @@ to confirmation dialogs for reversible operations.
   and floating overlays.
 - Motion is brief and functional. Respect `Theme::reduced_motion`.
 
+## Multi-selection inspectors
+
+When selected objects have different numeric values, display an em dash rather
+than showing one object's value as though it applied to all. A valid edit
+should apply a single value to the selection, including when it matches the
+representative object's current value. Reset affordances must consider every
+selected object, not only the representative value. Vector fields can show
+mixed state independently for X, Y and Z.
+
 ## Accessibility
 
 - Body text contrast is at least 4.5:1 in every built-in theme (tested).
