@@ -40,6 +40,7 @@
         <button class="op-button op-button--quiet" type="button">View</button>
         <span class="op-topbar__divider"></span>
         <button class="op-button" type="button">Open</button>
+        <button class="op-button" type="button" data-op-command-open aria-controls="op-command-dialog">Commands <span class="op-shortcut"><kbd>Ctrl</kbd><kbd>P</kbd></span></button>
         <button class="op-button op-button--primary" type="button">Grow tree</button>
       </div>
     </header>
@@ -92,6 +93,66 @@
             </button>
             <div class="op-section__content" id="scene-collections"><div class="op-menu-action">Environment</div></div>
           </div>
+          <div class="op-section">
+            <button class="op-section__toggle" data-op-section-toggle aria-controls="scene-assets" aria-expanded="true" type="button">
+              <span class="op-section__chevron">⌄</span> Asset library
+            </button>
+            <div class="op-section__content" id="scene-assets">
+              <div data-op-asset-browser data-op-asset-view="grid">
+                <label class="op-property-row">
+                  <span class="op-property-row__label">Find assets</span>
+                  <span class="op-property-row__value"><input class="op-field" data-op-asset-search placeholder="Search meshes and materials"></span>
+                </label>
+                <div class="op-row op-row--end" style="display:flex;justify-content:flex-end;gap:4px;margin:5px 0">
+                  <button class="op-icon-button" data-op-asset-view="grid" aria-pressed="true" type="button" aria-label="Grid view">▦</button>
+                  <button class="op-icon-button" data-op-asset-view="list" aria-pressed="false" type="button" aria-label="List view">☷</button>
+                </div>
+                <div class="op-asset-grid" data-op-asset-items data-op-asset-view="grid">
+                  <button class="op-asset-card" data-op-asset-item="oak-mesh" data-op-asset-name="English Oak" data-op-asset-kind="Mesh" aria-selected="true" type="button">
+                    <span class="op-asset-card__preview">♣</span>
+                    <span class="op-asset-card__meta"><strong class="op-asset-card__title">English Oak</strong><span class="op-asset-card__detail">Mesh · 12.4k vertices</span></span>
+                  </button>
+                  <button class="op-asset-card" data-op-asset-item="oak-bark" data-op-asset-name="Oak Bark" data-op-asset-kind="Material" aria-selected="false" type="button">
+                    <span class="op-asset-card__preview">▧</span>
+                    <span class="op-asset-card__meta"><strong class="op-asset-card__title">Oak Bark</strong><span class="op-asset-card__detail">Material · 2K PBR</span></span>
+                  </button>
+                  <button class="op-asset-card" data-op-asset-item="leaf-card" data-op-asset-name="Leaf Card" data-op-asset-kind="Geometry" aria-selected="false" type="button">
+                    <span class="op-asset-card__preview">✳</span>
+                    <span class="op-asset-card__meta"><strong class="op-asset-card__title">Leaf Card</strong><span class="op-asset-card__detail">Geometry · 4 variants</span></span>
+                  </button>
+                  <button class="op-asset-card" data-op-asset-item="wind-field" data-op-asset-name="Wind Field" data-op-asset-kind="Force" aria-selected="false" type="button">
+                    <span class="op-asset-card__preview">↝</span>
+                    <span class="op-asset-card__meta"><strong class="op-asset-card__title">Wind Field</strong><span class="op-asset-card__detail">Force · Procedural</span></span>
+                  </button>
+                </div>
+                <div class="op-empty-state" data-op-asset-empty hidden>No matching assets</div>
+                <span class="op-muted" data-op-asset-count>4</span><span class="op-muted"> assets</span>
+              </div>
+            </div>
+          </div>
+          <div class="op-section">
+            <button class="op-section__toggle" data-op-section-toggle aria-controls="scene-graph" aria-expanded="false" type="button">
+              <span class="op-section__chevron">⌄</span> Graph preview
+            </button>
+            <div class="op-section__content" id="scene-graph">
+              <div class="op-node-canvas" data-op-node-canvas style="height:210px;border-radius:4px">
+                <div class="op-node-layer" data-op-node-layer>
+                  <svg aria-hidden="true" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">
+                    <path class="op-graph-wire" d="M190 70 C235 70 225 126 270 126"/>
+                  </svg>
+                  <article class="op-node" data-op-node="mesh" aria-selected="false" style="left:12px;top:28px;width:178px">
+                    <header class="op-node__header" data-op-node-drag>Mesh Input</header>
+                    <div class="op-node__body"><div class="op-node__port-row"><span>Geometry</span><button class="op-node__port" data-op-port="geometry" data-op-direction="output" data-op-kind="geometry" type="button" aria-label="Geometry output"></button></div></div>
+                  </article>
+                  <article class="op-node" data-op-node="output" aria-selected="true" style="left:270px;top:84px;width:178px">
+                    <header class="op-node__header" data-op-node-drag>Scene Output</header>
+                    <div class="op-node__body"><div class="op-node__port-row"><button class="op-node__port" data-op-port="geometry" data-op-direction="input" data-op-kind="geometry" type="button" aria-label="Geometry input"></button><span>Geometry</span></div></div>
+                  </article>
+                </div>
+              </div>
+              <p class="op-muted">Alt-drag to pan · Scroll to zoom · Drag node headers to move · Connect matching sockets</p>
+            </div>
+          </div>
         </div>
       </aside>
       <section class="op-editor-region" id="mobile-editor" data-op-mobile-panel data-op-mobile-active="true">
@@ -127,10 +188,19 @@
             <span class="op-viewport__overlay op-viewport__overlay--bottom">Grid · Perspective · Object selected</span>
           </div>
         </div>
-        <div class="preview-timeline">
+        <div class="preview-timeline op-timeline" data-op-timeline data-op-frame-start="1" data-op-frame-end="240">
           <button class="op-icon-button" type="button" aria-label="Play">▶</button>
-          <input type="range" min="1" max="240" value="24" aria-label="Preview frame">
-          <span class="op-code">Frame 024 / 240</span>
+          <input type="range" min="1" max="240" value="24" data-op-frame aria-label="Preview frame">
+          <span class="op-code">Frame <span data-op-frame-readout>024</span> / 240</span>
+          <div class="op-timeline__track" style="grid-column:1/-1">
+            <span class="op-timeline__label">Wind strength</span>
+            <div class="op-timeline__lane" data-op-timeline-lane data-op-track="wind" data-op-frame-start="1" data-op-frame-end="240">
+              <span class="op-timeline__playhead" data-op-timeline-playhead style="--op-playhead:9.6%"></span>
+              <button class="op-timeline__key" data-op-timeline-key="wind-start" data-op-track="wind" data-op-frame="1" style="left:0%" type="button" aria-label="Wind keyframe at frame 1"></button>
+              <button class="op-timeline__key" data-op-timeline-key="wind-mid" data-op-track="wind" data-op-frame="120" style="left:49.8%" type="button" aria-label="Wind keyframe at frame 120"></button>
+              <button class="op-timeline__key" data-op-timeline-key="wind-end" data-op-track="wind" data-op-frame="240" style="left:100%" type="button" aria-label="Wind keyframe at frame 240"></button>
+            </div>
+          </div>
         </div>
       </section>
       <aside class="op-panel op-panel--inspector" id="mobile-inspector" data-op-mobile-panel>
@@ -169,9 +239,58 @@
       <span class="op-statusbar__right"><span>7 Objects</span><span>Ready</span><span>GROVE</span></span>
     </footer>
   </main>
+  <dialog class="op-dialog op-command-palette" id="op-command-dialog" data-op-command-palette aria-labelledby="op-command-title">
+    <header class="op-dialog__header">
+      <h2 class="op-dialog__title" id="op-command-title">Command palette</h2>
+      <span class="op-spacer"></span>
+      <button class="op-icon-button" data-op-command-close type="button" aria-label="Close command palette">×</button>
+    </header>
+    <div class="op-command-palette__search">
+      <input class="op-field" data-op-command-search type="search" placeholder="Search actions, tools and panels…" aria-label="Search commands">
+    </div>
+    <div class="op-command-palette__list" role="listbox" aria-label="Commands">
+      <button class="op-command-row" data-op-command="scene.grow" data-op-category="Scene" type="button">
+        <span>Grow new seed</span><span class="op-command-row__shortcut op-shortcut"><kbd>Ctrl</kbd><kbd>G</kbd></span>
+      </button>
+      <button class="op-command-row" data-op-command="scene.export" data-op-category="File" data-op-keywords="glb mesh export" type="button">
+        <span>Export scene</span><span class="op-command-row__shortcut op-shortcut"><kbd>Ctrl</kbd><kbd>E</kbd></span>
+      </button>
+      <button class="op-command-row" data-op-command="view.grid" data-op-category="Viewport" type="button">
+        <span>Toggle ground grid</span><span class="op-command-row__shortcut op-shortcut"><kbd>Shift</kbd><kbd>H</kbd></span>
+      </button>
+      <button class="op-command-row" data-op-command="view.wireframe" data-op-category="Viewport" type="button">
+        <span>Toggle wireframe</span>
+      </button>
+      <button class="op-command-row" data-op-command="render.bake" data-op-category="Render" type="button">
+        <span>Generate LODs</span><span class="op-command-row__shortcut op-shortcut"><kbd>F9</kbd></span>
+      </button>
+    </div>
+    <div class="op-empty-state" data-op-command-empty hidden>No matching commands</div>
+    <footer class="op-dialog__footer"><span class="op-muted">↑ ↓ Navigate · Enter Run · Esc Close</span></footer>
+  </dialog>
+  <div class="op-toast-stack" aria-live="polite" aria-relevant="additions removals">
+    <div class="op-toast op-toast--success" data-op-toast>
+      <span>✓</span><div><strong>Preview ready</strong><div class="op-muted">Wind simulation updated.</div></div>
+      <button class="op-toast__dismiss" data-op-toast-dismiss type="button" aria-label="Dismiss notification">×</button>
+    </div>
+  </div>
+  <p id="demo-event-status" class="op-hidden" aria-live="polite"></p>
   <script type="module">
     import { mountOpenCodePersUI } from "../src/index.js";
     mountOpenCodePersUI(document);
+    const status = document.getElementById("demo-event-status");
+    document.addEventListener("opcommand", (event) => {
+      status.textContent = "Command selected: " + event.detail.key;
+    });
+    document.addEventListener("opassetselect", (event) => {
+      status.textContent = "Asset selected: " + event.detail.key;
+    });
+    document.addEventListener("opkeyframechange", (event) => {
+      status.textContent = "Keyframe moved to frame " + event.detail.frame;
+    });
+    document.addEventListener("opgraphconnect", (event) => {
+      status.textContent = "Connected " + event.detail.from.port + " to " + event.detail.to.port;
+    });
   </script>
 </body>
 </html>
