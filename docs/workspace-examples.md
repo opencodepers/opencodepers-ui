@@ -17,7 +17,7 @@ resize and save editors as their workflows mature.
 ├──────────────┬──────────────────────────────────────┬─────────────────┤
 │              │                                      │                 │
 │  Outliner /  │                                      │   Properties /  │
-│  Assets      │        Primary canvas / viewport     │   Inspector     │
+│  AssetBrowser│        Primary canvas / viewport     │   Inspector     │
 │              │                                      │                 │
 │              │                                      │                 │
 ├──────────────┴──────────────────────────────────────┴─────────────────┤
@@ -75,7 +75,8 @@ parameters.
 ```
 
 Stream should put the node canvas first. The node library and property
-inspector are docked editors. A console or execution history belongs below
+inspector are docked editors. Use AssetBrowser in list mode for large node
+libraries and grid mode for visual presets or reusable graph assets. A console or execution history belongs below
 the graph, not in a permanent stack of dashboard cards. Use CommandPalette
 for searchable graph actions and node creation, and ToastHost for compile,
 cache and export results. Keep command keys stable so keyboard shortcuts and
@@ -101,7 +102,9 @@ palette entries invoke the same app action.
 ```
 
 Muslin benefits from paired 2D and 3D editors, linked selections and
-properties that respond to the active pattern piece or fabric. Timeline
+properties that respond to the active pattern piece or fabric. Use
+AssetBrowser grid mode for fabric swatches, trim, patterns and garment presets,
+and list mode for technical fabric libraries. Timeline
 markers can label simulation milestones, pattern changes and fitting states;
 the application remains responsible for advancing the simulation clock.
 
@@ -123,7 +126,8 @@ the application remains responsible for advancing the simulation clock.
 ```
 
 OpenEmber's simulation controls and cache timeline matter more than a large
-outliner. Keep resolution, playback, bake state and memory usage visible
+outliner. AssetBrowser can switch to list mode for cache files and grid mode
+for emitter presets or material libraries. Keep resolution, playback, bake state and memory usage visible
 without covering the simulation. Use Timeline for frame scrubbing and cache
 markers; use ToastHost for bake progress outcomes, cache failures and
 persistent warnings. Use the shared StatusBar for frame, cache state, memory
