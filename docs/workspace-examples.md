@@ -50,9 +50,11 @@ A workspace can hide or resize any region.
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-Use the shared TreeView, NumberInput, Slider, Toggle, SectionHeader and
-Splitter. Grove needs a persistent scene outliner and directly editable
-procedural parameters.
+Use the shared TreeView, Toolbar, VectorInput, ColorInput, NumberInput, Slider,
+Toggle, SectionHeader and Splitter. Keep transform triplets aligned, allow
+material colour edits in-place, and use semantic status in the bottom strip.
+Grove needs a persistent scene outliner and directly editable procedural
+parameters.
 
 ## Stream — node and procedural workspace
 
@@ -115,7 +117,34 @@ properties that respond to the active pattern piece or fabric.
 
 OpenEmber's simulation controls and cache timeline matter more than a large
 outliner. Keep resolution, playback, bake state and memory usage visible
-without covering the simulation.
+without covering the simulation. Use the shared StatusBar for frame, cache
+state, memory and GPU time; use badges for success and warning states.
+
+
+## Dense data editor pattern
+
+For asset lists, geometry attributes, simulation caches and object registries,
+use a table or outliner rather than a grid of cards:
+
+```text
+┌ OBJECTS ─────────────────────────────────────────────────────────────────┐
+│ Filter objects…                                      Add   View options │
+├──────────────────┬──────────┬───────────┬────────────┬──────────────────┤
+│ Object           │ Type     │ Vertices  │ Materials  │ State            │
+├──────────────────┼──────────┼───────────┼────────────┼──────────────────┤
+│ English Oak      │ Mesh     │    12,480 │ Oak bark   │ Ready            │
+│ Scots Pine       │ Mesh     │     8,120 │ Pine bark  │ Ready            │
+│ Ground Scatter   │ Instances│     2,400 │ Meadow     │ Live             │
+└──────────────────┴──────────┴───────────┴────────────┴──────────────────┘
+│ 3 objects selected                              22,?00 vertices         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+Use DataTable for sortable technical lists and TreeView for hierarchical
+scene structure. The two patterns solve different problems: tables compare
+records; trees express containment and parent/child relationships. Keep
+numeric columns aligned and use the StatusBar for aggregate counts and
+performance readouts.
 
 ## What stays consistent
 
