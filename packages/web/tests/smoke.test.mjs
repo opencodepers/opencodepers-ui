@@ -160,10 +160,18 @@ test("web colour ramps support stop selection movement and editing contracts", (
     "function rampStops", "function paintRamp", "function selectRampStop",
     "function updateRampStop", "function addRampStop",
     "data-op-color-ramp", "data-op-ramp-stop", "data-op-ramp-color",
-    "oprampstopselect", "oprampstopchange", "oprampstopadd", "oprampstopdelete"
+    "oprampstopselect", "oprampstopchange", "oprampstopadd", "oprampstopdelete",
+    "oprampinterpolationchange"
   ]) {
     assert.ok(behaviourSource.includes(feature), "Missing colour ramp behaviour: " + feature);
   }
   assert.ok(demo.includes('data-op-ramp-stop="2"'));
   assert.ok(demo.includes("Material colour ramp"));
+});
+
+test("web colour ramp supports RGB and constant interpolation", () => {
+  assert.ok(behaviourSource.includes('interpolation === "constant"'));
+  assert.ok(behaviourSource.includes('target.matches("[data-op-ramp-interpolation]")'));
+  assert.ok(demo.includes('<option value="constant">Constant</option>'));
+  assert.ok(demo.includes("oprampinterpolationchange"));
 });
