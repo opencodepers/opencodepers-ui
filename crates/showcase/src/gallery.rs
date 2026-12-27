@@ -316,8 +316,8 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 4),
     ("Inputs", 6),
     ("Selection", 5),
-    ("Layout", 8),
-    ("Feedback", 6),
+    ("Layout", 7),
+    ("Feedback", 7),
     ("Foundations", 1),
 ];
 
