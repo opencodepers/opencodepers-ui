@@ -9,7 +9,7 @@
 use crate::primitives::property_row;
 use crate::theme::ThemeExt;
 use crate::NumberInput;
-use egui::{Response, Ui, Widget, vec2};
+use egui::{Response, Ui, Widget};
 use std::ops::RangeInclusive;
 
 /// Compact X/Y/Z controls backed by NumberInput.
@@ -73,47 +73,65 @@ impl<'a> VectorInput<'a> {
         self.width = Some(width);
         self
     }
+}
 
-    fn fields(self, ui: &mut Ui) -> Response {
-        let before = *self.value;
-        let m = ui.theme().metrics;
-        let width = self.width.unwrap_or(ui.available_width()).min(ui.available_width());
-        let gap = ui.spacing().item_spacing.x;
-        let field_width = ((width - gap * 2.0) / 3.0).max(m.control);
-        let mut response = ui.horizontal(|ui| {
+fn add_fields(
+    value: &mut [f64; 3],
+    unit: &str,
+    range: &RangeInclusive<f64>,
+    step: f64,
+    decimals: usize,
+    default: Option<[f64; 3]>,
+    width: Option<f32>,
+    ui: &mut Ui,
+) -> Response {
+    let before = *value;
+    let m = ui.theme().metrics;
+    let width = width.unwrap_or(ui.available_width()).min(ui.available_width());
+    let gap = ui.spacing().item_spacing.x;
+    let field_width = ((width - gap * 2.0) / 3.0).max(m.control);
+    let mut response = ui
+        .horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for (index, axis) in ["X", "Y", "Z"].into_iter().enumerate() {
-                let mut field = NumberInput::new(&mut self.value[index])
+                let mut field = NumberInput::new(&mut value[index])
                     .inline(axis)
                     .width(field_width)
-                    .unit(self.unit)
-                    .range(self.range.clone())
-                    .step(self.step)
-                    .decimals(self.decimals);
-                if let Some(default) = self.default {
+                    .unit(unit)
+                    .range(range.clone())
+                    .step(step)
+                    .decimals(decimals);
+                if let Some(default) = default {
                     field = field.default_value(default[index]);
                 }
                 ui.add(field);
             }
-        }).response;
-        if *self.value != before {
-            response.mark_changed();
-        }
-        response
+        })
+        .response;
+    if *value != before {
+        response.mark_changed();
     }
+    response
 }
 
 impl Widget for VectorInput<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        if let Some(label) = self.label {
-            let width = self.width;
+        let Self {
+            value,
+            label,
+            unit,
+            range,
+            step,
+            decimals,
+            default,
+            width,
+        } = self;
+        if let Some(label) = label {
             property_row(ui, label, |ui| {
-                let mut input = self;
-                input.width = width.or(Some(ui.available_width()));
-                input.fields(ui)
+                add_fields(value, unit, &range, step, decimals, default, width, ui)
             })
         } else {
-            self.fields(ui)
+            add_fields(value, unit, &range, step, decimals, default, width, ui)
         }
     }
 }
