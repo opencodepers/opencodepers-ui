@@ -12,6 +12,7 @@
 //! );
 //! ToastHost::new().show(ctx, &mut toasts);
 
+use crate::theme::ThemeExt;
 use crate::{Banner, BannerTone};
 use egui::{Align2, Area, Context, Id, Order, vec2};
 use std::time::Duration;
