@@ -181,7 +181,7 @@ impl eframe::App for App {
                     .right(|ui| {
                         ui.label(
                             egui::RichText::new(&self.workspace.status)
-                                .font(font)
+                                .font(font.clone())
                                 .color(p.text_muted),
                         );
                     })
