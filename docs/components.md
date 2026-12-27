@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **30 reusable components**. Widgets are added
+The library currently exposes **33 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -50,6 +50,32 @@ the most important operation. Tool labels must remain available as tooltips.
 overflow_after(n) keeps the first n groups inline and moves the rest to a More
 menu. The cutoff is explicit; width-aware adaptive overflow and drag-customised
 tool shelves are not included yet.
+
+### Command palette
+
+    let commands = [
+        CommandItem::new("file.save", "Save project")
+            .category("File")
+            .shortcut("Ctrl+S"),
+        CommandItem::new("viewport.grid", "Toggle ground grid")
+            .category("Viewport")
+            .shortcut("Shift+H"),
+    ];
+
+    if let Some(command_key) =
+        CommandPalette::new(&commands, &mut query, &mut selected)
+            .show(ctx, &mut palette_open)
+    {
+        run_command(&command_key);
+    }
+
+CommandItem supports a stable key, label, description, category, icon,
+shortcut and enabled state. Search matches labels, keys, descriptions and
+categories. The palette filters immediately, skips disabled entries during
+keyboard navigation, returns the chosen key to the app and closes on Escape,
+outside click or selection. The app owns the command registry, open flag and
+actual effects; keep the registry stable and do not rebuild it from transient
+selection state.
 
 ### Popover
 
@@ -254,6 +280,32 @@ sections share one title.
 
 Splitters resize editor regions. Scroll provides the themed egui scroll area.
 
+### Timeline
+
+    let markers = [
+        TimelineMarker::new(1, "Start"),
+        TimelineMarker::new(48, "Branch bend"),
+        TimelineMarker::new(120, "End"),
+    ];
+    let out = Timeline::new(&mut frame, &mut playing, 1..=120)
+        .fps(24)
+        .markers(&markers)
+        .show(ui);
+
+    if out.frame_changed {
+        update_preview(frame);
+    }
+    if out.play_toggled {
+        update_playback_clock(playing);
+    }
+
+Timeline provides previous/play/next transport, a direct frame value field,
+a draggable ruler and labelled marker ticks. It clamps the current frame to
+the supplied inclusive range. Playback scheduling is deliberately owned by
+the app; the component only changes the play flag and reports frame/play
+changes. Marker labels appear on hover. Use it in animation, simulation,
+compositing and procedural preview editors.
+
 ## Appearance
 
 ### ColorInput
@@ -304,6 +356,29 @@ A one-line editor footer with left and right slots. Use it for contextual
 shortcut help, selection counts, playback frame, warnings and performance
 readouts. Keep it informational; actions belong in the toolbar or inspector.
 
+### ToastHost
+
+    let mut toasts = Vec::new();
+    toasts.push(
+        ToastMessage::new(1, "Export complete", "Oak.glb was written to exports/")
+            .tone(ToastTone::Success),
+    );
+    ToastHost::new()
+        .placement(ToastPlacement::BottomRight)
+        .max_visible(4)
+        .show(ctx, &mut toasts);
+
+ToastMessage is app-owned state with an ID, title, message, semantic tone and
+optional lifetime. Timed messages default to five seconds; use .duration(8.0)
+for a longer notice or .persistent() for a message that stays until dismissed.
+ToastHost positions a stack over the workspace, shows the newest messages,
+and removes expired or dismissed items from the supplied vector. It returns
+the dismissed and expired IDs so the app can record or react to them. Call
+show every frame while the app is running.
+
+BannerTone now includes Neutral, Accent, Success, Warning and Danger, so
+inline banners and floating notifications use the same semantic status roles.
+
 ### Tooltip, Modal and ContextMenu
 
     ui.add(button).tooltip_keys("Duplicate", "Ctrl+D");
@@ -326,6 +401,12 @@ right-clicked.
 - DataTable uses string cells and basic numeric/text sorting; typed cells,
   custom delegates and multi-column sorting are future work.
 - Popover is an anchored panel, not a dockable or detachable editor.
+- CommandPalette is a searchable launcher; the app owns command registration,
+  shortcut binding and execution.
+- Timeline exposes scrub/transport state; the app owns playback timing and
+  keyframe data.
+- ToastHost provides timed/dismissed notifications but does not persist
+  notifications across app restarts.
 - Mixed-value edit propagation across multiple scene objects belongs to the app.
 - TreeView is a compact outliner, not a full virtualised scene graph.
 - Context menus do not have nested submenus.
