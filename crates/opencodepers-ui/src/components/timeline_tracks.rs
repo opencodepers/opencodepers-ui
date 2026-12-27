@@ -169,16 +169,13 @@ impl<'a> TimelineTrackEditor<'a> {
                     .font(ui.theme().font(crate::TextRole::Detail))
                     .color(ui.theme().palette.text_muted),
             );
-            ui.with_layout(
-                egui::Layout::right_to_left(egui::Align::Center),
-                |ui| {
-                    ui.label(
-                        egui::RichText::new(format!("Frame {} · {}–{}", *self.frame, start, end))
-                            .font(ui.theme().font(crate::TextRole::Detail))
-                            .color(ui.theme().palette.text_muted),
-                    );
-                },
-            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(format!("Frame {} · {}–{}", *self.frame, start, end))
+                        .font(ui.theme().font(crate::TextRole::Detail))
+                        .color(ui.theme().palette.text_muted),
+                );
+            });
         });
 
         let id = ui.next_auto_id();
@@ -186,7 +183,6 @@ impl<'a> TimelineTrackEditor<'a> {
         let palette = theme.palette;
         let width = ui.available_width().max(1.0);
         let label_width = self.label_width.min((width - 96.0).max(72.0));
-        let plot_width = (width - label_width).max(1.0);
         let span = (i64::from(end) - i64::from(start)).max(1) as f32;
         let to_x = |plot: Rect, frame: i32| {
             plot.left() + (i64::from(frame) - i64::from(start)) as f32 / span * plot.width()
@@ -207,15 +203,10 @@ impl<'a> TimelineTrackEditor<'a> {
             .show(ui, |ui| {
                 for track in self.tracks.iter_mut() {
                     track.keyframes.sort_by_key(|keyframe| keyframe.frame);
-                    let (row, _) = ui.allocate_exact_size(
-                        vec2(width, self.row_height),
-                        Sense::hover(),
-                    );
-                    ui.painter().rect_filled(
-                        row,
-                        radius::CONTROL,
-                        palette.surface,
-                    );
+                    let (row, _) =
+                        ui.allocate_exact_size(vec2(width, self.row_height), Sense::hover());
+                    ui.painter()
+                        .rect_filled(row, radius::CONTROL, palette.surface);
                     ui.painter().hline(
                         row.x_range(),
                         row.bottom(),
@@ -225,25 +216,20 @@ impl<'a> TimelineTrackEditor<'a> {
                         row.left_top(),
                         pos2(row.left() + label_width, row.bottom()),
                     );
-                    ui.painter()
-                        .with_clip_rect(label_rect.shrink(4.0))
-                        .text(
-                            pos2(row.left() + 8.0, row.center().y),
-                            Align2::LEFT_CENTER,
-                            &track.label,
-                            fonts::regular(theme.metrics.font_small),
-                            palette.text,
-                        );
+                    ui.painter().with_clip_rect(label_rect.shrink(4.0)).text(
+                        pos2(row.left() + 8.0, row.center().y),
+                        Align2::LEFT_CENTER,
+                        &track.label,
+                        fonts::regular(theme.metrics.font_small),
+                        palette.text,
+                    );
 
                     let plot = Rect::from_min_max(
                         pos2(row.left() + label_width, row.top()),
                         row.right_bottom(),
                     );
-                    ui.painter().rect_filled(
-                        plot,
-                        radius::CONTROL,
-                        palette.well,
-                    );
+                    ui.painter()
+                        .rect_filled(plot, radius::CONTROL, palette.well);
                     for tick in 0..=8 {
                         let fraction = tick as f32 / 8.0;
                         let frame = frame_from_fraction(start, end, fraction);
@@ -457,8 +443,7 @@ mod tests {
 
     #[test]
     fn keyframe_builders_keep_interpolation_metadata() {
-        let keyframe =
-            TimelineKeyframe::new(10, 48).interpolation(KeyframeInterpolation::Bezier);
+        let keyframe = TimelineKeyframe::new(10, 48).interpolation(KeyframeInterpolation::Bezier);
         assert_eq!(keyframe.id, 10);
         assert_eq!(keyframe.frame, 48);
         assert_eq!(keyframe.interpolation, KeyframeInterpolation::Bezier);
