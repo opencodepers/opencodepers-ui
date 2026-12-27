@@ -23,7 +23,7 @@ resize and save editors as their workflows mature.
 ├──────────────┴──────────────────────────────────────┴─────────────────┤
 │ Timeline / console / simulation controls (only when useful)            │
 ├───────────────────────────────────────────────────────────────────────┤
-│ Status: contextual shortcut hint                         Ready / GPU  │
+│ Status: tool hint / selection / frame / performance                GPU │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -51,8 +51,10 @@ A workspace can hide or resize any region.
 ```
 
 Use the shared TreeView, Toolbar, VectorInput, ColorInput, NumberInput, Slider,
-Toggle, SectionHeader and Splitter. Keep transform triplets aligned, allow
-material colour edits in-place, and use semantic status in the bottom strip.
+Toggle, SectionHeader, Splitter and Timeline. Keep transform triplets aligned,
+allow material colour edits in-place, and use labelled timeline markers for
+growth milestones or seasonal states. ToastHost reports completed exports,
+failed bakes and long-running generation without covering the viewport.
 Grove needs a persistent scene outliner and directly editable procedural
 parameters.
 
@@ -74,7 +76,10 @@ parameters.
 
 Stream should put the node canvas first. The node library and property
 inspector are docked editors. A console or execution history belongs below
-the graph, not in a permanent stack of dashboard cards.
+the graph, not in a permanent stack of dashboard cards. Use CommandPalette
+for searchable graph actions and node creation, and ToastHost for compile,
+cache and export results. Keep command keys stable so keyboard shortcuts and
+palette entries invoke the same app action.
 
 ## Muslin — garment workspace
 
@@ -96,7 +101,9 @@ the graph, not in a permanent stack of dashboard cards.
 ```
 
 Muslin benefits from paired 2D and 3D editors, linked selections and
-properties that respond to the active pattern piece or fabric.
+properties that respond to the active pattern piece or fabric. Timeline
+markers can label simulation milestones, pattern changes and fitting states;
+the application remains responsible for advancing the simulation clock.
 
 ## OpenEmber — simulation workspace
 
@@ -117,9 +124,25 @@ properties that respond to the active pattern piece or fabric.
 
 OpenEmber's simulation controls and cache timeline matter more than a large
 outliner. Keep resolution, playback, bake state and memory usage visible
-without covering the simulation. Use the shared StatusBar for frame, cache
-state, memory and GPU time; use badges for success and warning states.
+without covering the simulation. Use Timeline for frame scrubbing and cache
+markers; use ToastHost for bake progress outcomes, cache failures and
+persistent warnings. Use the shared StatusBar for frame, cache state, memory
+and GPU time; use badges for success and warning states.
 
+
+
+## Background tasks and command discovery
+
+Use the CommandPalette for stable app commands such as creating nodes,
+switching workspaces, changing viewport modes or exporting. Do not build a
+second command system for keyboard shortcuts; route both palette entries and
+shortcuts through the same command IDs.
+
+Use ToastHost for work that completes outside the current pointer interaction:
+exports, simulation bakes, graph compilation, autosave and asset imports.
+Use timed success notices for routine completion and persistent messages only
+for issues that need an explicit acknowledgement. Keep detailed logs in the
+console or task editor rather than putting long traces in a toast.
 
 ## Dense data editor pattern
 
