@@ -920,11 +920,8 @@ impl Gallery {
                         .decimals(2),
                 );
                 if response.changed() {
-                    self.last_command = format!(
-                        "Range {:.2}–{:.2}",
-                        self.range_min,
-                        self.range_max,
-                    );
+                    self.last_command =
+                        format!("Range {:.2}–{:.2}", self.range_min, self.range_max,);
                 }
             }
             "Slider" => {
