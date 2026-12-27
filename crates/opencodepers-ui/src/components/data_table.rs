@@ -40,15 +40,80 @@ impl<'a> TableColumn<'a> {
     }
 }
 
+/// A typed cell value. Use a display string when numbers need units or
+/// application-specific formatting.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum TableCell<'a> {
+    Text(&'a str),
+    Number {
+        value: f64,
+        display: Option<&'a str>,
+    },
+    Boolean(bool),
+    Badge {
+        label: &'a str,
+        tone: BadgeTone,
+    },
+}
+
+impl<'a> TableCell<'a> {
+    pub fn text(value: &'a str) -> Self {
+        Self::Text(value)
+    }
+
+    pub fn number(value: f64) -> Self {
+        Self::Number {
+            value,
+            display: None,
+        }
+    }
+
+    pub fn formatted_number(value: f64, display: &'a str) -> Self {
+        Self::Number {
+            value,
+            display: Some(display),
+        }
+    }
+
+    pub fn boolean(value: bool) -> Self {
+        Self::Boolean(value)
+    }
+
+    pub fn badge(label: &'a str, tone: BadgeTone) -> Self {
+        Self::Badge { label, tone }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct TableRow<'a> {
     key: &'a str,
     cells: &'a [&'a str],
+    typed_cells: Option<&'a [TableCell<'a>]>,
 }
 
 impl<'a> TableRow<'a> {
+    /// Backwards-compatible string row.
     pub fn new(key: &'a str, cells: &'a [&'a str]) -> Self {
-        Self { key, cells }
+        Self {
+            key,
+            cells,
+            typed_cells: None,
+        }
+    }
+
+    /// Typed row with numeric, boolean and badge cells.
+    pub fn typed(key: &'a str, cells: &'a [TableCell<'a>]) -> Self {
+        Self {
+            key,
+            cells: &[],
+            typed_cells: Some(cells),
+        }
+    }
+
+    fn cell(&self, index: usize) -> Option<TableCell<'a>> {
+        self.typed_cells
+            .and_then(|cells| cells.get(index).copied())
+            .or_else(|| self.cells.get(index).copied().map(TableCell::Text))
     }
 }
 
@@ -210,10 +275,9 @@ impl<'a> DataTable<'a> {
                 if sort.0 < self.columns.len() {
                     let column = sort.0;
                     indices.sort_by(|left, right| {
-                        let left_value = self.rows[*left].cells.get(column).copied().unwrap_or("");
-                        let right_value =
-                            self.rows[*right].cells.get(column).copied().unwrap_or("");
-                        let ordering = compare_cell_values(left_value, right_value);
+                        let left_value = self.rows[*left].cell(column);
+                        let right_value = self.rows[*right].cell(column);
+                        let ordering = compare_table_cells(left_value, right_value);
                         if sort.1 { ordering } else { ordering.reverse() }
                     });
                 }
@@ -296,29 +360,56 @@ impl<'a> DataTable<'a> {
                                         pos2(x, rect.top()),
                                         vec2(widths[column_index], rect.height()),
                                     );
-                                    let cell = row.cells.get(column_index).copied().unwrap_or("");
-                                    let (text_x, align) = match column.align {
-                                        Align::Min => {
-                                            (cell_rect.left() + metrics.pad, Align2::LEFT_CENTER)
-                                        }
-                                        Align::Center => {
-                                            (cell_rect.center().x, Align2::CENTER_CENTER)
-                                        }
-                                        Align::Max => {
-                                            (cell_rect.right() - metrics.pad, Align2::RIGHT_CENTER)
-                                        }
-                                    };
-                                    ui.painter().with_clip_rect(cell_rect.shrink(2.0)).text(
-                                        pos2(text_x, cell_rect.center().y),
-                                        align,
-                                        cell,
-                                        theme.font(crate::TextRole::Body),
-                                        if selected {
-                                            palette.text
-                                        } else {
-                                            palette.text_muted
-                                        },
-                                    );
+                                    let cell = row.cell(column_index);
+                                    if let Some(TableCell::Badge { label, tone }) = cell {
+                                        paint_table_badge(
+                                            ui,
+                                            cell_rect,
+                                            column.align,
+                                            label,
+                                            tone,
+                                            metrics.font_small,
+                                            palette,
+                                        );
+                                    } else if let Some(TableCell::Boolean(value)) = cell {
+                                        paint_table_badge(
+                                            ui,
+                                            cell_rect,
+                                            column.align,
+                                            if value { "Yes" } else { "No" },
+                                            if value {
+                                                BadgeTone::Success
+                                            } else {
+                                                BadgeTone::Neutral
+                                            },
+                                            metrics.font_small,
+                                            palette,
+                                        );
+                                    } else {
+                                        let text = table_cell_text(cell);
+                                        let (text_x, align) = match column.align {
+                                            Align::Min => {
+                                                (cell_rect.left() + metrics.pad, Align2::LEFT_CENTER)
+                                            }
+                                            Align::Center => {
+                                                (cell_rect.center().x, Align2::CENTER_CENTER)
+                                            }
+                                            Align::Max => {
+                                                (cell_rect.right() - metrics.pad, Align2::RIGHT_CENTER)
+                                            }
+                                        };
+                                        ui.painter().with_clip_rect(cell_rect.shrink(2.0)).text(
+                                            pos2(text_x, cell_rect.center().y),
+                                            align,
+                                            text,
+                                            theme.font(crate::TextRole::Body),
+                                            if selected {
+                                                palette.text
+                                            } else {
+                                                palette.text_muted
+                                            },
+                                        );
+                                    }
                                     x += widths[column_index];
                                     if column_index + 1 < self.columns.len() {
                                         ui.painter().vline(
@@ -356,6 +447,91 @@ impl<'a> DataTable<'a> {
         }
         response
     }
+}
+
+fn table_cell_text(cell: Option<TableCell<'_>>) -> String {
+    match cell {
+        Some(TableCell::Text(value)) => value.to_owned(),
+        Some(TableCell::Number { value, display }) => {
+            display.map_or_else(|| value.to_string(), str::to_owned)
+        }
+        Some(TableCell::Boolean(value)) => {
+            if value { "true" } else { "false" }.to_owned()
+        }
+        Some(TableCell::Badge { label, .. }) => label.to_owned(),
+        None => String::new(),
+    }
+}
+
+fn compare_table_cells(
+    left: Option<TableCell<'_>>,
+    right: Option<TableCell<'_>>,
+) -> std::cmp::Ordering {
+    match (left, right) {
+        (
+            Some(TableCell::Number { value: left, .. }),
+            Some(TableCell::Number { value: right, .. }),
+        ) => left.total_cmp(&right),
+        (Some(TableCell::Boolean(left)), Some(TableCell::Boolean(right))) => left.cmp(&right),
+        _ => compare_cell_values(&table_cell_text(left), &table_cell_text(right)),
+    }
+}
+
+fn paint_table_badge(
+    ui: &Ui,
+    rect: Rect,
+    align: Align,
+    label: &str,
+    tone: BadgeTone,
+    font_size: f32,
+    palette: crate::tokens::Palette,
+) {
+    let (fill, foreground, border) = match tone {
+        BadgeTone::Neutral => (palette.control, palette.text_muted, palette.border_strong),
+        BadgeTone::Accent | BadgeTone::Info => {
+            (palette.accent_soft, palette.accent_text, palette.accent_soft)
+        }
+        BadgeTone::Success => (
+            palette.success_soft,
+            palette.success_text,
+            palette.success_soft,
+        ),
+        BadgeTone::Warning => (
+            palette.warning_soft,
+            palette.warning_text,
+            palette.warning_soft,
+        ),
+        BadgeTone::Danger => (palette.danger, palette.on_danger, palette.danger),
+    };
+    let text = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), fonts::medium(font_size - 0.5), foreground);
+    let height = (font_size + 8.0).min(rect.height() - 4.0).max(14.0);
+    let pad = 6.0;
+    let width = (text.size().x + pad * 2.0).min((rect.width() - 4.0).max(12.0));
+    let left = match align {
+        Align::Min => rect.left() + 4.0,
+        Align::Center => rect.center().x - width * 0.5,
+        Align::Max => rect.right() - width - 4.0,
+    };
+    let badge = Rect::from_min_size(
+        pos2(left, rect.center().y - height * 0.5),
+        vec2(width, height),
+    );
+    ui.painter().rect(
+        badge,
+        (height * 0.5).min(255.0) as u8,
+        fill,
+        Stroke::new(1.0, border),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().with_clip_rect(badge.shrink(2.0)).text(
+        badge.center(),
+        Align2::CENTER_CENTER,
+        label,
+        fonts::medium(font_size - 0.5),
+        foreground,
+    );
 }
 
 fn compare_cell_values(left: &str, right: &str) -> std::cmp::Ordering {
