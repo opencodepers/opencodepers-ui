@@ -166,6 +166,9 @@ impl<'a> ProfilerPanel<'a> {
         {
             *self.selected = self.metrics.first().map(|metric| metric.key.to_owned());
         }
+        // Both splitter closures are constructed at once, so share the mutable
+        // selected key through RefCell to avoid overlapping borrows of self.
+        let selected = std::cell::RefCell::new(self.selected);
 
         let mut left_width = self
             .persistent_list_width
@@ -201,10 +204,10 @@ impl<'a> ProfilerPanel<'a> {
                         let row = ui.add(
                             ListRow::new(metric.label)
                                 .detail(&current)
-                                .selected(self.selected.as_deref() == Some(metric.key)),
+                                .selected(selected.borrow().as_deref() == Some(metric.key)),
                         );
                         if row.clicked() {
-                            *self.selected = Some(metric.key.to_owned());
+                            **selected.borrow_mut() = Some(metric.key.to_owned());
                         }
                         response = Some(match response {
                             Some(previous) => previous.union(row),
@@ -214,11 +217,11 @@ impl<'a> ProfilerPanel<'a> {
                     response
                 },
                 |ui| {
-                    let selected = self
-                        .selected
+                    let selected_key = selected.borrow().as_deref().map(str::to_owned);
+                    let selected_metric = selected_key
                         .as_deref()
                         .and_then(|key| self.metrics.iter().find(|metric| metric.key == key));
-                    if let Some(metric) = selected {
+                    if let Some(metric) = selected_metric {
                         draw_metric(ui, *metric, self.height, self.decimals);
                     } else {
                         ui.centered_and_justified(|ui| {
@@ -238,13 +241,14 @@ impl<'a> ProfilerPanel<'a> {
         if let Some(width) = self.persistent_list_width {
             *width = left_width;
         }
-        let selection_changed = *self.selected != before;
+        let selected_metric = selected.borrow().as_deref().map(str::to_owned);
+        let selection_changed = selected_metric != before;
         if selection_changed {
             response.mark_changed();
         }
         ProfilerPanelResponse {
             response,
-            selected_metric: (*self.selected).clone(),
+            selected_metric,
             selection_changed,
         }
     }
