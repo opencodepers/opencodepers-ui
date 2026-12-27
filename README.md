@@ -1,8 +1,9 @@
 # opencodepers-ui
 
 The OpenCodePers design system for native desktop and browser apps, built on
-[egui](https://github.com/emilk/egui) 0.38. It is a Rust crate (Stream, Grove
-and Muslin are Rust apps, so there is no npm package).
+[egui](https://github.com/emilk/egui) 0.38. It is one Rust crate for Stream,
+Grove, Muslin and OpenEmber; browser builds compile the same UI to WebAssembly,
+so there is no duplicate npm component library.
 
 ## Try it
 
@@ -11,9 +12,11 @@ cargo run --release -p showcase      # native playground
 python3 web/build.py                 # one-file browser build in web/dist/
 ```
 
-The browser build uses the same Rust components compiled to WebAssembly. It needs `rustup target add wasm32-unknown-unknown` and
-`cargo install wasm-bindgen-cli --version 0.2.131` (keep this matched to `Cargo.lock`).
-See [the web build guide](docs/WEB.md) for using the same component set in browser versions of Grove, Stream, Muslin and OpenEmber.
+The browser build uses the same Rust components compiled to WebAssembly. It
+needs `rustup target add wasm32-unknown-unknown` and a `wasm-bindgen-cli`
+version matching Cargo.lock. See [the web build guide](docs/WEB.md) for using
+the same component set in browser versions of Grove, Stream, Muslin and
+OpenEmber.
 
 ## Install
 
