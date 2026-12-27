@@ -112,6 +112,7 @@ domain operations.
 | Timeline | `data-op-timeline`, `data-op-timeline-lane`, `data-op-timeline-key`, `data-op-frame` | `opframechange`, `opkeyframeselect`, `opkeyframechange`, `opkeyframedelete` |
 | Technical table | `data-op-table`, `data-op-table-search`, `data-op-sort`, `data-op-cell` | `opsortchange`, `optablerowselect` |
 | Curve editor | `data-op-curve-editor`, `data-op-curve-point`, `data-op-curve-path` | `opcurvepointselect`, `opcurvepointchange`, `opcurvepointadd`, `opcurvepointdelete` |
+| Colour ramp | `data-op-color-ramp`, `data-op-ramp-track`, `data-op-ramp-stop`, `data-op-ramp-color`, `data-op-ramp-position` | `oprampstopselect`, `oprampstopchange`, `oprampstopadd`, `oprampstopdelete` |
 | Notifications | `data-op-toast`, `data-op-toast-dismiss` | `optoastdismiss` |
 
 Listen on the root element (or its owner document) and update your own project
@@ -128,7 +129,9 @@ output-to-input socket clicks. Timeline keys can be selected, dragged,
 nudged with arrow keys and removed with Delete. Curve points can be added by
 double-clicking the graph, dragged, nudged and deleted while at least two
 control points remain. Technical tables support typed text/number sorting,
-row selection and filtering. Dismiss buttons remove toast elements after
+row selection and filtering. Colour ramps support RGB or constant interpolation,
+stop insertion, selection, dragging, keyboard nudging and deletion while
+preserving at least two stops. Dismiss buttons remove toast elements after
 emitting the dismissal event.
 
 The behaviour module uses delegated event listeners. The cleanup function
