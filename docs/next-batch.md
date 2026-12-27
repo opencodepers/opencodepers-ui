@@ -35,7 +35,7 @@ Prioritised for information-heavy creative applications:
    thumbnail loading/caching and metadata inspectors.
 5. Typed DataTable cells, multi-column sorting, column visibility, filtering
    and row context actions.
-6. Curve editor foundations for control points, handles, channels and ranges.
+6. Curve editor extensions: Bezier handles, tangent modes, channels and ranges.
 7. Node-editor canvas primitives: zoom/pan, selection, connections, sockets,
    minimap and node search.
 8. Profiler/diagnostics panels for frame time, memory, GPU and cache activity.
