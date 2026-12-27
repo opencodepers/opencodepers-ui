@@ -151,7 +151,7 @@ All three are fields of `Theme`; nothing in your code names a colour directly.
 ```rust
 use opencodepers_ui::*;
 
-// App identity: CORE, GROVE, STREAM, MUSLIN, or your own Accent value.
+// App identity: CORE, GROVE, STREAM, MUSLIN, OPENEMBER, or your own Accent value.
 let accent = STREAM;
 
 // Mode.
@@ -166,7 +166,7 @@ install(ui.ctx(), &Theme::new(accent, mode, density));
 To let the user pick the accent, add the `AccentPicker` component:
 
 ```rust
-const ACCENTS: [Accent; 4] = [CORE, GROVE, STREAM, MUSLIN];
+const ACCENTS: [Accent; 5] = [CORE, GROVE, STREAM, MUSLIN, OPENEMBER];
 let mut index = 0usize; // remember it in your app state
 ui.add(AccentPicker::new(&mut index, &ACCENTS).label("App accent").names(true));
 install(ui.ctx(), &Theme::new(ACCENTS[index], mode, density));
