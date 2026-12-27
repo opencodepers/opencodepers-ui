@@ -342,7 +342,7 @@ impl<'a> EditorTabBar<'a> {
         }
         EditorTabBarResponse {
             response,
-            active_key: self.active.clone(),
+            active_key: (*self.active).clone(),
             active_changed,
             closed: close_key,
             reordered,
