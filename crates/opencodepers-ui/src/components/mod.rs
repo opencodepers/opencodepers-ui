@@ -36,6 +36,7 @@ pub mod status_bar;
 pub mod tabs;
 pub mod text_input;
 pub mod timeline;
+pub mod timeline_tracks;
 pub mod toast_host;
 pub mod toggle;
 pub mod toolbar;
@@ -81,6 +82,10 @@ pub use status_bar::StatusBar;
 pub use tabs::{Tab, Tabs};
 pub use text_input::{TextInput, TextInputKind};
 pub use timeline::{Timeline, TimelineMarker, TimelineResponse};
+pub use timeline_tracks::{
+    KeyframeInterpolation, TimelineKeySelection, TimelineKeyframe, TimelineTrack,
+    TimelineTrackEditor, TimelineTrackEditorResponse,
+};
 pub use toast_host::{ToastHost, ToastHostResponse, ToastMessage, ToastPlacement, ToastTone};
 pub use toggle::Toggle;
 pub use toolbar::Toolbar;
