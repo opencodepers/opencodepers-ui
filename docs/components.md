@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **37 reusable component families**. Widgets are added
+The library currently exposes **38 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -273,7 +273,8 @@ selection and dragging, middle-button panning, pointer-centred wheel zoom and
 Escape to cancel a pending wire. Click an output socket and then a compatible
 input socket to create a connection. Delete removes the focused node and its
 connections. The canvas also returns selection, movement, deletion, connection
-and viewport-change information.
+and viewport-change information. Click an empty area to clear selection,
+press Home to fit all nodes, and press F to centre the selected node.
 
 GraphNode positions and GraphCanvasView are app-owned and should be saved with
 the graph document. The library does not evaluate nodes, create nodes, run
