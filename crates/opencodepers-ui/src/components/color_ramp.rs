@@ -13,12 +13,11 @@
 //!     .interpolation(ColorRampInterpolation::Rgb)
 //!     .show(ui);
 
-use crate::fonts;
 use crate::primitives::{focus_ring, key, own_arrows};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{ColorInput, NumberInput};
-use egui::{Align2, Key, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2};
+use egui::{Key, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2};
 
 /// One app-owned colour stop in a ramp.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -280,10 +279,20 @@ impl<'a> ColorRampEditor<'a> {
             ui.horizontal(|ui| {
                 if self.show_position {
                     let mut position = f64::from(self.stops[index].position);
+                    let min_position = if index == 0 {
+                        0.0
+                    } else {
+                        f64::from(self.stops[index - 1].position + 0.001)
+                    };
+                    let max_position = if index + 1 == self.stops.len() {
+                        1.0
+                    } else {
+                        f64::from(self.stops[index + 1].position - 0.001)
+                    };
                     let field = ui.add(
                         NumberInput::new(&mut position)
                             .inline("Position")
-                            .range(0.0..=1.0)
+                            .range(min_position..=max_position)
                             .step(0.01)
                             .decimals(3)
                             .width(132.0),
@@ -349,10 +358,12 @@ fn sample_ramp(
     if position >= last.position {
         return last.color;
     }
-    let pair = stops
+    let Some(pair) = stops
         .windows(2)
         .find(|pair| position >= pair[0].position && position <= pair[1].position)
-        .unwrap_or(&[first, last]);
+    else {
+        return first.color;
+    };
     let span = (pair[1].position - pair[0].position).max(f32::EPSILON);
     let t = ((position - pair[0].position) / span).clamp(0.0, 1.0);
     match interpolation {
