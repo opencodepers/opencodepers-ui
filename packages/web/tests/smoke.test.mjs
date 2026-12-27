@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = new URL("../src/", import.meta.url);
-const [tokens, components, index, demo] = await Promise.all([
+const [tokens, components, behaviourSource, index, demo] = await Promise.all([
   readFile(new URL("tokens.css", source), "utf8"),
   readFile(new URL("components.css", source), "utf8"),
+  readFile(new URL("index.js", source), "utf8"),
   import("../src/index.js"),
   readFile(new URL("../demo/index.html", import.meta.url), "utf8")
 ]);
@@ -41,7 +42,8 @@ test("web component stylesheet includes the shared editor anatomy", () => {
     ".op-property-row", ".op-tabs", ".op-table", ".op-statusbar",
     ".op-splitter", ".op-tree-row", ".op-asset-card", ".op-node",
     ".op-timeline", ".op-curve-editor", ".op-toast", ".op-switch",
-    ".op-segmented", ".op-command-palette"
+    ".op-segmented", ".op-command-palette", ".op-node-layer",
+    ".op-timeline__key", ".op-toast__dismiss"
   ]) {
     assert.ok(components.includes(selector), "Missing " + selector);
   }
@@ -50,7 +52,7 @@ test("web component stylesheet includes the shared editor anatomy", () => {
 test("web behaviour exposes mount and cleanup without runtime dependencies", () => {
   assert.equal(typeof index.mountOpenCodePersUI, "function");
   assert.equal(typeof index.syncOpenCodePersMode, "function");
-  assert.equal(index.version, "0.1.0");
+  assert.equal(index.version, "0.2.0");
   assert.ok(demo.includes("data-op-mobile-target"));
   assert.ok(demo.includes("data-op-tabs"));
 });
@@ -85,4 +87,25 @@ test("browser editor layout responds to narrow screens and reduced motion", () =
   const behaviour = index.mountOpenCodePersUI.toString();
   assert.ok(behaviour.includes("setPointerCapture"));
   assert.ok(behaviour.includes("ArrowRight"));
+});
+
+test("browser editor interactions cover command, asset, timeline and graph workflows", () => {
+  for (const feature of [
+    "data-op-command-search", "opcommand", "data-op-asset-search",
+    "opassetselect", "opassetviewchange", "opkeyframeselect",
+    "opkeyframechange", "opkeyframedelete", "opgraphnodechange",
+    "opgraphconnect", "opgraphviewchange", "optoastdismiss"
+  ]) {
+    assert.ok(behaviourSource.includes(feature), "Missing web interaction: " + feature);
+  }
+  assert.ok(behaviourSource.includes("showModal"));
+  assert.ok(behaviourSource.includes("setPointerCapture"));
+  assert.ok(behaviourSource.includes("prefers-reduced-motion") === false);
+});
+
+test("web demo exposes the app-owned event contract", () => {
+  assert.ok(demo.includes("opcommand"));
+  assert.ok(demo.includes("opassetselect"));
+  assert.ok(demo.includes("opkeyframechange"));
+  assert.ok(demo.includes("data-op-node-canvas"));
 });
