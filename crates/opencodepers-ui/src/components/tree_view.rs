@@ -67,7 +67,6 @@ impl<'a> TreeNode<'a> {
         self.initially_expanded = expanded;
         self
     }
-
 }
 
 /// An outliner. Selection is returned as the selected node key; disclosure
@@ -134,7 +133,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
     pub fn show(self, ui: &mut Ui) -> Response {
         let theme = ui.theme();
         let (p, m) = (theme.palette, theme.metrics);
-        let before = self.selected.clone();
+        let before = (*self.selected).clone();
         let visible_rows: Vec<usize> = (0..self.nodes.len())
             .filter(|&index| Self::is_visible(ui, self.nodes, index))
             .collect();
@@ -152,7 +151,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 let has_children = self.nodes.iter().any(|node| node.parent == Some(node_key));
                 let expanded = Self::expanded(ui, &self.nodes[index]);
                 let depth = Self::depth(self.nodes, index);
-                let selected = self.selected.as_deref() == Some(node_key);
+                let was_selected = self.selected.as_deref() == Some(node_key);
 
                 let (rect, _) = ui.allocate_exact_size(
                     vec2(ui.available_width(), m.control),
@@ -161,7 +160,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 let row_id = ui.make_persistent_id(("ocp-tree-row", node_key));
                 let response = ui.interact(rect, row_id, Sense::click());
                 response.widget_info(|| {
-                    WidgetInfo::selected(Role::ListBoxOption, ui.is_enabled(), selected, label)
+                    WidgetInfo::selected(Role::ListBoxOption, ui.is_enabled(), was_selected, label)
                 });
                 hint(
                     ui,
@@ -210,6 +209,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 if response.clicked() {
                     *self.selected = Some(node_key.to_owned());
                 }
+                let selected = self.selected.as_deref() == Some(node_key);
 
                 if ui.is_rect_visible(rect) {
                     let fill = if selected {
@@ -263,11 +263,10 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                         x += m.icon + m.gap.max(4.0);
                     }
 
-                    let visibility_width = 0.0;
                     if let Some(detail) = detail {
                         ui.painter().text(
                             pos2(
-                                rect.right() - m.pad - visibility_width,
+                                rect.right() - m.pad,
                                 rect.center().y,
                             ),
                             Align2::RIGHT_CENTER,
@@ -278,7 +277,6 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     }
                     let text_end = rect.right()
                         - m.pad
-                        - visibility_width
                         - if detail.is_some() { m.label_col.min(48.0) } else { 0.0 };
                     let text_rect = Rect::from_min_max(
                         pos2(x, rect.top()),
