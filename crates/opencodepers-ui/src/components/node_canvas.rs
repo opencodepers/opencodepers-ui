@@ -507,7 +507,7 @@ impl<'a> NodeCanvas<'a> {
                 }
             }
             if node_response.dragged_by(PointerButton::Primary) {
-                let delta = node_response.drag_delta() / zoom;
+                let delta = ui.input(|input| input.pointer.delta()) / zoom;
                 node.position[0] += delta.x;
                 node.position[1] += delta.y;
                 node_moved |= delta.length_sq() > 0.0;
