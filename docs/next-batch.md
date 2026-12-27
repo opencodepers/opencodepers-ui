@@ -19,6 +19,7 @@ The library now includes:
 - CurveEditor with editable points and Linear, Smooth and Step interpolation.
 - NodeCanvas with movable nodes, typed sockets, compatible wire creation, selectable/deletable wires, pan/zoom, Shift-click multi-selection, marquee selection and fit/focus navigation.
 - ToastHost for timed and persistent background notifications.
+- ProfilerPanel with selectable metric histories, current/average/peak readouts and warning/critical thresholds.
 - StatusBar for contextual help, selection and performance state.
 - NumberInput mixed values and reset-to-default inspector helpers.
 - TreeView for hierarchical outliners.
@@ -40,7 +41,7 @@ Prioritised for information-heavy creative applications:
 5. DataTable typed custom cell delegates.
 6. Curve editor extensions: Bezier handles, tangent modes, channels and ranges.
 7. Extend NodeCanvas with collapsed nodes, reroute nodes, connection editing, node search and socket collections.
-8. Profiler/diagnostics panels for frame time, memory, GPU and cache activity.
+8. Profiler extensions: GPU counters, memory breakdowns, capture/export and per-system diagnostics.
 
 Then: richer timeline tracks, keyframe editing, curve interpolation modes,
 asset metadata inspectors and app-specific workspace templates.
