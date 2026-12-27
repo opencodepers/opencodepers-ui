@@ -94,7 +94,9 @@ test("browser editor interactions cover command, asset, timeline and graph workf
     "data-op-command-search", "opcommand", "data-op-asset-search",
     "opassetselect", "opassetviewchange", "opkeyframeselect",
     "opkeyframechange", "opkeyframedelete", "opgraphnodechange",
-    "opgraphconnect", "opgraphviewchange", "optoastdismiss"
+    "opgraphconnect", "opgraphviewchange", "optoastdismiss",
+    "opsortchange", "optablerowselect", "opcurvepointchange",
+    "opcurvepointadd", "opcurvepointdelete"
   ]) {
     assert.ok(behaviourSource.includes(feature), "Missing web interaction: " + feature);
   }
@@ -130,4 +132,18 @@ test("web interactions support cleanup and use the shared DOM event contract", (
   assert.ok(behaviourSource.includes('root.removeEventListener("wheel", onWheel)'));
   assert.ok(behaviourSource.includes('root.removeEventListener("pointerup", onPointerUp)'));
   assert.ok(behaviourSource.includes('new EventType(name, { bubbles: true, detail })'));
+});
+
+test("DOM technical tables and curve editor expose sortable editable controls", () => {
+  for (const feature of [
+    "function sortTable", "function filterTable", "function redrawCurve",
+    "function addCurvePoint", "function updateCurvePoint",
+    "data-op-table-search", "data-op-curve-editor", "data-op-curve-point"
+  ]) {
+    assert.ok(behaviourSource.includes(feature), "Missing editor behaviour: " + feature);
+  }
+  assert.ok(demo.includes('data-op-sort="current"'));
+  assert.ok(demo.includes('data-op-curve-point="2"'));
+  assert.ok(demo.includes("opcurvepointchange"));
+  assert.ok(demo.includes("opsortchange"));
 });
