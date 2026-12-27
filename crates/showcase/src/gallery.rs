@@ -46,7 +46,10 @@ const PAGES: [Page; 31] = [
         name: "Popover",
         icon: Icon::Sliders,
         about: "A floating panel anchored to its trigger for secondary settings and contextual controls.",
-        keys: &[("Enter, Space", "Open from the trigger"), ("Esc, click outside", "Close")],
+        keys: &[
+            ("Enter, Space", "Open from the trigger"),
+            ("Esc, click outside", "Close"),
+        ],
         code: r#"let trigger = ui.add(IconButton::new(Icon::Sliders, "Viewport options"));
 Popover::new(&trigger)
     .title("Viewport options")
@@ -680,7 +683,7 @@ impl Gallery {
                 if response.changed() {
                     self.number_mixed = false;
                 }
-            },
+            }
             "Vector input" => {
                 let response = ui.add(
                     VectorInput::new(&mut self.vector)
@@ -1059,7 +1062,11 @@ impl Gallery {
                     if response.changed() {
                         self.number_mixed = false;
                     }
-                    primitives::field_message(ui, "An em dash means the selected objects have different values.", false);
+                    primitives::field_message(
+                        ui,
+                        "An em dash means the selected objects have different values.",
+                        false,
+                    );
                 });
                 row(ui, "Stacked", |ui| {
                     ui.vertical(|ui| self.stack(ui));
@@ -1096,15 +1103,9 @@ impl Gallery {
                                 .default_value(2.4)
                                 .width(width),
                         );
-                        primitives::reset_to_default(
-                            ui,
-                            &mut self.number,
-                            &2.4,
-                            "Reset height",
-                        );
+                        primitives::reset_to_default(ui, &mut self.number, &2.4, "Reset height");
                     });
                 });
-
             }
             "Vector input" => {
                 row(ui, "Mixed axes", |ui| {
@@ -1495,11 +1496,9 @@ impl Gallery {
                 });
                 row(ui, "Compact trigger", |ui| {
                     let trigger = ui.add(Button::subtle("Overlay options"));
-                    Popover::new(&trigger)
-                        .width(220.0)
-                        .show(ui, |ui| {
-                            ui.add(Toggle::new(&mut self.popover_grid).label("Show overlays"));
-                        });
+                    Popover::new(&trigger).width(220.0).show(ui, |ui| {
+                        ui.add(Toggle::new(&mut self.popover_grid).label("Show overlays"));
+                    });
                 });
             }
             "Status bar" => {

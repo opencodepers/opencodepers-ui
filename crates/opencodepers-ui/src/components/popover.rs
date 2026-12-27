@@ -12,9 +12,9 @@
 //!         ui.add(Toggle::new(&mut overlays).label("Overlays"));
 //!     });
 
+use crate::fonts;
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
-use crate::fonts;
 use egui::{Popup, PopupCloseBehavior, Response, Ui};
 
 /// A small floating panel anchored to a button or other response.

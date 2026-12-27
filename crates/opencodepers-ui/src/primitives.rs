@@ -188,8 +188,7 @@ pub fn reset_to_default_if<T: Clone>(
     let response = ui
         .add_enabled(
             needs_reset,
-            crate::IconButton::new(crate::Icon::Undo, label)
-                .variant(crate::ButtonVariant::Subtle),
+            crate::IconButton::new(crate::Icon::Undo, label).variant(crate::ButtonVariant::Subtle),
         )
         .on_hover_text(if needs_reset {
             "Reset to default"
