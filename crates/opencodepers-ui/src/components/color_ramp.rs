@@ -102,6 +102,7 @@ impl<'a> ColorRampEditor<'a> {
         }
         self.stops
             .sort_by(|a, b| a.position.total_cmp(&b.position));
+        self.stops.truncate(64);
         if self.stops.len() < 2 {
             if self.stops.is_empty() {
                 self.stops.push(ColorRampStop::new(0.0, egui::Color32::BLACK));
@@ -110,12 +111,20 @@ impl<'a> ColorRampEditor<'a> {
                 self.stops.push(ColorRampStop::new(1.0, self.stops[0].color));
             }
         }
+        for index in 1..self.stops.len() {
+            let min_position = self.stops[index - 1].position + 0.001;
+            self.stops[index].position = self.stops[index].position.max(min_position);
+        }
+        for index in (0..self.stops.len().saturating_sub(1)).rev() {
+            let max_position = self.stops[index + 1].position - 0.001;
+            self.stops[index].position = self.stops[index].position.min(max_position);
+        }
         if self.selected.is_some_and(|index| index >= self.stops.len()) {
             *self.selected = None;
         }
 
         let theme = ui.theme();
-        let (palette, metrics) = (theme.palette, theme.metrics);
+        let palette = theme.palette;
         let width = ui.available_width().max(120.0);
         let (outer, track) =
             ui.allocate_exact_size(vec2(width, self.height), Sense::click_and_drag());
@@ -135,6 +144,45 @@ impl<'a> ColorRampEditor<'a> {
         );
 
         let to_x = |position: f32| gradient.left() + position.clamp(0.0, 1.0) * gradient.width();
+        const CHECKER: f32 = 10.0;
+        let mut checker_y = gradient.top();
+        let mut row_index = 0;
+        while checker_y < gradient.bottom() {
+            let mut checker_x = gradient.left();
+            let mut column_index = 0;
+            while checker_x < gradient.right() {
+                let fill = if (row_index + column_index) % 2 == 0 {
+                    palette.surface
+                } else {
+                    palette.control
+                };
+                ui.painter().rect_filled(
+                    Rect::from_min_max(
+                        pos2(checker_x, checker_y),
+                        pos2(
+                            (checker_x + CHECKER).min(gradient.right()),
+                            (checker_y + CHECKER).min(gradient.bottom()),
+                        ),
+                    ),
+                    0.0,
+                    fill,
+                );
+                checker_x += CHECKER;
+                column_index += 1;
+            }
+            checker_y += CHECKER;
+            row_index += 1;
+        }
+        if let Some(first) = self.stops.first() {
+            ui.painter().rect_filled(
+                Rect::from_min_max(
+                    gradient.left_top(),
+                    pos2(to_x(first.position), gradient.bottom()),
+                ),
+                0.0,
+                first.color,
+            );
+        }
         for pair in self.stops.windows(2) {
             let left = pair[0];
             let right = pair[1];
@@ -159,6 +207,17 @@ impl<'a> ColorRampEditor<'a> {
                     color,
                 );
             }
+        }
+
+        if let Some(last) = self.stops.last() {
+            ui.painter().rect_filled(
+                Rect::from_min_max(
+                    pos2(to_x(last.position), gradient.top()),
+                    gradient.right_bottom(),
+                ),
+                0.0,
+                last.color,
+            );
         }
 
         let mut stop_hovered = false;
