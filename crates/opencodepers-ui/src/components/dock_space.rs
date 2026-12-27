@@ -77,12 +77,7 @@ impl DockNode {
         Self::Stack(DockStack::new(tabs))
     }
 
-    pub fn split(
-        axis: DockAxis,
-        ratio: f32,
-        first: DockNode,
-        second: DockNode,
-    ) -> Self {
+    pub fn split(axis: DockAxis, ratio: f32, first: DockNode, second: DockNode) -> Self {
         Self::Split {
             axis,
             ratio: ratio.clamp(0.1, 0.9),
@@ -158,14 +153,9 @@ impl<'a> DockSpace<'a> {
         self
     }
 
-    pub fn show(
-        self,
-        ui: &mut Ui,
-        draw_panel: impl FnMut(&str, &mut Ui),
-    ) -> DockSpaceResponse {
+    pub fn show(self, ui: &mut Ui, draw_panel: impl FnMut(&str, &mut Ui)) -> DockSpaceResponse {
         let width = ui.available_width().max(1.0);
-        let (rect, background) =
-            ui.allocate_exact_size(vec2(width, self.height), Sense::hover());
+        let (rect, background) = ui.allocate_exact_size(vec2(width, self.height), Sense::hover());
         let mut child = ui.new_child(
             UiBuilder::new()
                 .max_rect(rect)
