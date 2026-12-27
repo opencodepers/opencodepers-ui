@@ -6,9 +6,9 @@
 //! Example:
 //! ui.add(VectorInput::new(&mut position).label("Location").unit("m").decimals(3));
 
+use crate::NumberInput;
 use crate::primitives::property_row;
 use crate::theme::ThemeExt;
-use crate::NumberInput;
 use egui::{Response, Ui, Widget};
 use std::ops::RangeInclusive;
 
@@ -87,7 +87,9 @@ fn add_fields(
 ) -> Response {
     let before = *value;
     let m = ui.theme().metrics;
-    let width = width.unwrap_or(ui.available_width()).min(ui.available_width());
+    let width = width
+        .unwrap_or(ui.available_width())
+        .min(ui.available_width());
     let gap = ui.spacing().item_spacing.x;
     let field_width = ((width - gap * 2.0) / 3.0).max(m.control);
     let mut response = ui
