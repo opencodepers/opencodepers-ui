@@ -6,12 +6,11 @@
 //! ```no_run
 //! # fn f(ui: &mut egui::Ui) {
 //! use opencodepers_ui::{Icon, TreeNode, TreeView};
-//! let branches = [
+//! let mut nodes = [
+//!     TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true),
 //!     TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak"),
 //!     TreeNode::new("canopy", "Canopy").icon(Icon::Leaf).parent("oak"),
 //! ];
-//! let roots = [TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true)];
-//! let mut nodes = vec![roots[0].children(&branches)];
 //! let mut selected = Some("oak".to_owned());
 //! TreeView::new(&mut nodes, &mut selected).show(ui);
 //! # }
@@ -149,21 +148,21 @@ impl<'a> TreeView<'a> {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 1.0;
             for (position, &index) in visible_rows.iter().enumerate() {
-                let key = self.nodes[index].key;
+                let node_key = self.nodes[index].key;
                 let label = self.nodes[index].label;
                 let icon = self.nodes[index].icon;
                 let detail = self.nodes[index].detail;
                 let parent = self.nodes[index].parent;
-                let has_children = self.nodes.iter().any(|node| node.parent == Some(key));
+                let has_children = self.nodes.iter().any(|node| node.parent == Some(node_key));
                 let expanded = Self::expanded(ui, &self.nodes[index]);
                 let depth = Self::depth(self.nodes, index);
-                let selected = self.selected.as_deref() == Some(key);
+                let selected = self.selected.as_deref() == Some(node_key);
 
                 let (rect, _) = ui.allocate_exact_size(
                     vec2(ui.available_width(), m.control),
                     Sense::hover(),
                 );
-                let row_id = ui.make_persistent_id(("ocp-tree-row", key));
+                let row_id = ui.make_persistent_id(("ocp-tree-row", node_key));
                 let response = ui.interact(rect, row_id, Sense::click());
                 response.widget_info(|| {
                     WidgetInfo::selected(Role::ListBoxOption, ui.is_enabled(), selected, label)
@@ -194,13 +193,13 @@ impl<'a> TreeView<'a> {
                         p.text_muted,
                     );
                     if arrow_response.clicked() {
-                        Self::set_expanded(ui, key, !expanded);
+                        Self::set_expanded(ui, node_key, !expanded);
                     }
                     if response.has_focus() {
                         if key(ui, Key::ArrowRight) && !expanded {
-                            Self::set_expanded(ui, key, true);
+                            Self::set_expanded(ui, node_key, true);
                         } else if key(ui, Key::ArrowLeft) && expanded {
-                            Self::set_expanded(ui, key, false);
+                            Self::set_expanded(ui, node_key, false);
                         }
                     }
                 } else if response.has_focus() && key(ui, Key::ArrowLeft) {
@@ -213,7 +212,7 @@ impl<'a> TreeView<'a> {
                 }
 
                 if response.clicked() {
-                    *self.selected = Some(key.to_owned());
+                    *self.selected = Some(node_key.to_owned());
                 }
 
                 if ui.is_rect_visible(rect) {
