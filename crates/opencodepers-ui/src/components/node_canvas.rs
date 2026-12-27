@@ -384,6 +384,7 @@ impl<'a> NodeCanvas<'a> {
         }
 
         let mut node_moved = false;
+        let mut node_clicked = false;
         let mut node_removed = None;
         let mut connection_added = None;
         for node in self.nodes.iter_mut() {
@@ -396,6 +397,8 @@ impl<'a> NodeCanvas<'a> {
             );
             if node_response.clicked() {
                 *self.selected = Some(node.key.clone());
+                node_clicked = true;
+                ui.memory_mut(|memory| memory.request_focus(node_response.id));
             }
             if node_response.dragged_by(PointerButton::Primary) {
                 let delta = node_response.drag_delta() / zoom;
@@ -533,6 +536,64 @@ impl<'a> NodeCanvas<'a> {
                 }
             }
             focus_ring(ui, &node_response, rect.shrink(1.0));
+        }
+
+        if canvas_response.clicked() && !node_clicked {
+            *self.selected = None;
+            *self.pending = None;
+            ui.memory_mut(|memory| memory.request_focus(canvas_response.id));
+        }
+
+        if canvas_response.has_focus() {
+            if key(ui, Key::Home) {
+                if self.nodes.is_empty() {
+                    self.view.pan = [0.0, 0.0];
+                    self.view.zoom = 1.0;
+                } else {
+                    let mut min_x = f32::INFINITY;
+                    let mut min_y = f32::INFINITY;
+                    let mut max_x = f32::NEG_INFINITY;
+                    let mut max_y = f32::NEG_INFINITY;
+                    for node in self.nodes.iter() {
+                        min_x = min_x.min(node.position[0]);
+                        min_y = min_y.min(node.position[1]);
+                        max_x = max_x.max(node.position[0] + 212.0);
+                        max_y = max_y.max(
+                            node.position[1]
+                                + 42.0
+                                + node.inputs.len().max(node.outputs.len()) as f32 * 24.0
+                                + 10.0,
+                        );
+                    }
+                    let graph_width = (max_x - min_x).max(212.0) + 80.0;
+                    let graph_height = (max_y - min_y).max(120.0) + 80.0;
+                    self.view.zoom = (canvas_rect.width() / graph_width)
+                        .min(canvas_rect.height() / graph_height)
+                        .clamp(self.zoom_range.0, self.zoom_range.1);
+                    self.view.pan = [
+                        (canvas_rect.width() - graph_width * self.view.zoom) * 0.5
+                            - (min_x - 40.0) * self.view.zoom,
+                        (canvas_rect.height() - graph_height * self.view.zoom) * 0.5
+                            - (min_y - 40.0) * self.view.zoom,
+                    ];
+                }
+            } else if key(ui, Key::F)
+                && let Some(selected) = self
+                    .selected
+                    .as_deref()
+                    .and_then(|key| self.nodes.iter().find(|node| node.key == key))
+            {
+                let center = [
+                    selected.position[0] + 106.0,
+                    selected.position[1]
+                        + 21.0
+                        + selected.inputs.len().max(selected.outputs.len()) as f32 * 12.0,
+                ];
+                self.view.pan = [
+                    canvas_rect.width() * 0.5 - center[0] * self.view.zoom,
+                    canvas_rect.height() * 0.5 - center[1] * self.view.zoom,
+                ];
+            }
         }
 
         if let Some(removed) = node_removed.as_deref() {
