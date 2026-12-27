@@ -35,13 +35,13 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 
 ## Components
 
-34 components in the current design branch, including controls for
+35 components in the current design branch, including controls for
 high-density creative applications:
 
 | Group | Components |
 |---|---|
 | Actions | Button, IconButton, Toolbar, CommandPalette |
-| Numeric and text | TextInput, NumberInput, VectorInput, Slider, ColorInput |
+| Numeric and text | TextInput, NumberInput, VectorInput, RangeInput, Slider, ColorInput |
 | Selection | Checkbox, Toggle, Radio / RadioGroup, Segmented, Dropdown, Tabs, AccentPicker |
 | Data and panels | AssetBrowser, ListRow, TreeView, DataTable, SectionHeader, Scroll, Splitter, Modal, ContextMenu, Popover |
 | Animation | Timeline |
