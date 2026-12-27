@@ -51,12 +51,13 @@ A workspace can hide or resize any region.
 ```
 
 Use the shared TreeView, Toolbar, VectorInput, ColorInput, NumberInput, Slider,
-Toggle, SectionHeader, Splitter and Timeline. Keep transform triplets aligned,
+RangeInput, CurveEditor, Toggle, SectionHeader, Splitter and Timeline. Keep transform triplets aligned,
 allow material colour edits in-place, and use labelled timeline markers for
 growth milestones or seasonal states. ToastHost reports completed exports,
 failed bakes and long-running generation without covering the viewport.
 Grove needs a persistent scene outliner and directly editable procedural
-parameters.
+parameters. Use CurveEditor for branch taper, wind response, growth rates and
+other continuous procedural profiles.
 
 ## Stream — node and procedural workspace
 
@@ -74,7 +75,8 @@ parameters.
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-Stream should put the node canvas first. The node library and property
+Stream should put the node canvas first. CurveEditor is useful for float
+ramps, remapping profiles and simulation force curves. The node library and property
 inspector are docked editors. Use AssetBrowser in list mode for large node
 libraries and grid mode for visual presets or reusable graph assets. A console or execution history belongs below
 the graph, not in a permanent stack of dashboard cards. Use CommandPalette
@@ -104,7 +106,8 @@ palette entries invoke the same app action.
 Muslin benefits from paired 2D and 3D editors, linked selections and
 properties that respond to the active pattern piece or fabric. Use
 AssetBrowser grid mode for fabric swatches, trim, patterns and garment presets,
-and list mode for technical fabric libraries. Timeline
+and list mode for technical fabric libraries. CurveEditor can expose fabric
+stretch response and pressure profiles. Timeline
 markers can label simulation milestones, pattern changes and fitting states;
 the application remains responsible for advancing the simulation clock.
 
@@ -129,7 +132,8 @@ OpenEmber's simulation controls and cache timeline matter more than a large
 outliner. AssetBrowser can switch to list mode for cache files and grid mode
 for emitter presets or material libraries. Keep resolution, playback, bake state and memory usage visible
 without covering the simulation. Use Timeline for frame scrubbing and cache
-markers; use ToastHost for bake progress outcomes, cache failures and
+markers, and CurveEditor for temperature, buoyancy and dissipation profiles;
+use ToastHost for bake progress outcomes, cache failures and
 persistent warnings. Use the shared StatusBar for frame, cache state, memory
 and GPU time; use badges for success and warning states.
 
