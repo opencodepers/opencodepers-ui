@@ -192,8 +192,8 @@ impl<'a> DataTable<'a> {
         let table_id = ui.next_auto_id();
         let sort_id = table_id.with("sort");
         let mut sort = ui
-            .data(|data| data.get_temp::<(usize, bool)>(sort_id))
-            .unwrap_or((usize::MAX, true));
+            .data(|data| data.get_temp::<Vec<(usize, bool)>>(sort_id))
+            .unwrap_or_default();
         let width = ui.available_width().max(1.0);
         let widths = self.widths(width);
         let row_height = self.row_height.unwrap_or(metrics.control + 2.0);
@@ -225,10 +225,22 @@ impl<'a> DataTable<'a> {
                             egui::WidgetInfo::labeled(Role::Button, ui.is_enabled(), column.label)
                         });
                         if button.clicked() && column.sortable {
-                            if sort.0 == index {
-                                sort.1 = !sort.1;
+                            let additive = ui.input(|input| input.modifiers.shift);
+                            if additive {
+                                if let Some((_, ascending)) =
+                                    sort.iter_mut().find(|(column_index, _)| *column_index == index)
+                                {
+                                    *ascending = !*ascending;
+                                } else {
+                                    sort.push((index, true));
+                                }
                             } else {
-                                sort = (index, true);
+                                let ascending = sort
+                                    .first()
+                                    .filter(|(column_index, _)| *column_index == index)
+                                    .map_or(true, |(_, ascending)| !ascending);
+                                sort.clear();
+                                sort.push((index, ascending));
                             }
                             sort_changed = true;
                         }
@@ -240,11 +252,17 @@ impl<'a> DataTable<'a> {
                                 palette.control_hover.gamma_multiply(0.35),
                             );
                         }
-                        let marker = if sort.0 == index {
-                            if sort.1 { "  ↑" } else { "  ↓" }
-                        } else {
-                            ""
-                        };
+                        let marker = sort
+                            .iter()
+                            .position(|(column_index, _)| *column_index == index)
+                            .map_or_else(String::new, |rank| {
+                                let direction = if sort[rank].1 { "↑" } else { "↓" };
+                                if sort.len() > 1 {
+                                    format!("  {}{}", direction, rank + 1)
+                                } else {
+                                    format!("  {}", direction)
+                                }
+                            });
                         let label = format!("{}{}", column.label, marker);
                         let (x, align) = match column.align {
                             Align::Min => (rect.left() + metrics.pad, Align2::LEFT_CENTER),
@@ -272,13 +290,21 @@ impl<'a> DataTable<'a> {
                 );
 
                 let mut indices: Vec<usize> = (0..self.rows.len()).collect();
-                if sort.0 < self.columns.len() {
-                    let column = sort.0;
+                if !sort.is_empty() {
                     indices.sort_by(|left, right| {
-                        let left_value = self.rows[*left].cell(column);
-                        let right_value = self.rows[*right].cell(column);
-                        let ordering = compare_table_cells(left_value, right_value);
-                        if sort.1 { ordering } else { ordering.reverse() }
+                        for (column, ascending) in &sort {
+                            let left_value = self.rows[*left].cell(*column);
+                            let right_value = self.rows[*right].cell(*column);
+                            let ordering = compare_table_cells(left_value, right_value);
+                            if ordering != std::cmp::Ordering::Equal {
+                                return if *ascending {
+                                    ordering
+                                } else {
+                                    ordering.reverse()
+                                };
+                            }
+                        }
+                        std::cmp::Ordering::Equal
                     });
                 }
 
