@@ -279,8 +279,6 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     focus_ring(ui, &response, rect.shrink(1.0));
                 }
 
-
-
                 if response.has_focus() {
                     if key(ui, Key::ArrowDown) && !visible_rows.is_empty() {
                         focus_target = Some(tree_id.with((
