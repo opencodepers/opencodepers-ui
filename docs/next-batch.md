@@ -16,7 +16,7 @@ Prioritised for information-heavy creative applications:
 1. Anchored popovers and floating property panels.
 2. Inspector helpers: reset-to-default indicators, mixed-value state,
    vector lock controls and multi-object editing feedback.
-3. Adaptive toolbar overflow and drag-customisable tool shelves.
+3. Width-aware toolbar overflow and drag-customisable tool shelves.
 4. Toast host for stacked, timed task notifications.
 5. Command palette with searchable actions and shortcuts.
 6. Typed DataTable cells, multi-column sorting, column visibility and row
