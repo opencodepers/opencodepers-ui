@@ -114,7 +114,7 @@ impl GraphNode {
 }
 
 /// Direction of a pending socket connection.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum GraphPortDirection {
     Input,
     Output,
@@ -244,12 +244,16 @@ impl<'a> NodeCanvas<'a> {
 
         // Middle-drag pans. The wheel zooms around the pointer so the graph
         // point beneath the cursor stays stationary.
-        if canvas_response.dragged_by(PointerButton::Middle) {
-            let delta = canvas_response.drag_delta();
+        let pointer_inside = ui
+            .ctx()
+            .pointer_hover_pos()
+            .is_some_and(|pointer| canvas_rect.contains(pointer));
+        if pointer_inside && ui.input(|input| input.pointer.middle_down()) {
+            let delta = ui.input(|input| input.pointer.delta());
             self.view.pan[0] += delta.x;
             self.view.pan[1] += delta.y;
         }
-        if canvas_response.hovered() {
+        if pointer_inside {
             let scroll = ui.input(|input| input.smooth_scroll_delta.y);
             if scroll.abs() > f32::EPSILON {
                 if let Some(pointer) = ui.ctx().pointer_hover_pos() {
@@ -268,6 +272,9 @@ impl<'a> NodeCanvas<'a> {
             }
         }
 
+        if canvas_response.has_focus() && key(ui, Key::Escape) {
+            *self.pending = None;
+        }
         let zoom = self.view.zoom.clamp(self.zoom_range.0, self.zoom_range.1);
         self.view.zoom = zoom;
         let grid = (self.grid_size * zoom).max(6.0);
