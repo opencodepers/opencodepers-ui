@@ -8,7 +8,9 @@ It sits beside the Rust/egui crate:
 - Rust/egui applications compiled to WebAssembly use the same Rust components in the browser.
 - DOM-based web applications use this package with HTML, CSS and a small optional JavaScript behaviour layer.
 
-The renderers share semantic palette roles, product accents, density modes, typography roles, focus treatment and editor-region anatomy. This package has no framework or runtime dependency.
+The DOM renderer mirrors semantic palette roles, product accents, density
+modes, typography roles, focus treatment and editor-region anatomy from the
+Rust crate. The package itself has no framework or runtime dependency.
 
 ## Install from GitHub
 
@@ -47,6 +49,36 @@ const unmount = mountOpenCodePersUI(document);
 ~~~
 
 Call the returned function when removing the mounted application root.
+
+### React / Next.js
+
+The package has no React runtime dependency. Render the same semantic HTML in
+your framework and attach its optional delegated behaviours from an effect:
+
+~~~jsx
+import { useEffect, useRef } from "react";
+import "@opencodepers/ui-web/styles.css";
+import { mountOpenCodePersUI } from "@opencodepers/ui-web";
+
+export function Workspace() {
+  const root = useRef(null);
+
+  useEffect(() => {
+    if (!root.current) return;
+    return mountOpenCodePersUI(root.current);
+  }, []);
+
+  return (
+    <div ref={root} className="op-ui" data-op-ui
+         data-op-mode="dark" data-op-accent="grove"
+         data-op-density="compact">
+      <button className="op-button op-button--primary" type="button">
+        Generate
+      </button>
+    </div>
+  );
+}
+~~
 
 ## Theme and density
 
