@@ -178,6 +178,12 @@ export function mountOpenCodePersUI(root = document) {
       return;
     }
 
+    const paletteBackdrop = target.closest("[data-op-command-palette]");
+    if (paletteBackdrop && target === paletteBackdrop) {
+      closeCommandPalette(paletteBackdrop);
+      return;
+    }
+
     const commandClose = target.closest("[data-op-command-close]");
     if (commandClose && root.contains(commandClose)) {
       closeCommandPalette(commandClose.closest("[data-op-command-palette]"));
@@ -203,6 +209,21 @@ export function mountOpenCodePersUI(root = document) {
         const items = browser.querySelector("[data-op-asset-items]");
         if (items) items.dataset.opAssetView = view;
         emit(root, "opassetviewchange", { view, browser });
+      }
+      return;
+    }
+
+    const graphNode = target.closest("[data-op-node], .op-node");
+    if (graphNode && root.contains(graphNode)) {
+      const canvas = graphNode.closest("[data-op-node-canvas]");
+      if (canvas) {
+        canvas.querySelectorAll("[data-op-node], .op-node").forEach((item) => {
+          item.setAttribute("aria-selected", String(item === graphNode));
+        });
+        emit(root, "opgraphnodeselect", {
+          key: graphNode.dataset.opNode || graphNode.id,
+          node: graphNode
+        });
       }
       return;
     }
@@ -516,8 +537,10 @@ export function mountOpenCodePersUI(root = document) {
         pointerId: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
-        left: Number.parseFloat(node.style.left) || rect.left - graph.getBoundingClientRect().left,
-        top: Number.parseFloat(node.style.top) || rect.top - graph.getBoundingClientRect().top,
+        left: Number.parseFloat(node.style.left) ||
+          (rect.left - graph.getBoundingClientRect().left - Number(graph.dataset.opPanX || 0)) / canvasZoom,
+        top: Number.parseFloat(node.style.top) ||
+          (rect.top - graph.getBoundingClientRect().top - Number(graph.dataset.opPanY || 0)) / canvasZoom,
         zoom: canvasZoom
       };
       node.setAttribute("data-op-dragging", "true");
