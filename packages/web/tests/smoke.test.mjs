@@ -49,3 +49,33 @@ test("web behaviour exposes mount and cleanup without runtime dependencies", () 
   assert.ok(index.includes("return () =>"));
   assert.ok(index.includes("data-op-mobile-target"));
 });
+
+test("browser product accents match the Rust accent constants", async () => {
+  const rust = await readFile(
+    new URL("../../../crates/opencodepers-ui/src/tokens.rs", import.meta.url),
+    "utf8"
+  );
+  const accents = [
+    ["core", "1473e6", "94c8ff", "1473E6", "94C8FF"],
+    ["grove", "12805c", "7cddb4", "12805C", "7CDDB4"],
+    ["stream", "5c5ce0", "c0c0ff", "5C5CE0", "C0C0FF"],
+    ["muslin", "b8307a", "ffb0d4", "B8307A", "FFB0D4"]
+  ];
+  for (const [name, fill, text, rustFill, rustText] of accents) {
+    const start = tokens.indexOf('data-op-accent="' + name + '"');
+    assert.notEqual(start, -1, "Missing " + name + " accent");
+    const block = tokens.slice(start, start + 260).toLowerCase();
+    assert.ok(block.includes("--op-accent-fill: #" + fill));
+    assert.ok(block.includes("--op-accent-text: #" + text));
+    assert.ok(rust.includes("0x" + rustFill));
+    assert.ok(rust.includes("0x" + rustText));
+  }
+});
+
+test("browser editor layout responds to narrow screens and reduced motion", () => {
+  assert.ok(components.includes("@media (max-width: 760px)"));
+  assert.ok(components.includes("[data-op-mobile-active=\"true\"]"));
+  assert.ok(components.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(index.includes("pointercapture") || index.includes("setPointerCapture"));
+  assert.ok(index.includes("ArrowRight"));
+});
