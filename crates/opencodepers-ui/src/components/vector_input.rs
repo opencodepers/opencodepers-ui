@@ -167,7 +167,7 @@ impl Widget for VectorInput<'_> {
                         decimals,
                         default,
                         mixed,
-                        name: label,
+                        name: Some(label),
                         width,
                     },
                     ui,
