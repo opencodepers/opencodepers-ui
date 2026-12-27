@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **36 reusable component families**. Widgets are added
+The library currently exposes **37 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -243,6 +243,46 @@ Up/Down moves focus; Left/Right collapses or expands groups. Missing parents
 and parent cycles are kept hidden rather than panicking.
 
 ## Data and layout
+
+### NodeCanvas
+
+    let mut nodes = vec![
+        GraphNode::new("mesh", "Mesh Input", [40.0, 80.0])
+            .output(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry)),
+        GraphNode::new("transform", "Transform", [360.0, 80.0])
+            .input(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry))
+            .output(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry)),
+    ];
+    let mut connections = Vec::new();
+    let mut selected = None;
+    let mut pending = None;
+    let mut view = GraphCanvasView::default();
+
+    let result = NodeCanvas::new(
+        &mut nodes,
+        &mut connections,
+        &mut selected,
+        &mut pending,
+        &mut view,
+    )
+    .height(520.0)
+    .show(ui);
+
+GraphCanvas supports typed input/output sockets, cubic wire rendering, node
+selection and dragging, middle-button panning, pointer-centred wheel zoom and
+Escape to cancel a pending wire. Click an output socket and then a compatible
+input socket to create a connection. Delete removes the focused node and its
+connections. The canvas also returns selection, movement, deletion, connection
+and viewport-change information.
+
+GraphNode positions and GraphCanvasView are app-owned and should be saved with
+the graph document. The library does not evaluate nodes, create nodes, run
+commands, persist graph files or manage undo; those remain application logic.
+Socket compatibility accepts identical types and GraphPortKind::Any.
+
+Current node layouts show labelled sockets only. Collapsed nodes, socket
+collections, reroute nodes, minimaps, box selection and connection editing are
+future extensions.
 
 ### DataTable
 
