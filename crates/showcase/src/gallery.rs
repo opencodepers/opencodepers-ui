@@ -953,10 +953,7 @@ impl Gallery {
                 });
             }
             "Curve editor" => {
-                let out = CurveEditor::new(
-                    &mut self.curve_points,
-                    &mut self.curve_selected,
-                )
+                let out = CurveEditor::new(&mut self.curve_points, &mut self.curve_selected)
                 .x_range(0.0..=1.0)
                 .y_range(0.0..=1.0)
                 .interpolation(CurveInterpolation::Smooth)
@@ -1639,10 +1636,7 @@ impl Gallery {
                     ("Step", CurveInterpolation::Step),
                 ] {
                     row(ui, name, |ui| {
-                        CurveEditor::new(
-                            &mut self.curve_points,
-                            &mut self.curve_selected,
-                        )
+                        CurveEditor::new(&mut self.curve_points, &mut self.curve_selected)
                         .interpolation(interpolation)
                         .height(112.0)
                         .show(ui);
