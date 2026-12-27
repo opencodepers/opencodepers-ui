@@ -95,20 +95,21 @@ impl<'a> ColorRampEditor<'a> {
         let mut stop_added = false;
         let mut stop_removed = false;
 
-        self.stops
-            .retain(|stop| stop.position.is_finite());
+        self.stops.retain(|stop| stop.position.is_finite());
         for stop in self.stops.iter_mut() {
             stop.position = stop.position.clamp(0.0, 1.0);
         }
-        self.stops
-            .sort_by(|a, b| a.position.total_cmp(&b.position));
+        self.stops.sort_by(|a, b| a.position.total_cmp(&b.position));
         self.stops.truncate(64);
         if self.stops.len() < 2 {
             if self.stops.is_empty() {
-                self.stops.push(ColorRampStop::new(0.0, egui::Color32::BLACK));
-                self.stops.push(ColorRampStop::new(1.0, egui::Color32::WHITE));
+                self.stops
+                    .push(ColorRampStop::new(0.0, egui::Color32::BLACK));
+                self.stops
+                    .push(ColorRampStop::new(1.0, egui::Color32::WHITE));
             } else {
-                self.stops.push(ColorRampStop::new(1.0, self.stops[0].color));
+                self.stops
+                    .push(ColorRampStop::new(1.0, self.stops[0].color));
             }
         }
         for index in 1..self.stops.len() {
@@ -128,9 +129,7 @@ impl<'a> ColorRampEditor<'a> {
         let width = ui.available_width().max(120.0);
         let (outer, track) =
             ui.allocate_exact_size(vec2(width, self.height), Sense::click_and_drag());
-        track.widget_info(|| {
-            WidgetInfo::labeled(Role::Slider, ui.is_enabled(), "Colour ramp")
-        });
+        track.widget_info(|| WidgetInfo::labeled(Role::Slider, ui.is_enabled(), "Colour ramp"));
         let gradient = Rect::from_min_max(
             pos2(outer.left() + 2.0, outer.top() + 3.0),
             pos2(outer.right() - 2.0, outer.bottom() - 18.0),
@@ -200,8 +199,14 @@ impl<'a> ColorRampEditor<'a> {
                 };
                 ui.painter().rect_filled(
                     Rect::from_min_max(
-                        pos2(to_x(egui::lerp(left.position..=right.position, t0)), gradient.top()),
-                        pos2(to_x(egui::lerp(left.position..=right.position, t1)), gradient.bottom()),
+                        pos2(
+                            to_x(egui::lerp(left.position..=right.position, t0)),
+                            gradient.top(),
+                        ),
+                        pos2(
+                            to_x(egui::lerp(left.position..=right.position, t1)),
+                            gradient.bottom(),
+                        ),
                     ),
                     0.0,
                     color,
@@ -224,10 +229,7 @@ impl<'a> ColorRampEditor<'a> {
         for index in 0..self.stops.len() {
             let position = self.stops[index].position;
             let x = to_x(position);
-            let handle = Rect::from_center_size(
-                pos2(x, gradient.bottom() + 7.0),
-                vec2(14.0, 18.0),
-            );
+            let handle = Rect::from_center_size(pos2(x, gradient.bottom() + 7.0), vec2(14.0, 18.0));
             let stop_response = ui.interact(
                 handle,
                 track.id.with(("color-stop", index)),
@@ -279,12 +281,13 @@ impl<'a> ColorRampEditor<'a> {
                         });
                 }
                 if key(ui, Key::ArrowRight) {
-                    self.stops[index].position =
-                        (self.stops[index].position + delta).min(if index + 1 == self.stops.len() {
+                    self.stops[index].position = (self.stops[index].position + delta).min(
+                        if index + 1 == self.stops.len() {
                             1.0
                         } else {
                             self.stops[index + 1].position - 0.001
-                        });
+                        },
+                    );
                 }
                 if key(ui, Key::Delete) && self.stops.len() > 2 {
                     self.stops.remove(index);
@@ -295,10 +298,7 @@ impl<'a> ColorRampEditor<'a> {
             }
 
             let selected = Some(index) == *self.selected;
-            let marker = Rect::from_center_size(
-                pos2(x, gradient.bottom() + 7.0),
-                vec2(12.0, 15.0),
-            );
+            let marker = Rect::from_center_size(pos2(x, gradient.bottom() + 7.0), vec2(12.0, 15.0));
             ui.painter().rect(
                 marker,
                 2.0,
