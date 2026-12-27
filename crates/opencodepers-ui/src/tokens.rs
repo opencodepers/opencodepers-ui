@@ -88,6 +88,11 @@ pub const MUSLIN: Accent = Accent {
     fill: 0xB8307A,
     on_dark: 0xFFB0D4,
 };
+pub const OPENEMBER: Accent = Accent {
+    name: "OpenEmber",
+    fill: 0xBC4C00,
+    on_dark: 0xFFB38A,
+};
 
 /// Linear blend in sRGB space. `t` = 0 gives `a`, 1 gives `b`.
 pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
