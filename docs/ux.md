@@ -1,52 +1,74 @@
 # UX guide
 
-How OpenCodePers apps behave. The library does the rules marked **built in**;
-the rest are for each app to follow.
+The shared interaction language for OpenCodePers creative applications.
+Spectrum 2 informs clarity, consistency and accessible component behaviour;
+Blender informs editor layout, direct manipulation and information density.
 
-## Layout
-- Menu bar at the top, tools on the left, viewport in the centre, outliner and
-  properties at the sides, timeline and status bar at the bottom.
-- Each area is its own rounded region with a thin dark gutter. Resizable where
-  content varies.
-- Properties live in collapsible boxes; a vertical icon column switches groups.
-- The viewport gets the space. No decoration that does not carry information.
+## Workspace layout
 
-## Direct manipulation (built in to value fields)
+- Treat the workspace as a set of useful editors, not a page of decorative cards.
+- Give the viewport or primary canvas the largest share of space.
+- Use a menu/application bar above the workspace and a compact status bar below.
+- Use side editors for properties, outliners, asset browsers and tool settings.
+- Use a timeline, console or task panel only when the application needs it.
+- Separate editors with subtle borders and narrow gutters. Avoid nested rounded
+  cards around every group.
+- Panels should be resizable where content or user workflow benefits from it.
+- Keep editor headers short, functional and consistent. Put contextual actions
+  at the edge of the header, not in a separate card.
+- Prefer collapsible property groups and aligned property rows over one card
+  per setting.
+
+## Controls and hierarchy
+
+- Use one clear primary action in a view; secondary actions should be quieter.
+- Use subtle/icon buttons for frequent viewport and toolbar actions.
+- Every icon-only control needs a useful tooltip, accessible name and shortcut
+  hint where one exists.
+- Use segmented controls for a small number of mutually exclusive modes.
+- Use tabs for distinct views, not as decoration.
+- Keep labels close to their controls and align property values consistently.
+- Disabled controls explain why they are unavailable.
+
+## Direct manipulation
+
 | Action | Result |
 |---|---|
-| Drag | change the value |
-| Shift + drag | 10x finer |
-| Ctrl/Cmd + drag | snap to 10 steps |
-| Esc or right-click while dragging | cancel, restore the old value |
-| Click / Enter | type a value, all selected |
-| Backspace | reset to default |
-| Arrows, PageUp/Down, Home/End | step, big step, range ends |
+| Drag a numeric field | Change the value |
+| Shift + drag | 10x finer adjustment |
+| Ctrl/Cmd + drag | Snap to 10 steps |
+| Esc or right-click while dragging | Cancel and restore the previous value |
+| Click / Enter | Type a value |
+| Backspace | Reset to default |
+| Arrows, PageUp/Down, Home/End | Step, large step or range ends |
 
-## Discoverability
-- A status bar says what the mouse and keys do for the thing under them
-  (`primitives::hint` / `current_hint`, **built in**).
-- Every icon-only control has a tooltip with its name and shortcut (**built in**).
-- Menus list the shortcut beside the command.
+Changes should preview live. One drag should create one undo step. Prefer undo
+to confirmation dialogs for reversible operations.
 
-## Keyboard
-- Everything reachable with Tab; a clear focus ring (**built in**).
-- Ctrl+Z undo, Ctrl+Shift+Z redo. Single letters for tools (V, G, R, S), never
-  while a field is being typed into.
+## Keyboard and feedback
 
-## Editing safely
-- Changes preview live. One drag is one undo step.
-- Prefer undo to "are you sure?". Confirm only what undo cannot restore.
-- Disable what cannot run, and say why in its tooltip.
-- Errors sit under the field, say what to do next, and carry an icon so they do
-  not rely on colour (`primitives::field_message`).
-- Rename in place (double-click or F2).
+- Everything interactive should be reachable by keyboard.
+- Keep a visible focus ring; never rely on colour alone for selection or state.
+- Ctrl+Z undo and Ctrl+Shift+Z redo. Avoid stealing single-letter shortcuts
+  while a text field has focus.
+- Show contextual help in the status bar for the item under the pointer.
+- Put validation feedback beside the field and say how to fix it.
+- Status messages describe what happened: "Exported to exports/oak_01".
 
-## Wording
-- Sentence case. Buttons are verbs: "Export mesh", not "OK".
-- Units in the field, not in the label.
-- Status messages say what happened: "Exported to exports/oak_01".
+## Visual restraint
+
+- No gradients, glass effects, ornamental shadows or decorative card grids.
+- Use the neutral palette for most surfaces; app accents identify the product
+  and communicate selection or primary actions.
+- Use surface changes and thin separators to establish editor boundaries.
+- Keep corner radii small and consistent. Reserve larger radii for dialogs
+  and floating overlays.
+- Motion is brief and functional. Respect `Theme::reduced_motion`.
 
 ## Accessibility
-- Text contrast at least 4.5:1 in every theme (tested).
-- Never colour alone to carry meaning.
-- Offer reduced motion (`Theme::reduced_motion`).
+
+- Body text contrast is at least 4.5:1 in every built-in theme (tested).
+- Important boundaries, focus rings and non-text controls meet 3:1 where
+  applicable.
+- Never communicate meaning through colour alone.
+- Maintain usable text sizes in all density modes.
