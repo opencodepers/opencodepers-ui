@@ -351,8 +351,10 @@ if out.play_toggled { update_playback(); }"#,
             ("Middle-drag", "Pan the canvas"),
             ("Mouse wheel", "Zoom around the pointer"),
             ("Drag a node", "Move it"),
+            ("Shift-click", "Add or remove a node from selection"),
+            ("Drag empty canvas", "Marquee-select nodes"),
             ("Output then input", "Create a connection"),
-            ("Delete", "Remove a focused node"),
+            ("Delete", "Remove selected nodes"),
             ("Home", "Fit all nodes"),
             ("F", "Focus the selected node"),
             ("Esc", "Cancel a pending wire"),
@@ -536,6 +538,7 @@ pub struct Gallery {
     graph_nodes: Vec<GraphNode>,
     graph_connections: Vec<GraphConnection>,
     graph_selected: Option<String>,
+    graph_multi_selected: Vec<String>,
     graph_pending: Option<GraphEndpoint>,
     graph_view: GraphCanvasView,
 }
@@ -627,6 +630,7 @@ impl Default for Gallery {
                 },
             ],
             graph_selected: Some("subdivide".into()),
+            graph_multi_selected: vec!["subdivide".into()],
             graph_pending: None,
             graph_view: GraphCanvasView::default(),
         }
@@ -1027,6 +1031,7 @@ impl Gallery {
                     &mut self.graph_pending,
                     &mut self.graph_view,
                 )
+                .multi_selection(&mut self.graph_multi_selected)
                 .height(460.0)
                 .show(ui);
                 if out.connection_added.is_some() {
