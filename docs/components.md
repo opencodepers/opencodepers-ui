@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **41 reusable component families**. Widgets are added
+The library currently exposes **42 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -505,6 +505,38 @@ ordered along X. Interpolation modes are Linear, Smooth (smoothstep) and
 Step. The component edits the data; evaluating the curve and applying it to
 the app's simulation or animation system remains the app's responsibility.
 At least two points are retained.
+
+### TimelineTrackEditor
+
+    let mut tracks = vec![
+        TimelineTrack::new("wind", "Wind strength")
+            .keyframe(TimelineKeyframe::new(1, 1))
+            .keyframe(
+                TimelineKeyframe::new(2, 48)
+                    .interpolation(KeyframeInterpolation::Bezier),
+            ),
+    ];
+    let mut frame = 48;
+    let mut selected = None;
+
+    let result = TimelineTrackEditor::new(
+        &mut tracks,
+        &mut frame,
+        &mut selected,
+        1..=240,
+    )
+    .show(ui);
+
+    if result.changed {
+        mark_animation_dirty();
+    }
+
+TimelineTrackEditor renders named property lanes over a shared frame range.
+Double-click an empty lane to add a keyframe, drag a key to move it, click to
+select it and move the playhead, and press Delete to remove a focused key.
+Each keyframe has a stable ID and Constant, Linear or Bezier interpolation
+metadata. The app owns evaluation, value editing, undo and playback timing.
+Keyframe IDs must be unique within each track.
 
 ### Timeline
 
