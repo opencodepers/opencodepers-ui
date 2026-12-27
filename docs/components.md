@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **34 reusable component families**. Widgets are added
+The library currently exposes **35 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -162,6 +162,21 @@ even when the representative value is already at its default:
 The helpers keep a disabled reset affordance in place when no reset is needed
 and return true after restoring the representative value. The app should then
 propagate the reset to every selected object.
+
+### RangeInput
+
+    ui.add(
+        RangeInput::new(&mut min_density, &mut max_density, 0.0..=1.0)
+            .label("Density")
+            .step(0.01)
+            .decimals(2),
+    );
+
+A dual-ended range for thresholds, clipping bands, density intervals, time
+windows and other bounded pairs. Each endpoint can be typed or scrubbed with
+NumberInput behaviour; dragging the track moves the nearest handle, and the
+minimum cannot cross the maximum. The focused track can be stepped with the
+arrow keys. The app owns the meaning of the selected interval.
 
 ### Slider
 
