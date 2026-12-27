@@ -256,6 +256,15 @@
             <h3 class="op-panel__title">Material colour ramp</h3>
             <p class="op-muted">Double-click to add a stop · Drag to reposition · Delete to remove</p>
             <div data-op-color-ramp data-op-ramp-interpolation="rgb">
+              <label class="op-property-row">
+                <span class="op-property-row__label">Interpolation</span>
+                <span class="op-property-row__value">
+                  <select class="op-select" data-op-ramp-interpolation>
+                    <option value="rgb" selected>RGB</option>
+                    <option value="constant">Constant</option>
+                  </select>
+                </span>
+              </label>
               <div class="op-color-ramp__track" data-op-ramp-track>
                 <button class="op-color-ramp__stop" data-op-ramp-stop="1" data-op-position="0" data-op-color="#1b2735" type="button" aria-label="Colour stop 1" aria-selected="true" style="left:0%"></button>
                 <button class="op-color-ramp__stop" data-op-ramp-stop="2" data-op-position="0.48" data-op-color="#6b8f58" type="button" aria-label="Colour stop 2" aria-selected="false" style="left:48%"></button>
@@ -372,6 +381,9 @@
     });
     document.addEventListener("oprampstopdelete", (event) => {
       status.textContent = "Removed material ramp stop " + event.detail.key;
+    });
+    document.addEventListener("oprampinterpolationchange", (event) => {
+      status.textContent = "Ramp interpolation: " + event.detail.interpolation;
     });
     document.addEventListener("optablerowselect", (event) => {
       status.textContent = "Selected metric: " + event.detail.key;
