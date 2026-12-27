@@ -5,11 +5,13 @@
 The library now includes:
 
 - Grouped Toolbar with explicit More-menu overflow.
-- CommandPalette with category and description search, disabled entries,
+- CommandPalette with category/description search, disabled entries,
   keyboard navigation and app-owned command execution.
 - Popover for anchored secondary settings.
 - VectorInput with independently mixed X/Y/Z values.
 - ColorInput for materials and simulation settings.
+- AssetBrowser with searchable list/grid modes, sorting, optional thumbnails
+  and stable-key selection.
 - DataTable with sorting, selection, virtualised rows and empty states.
 - Timeline with transport, frame scrubbing and labelled markers.
 - ToastHost for timed and persistent background notifications.
@@ -17,9 +19,9 @@ The library now includes:
 - NumberInput mixed values and reset-to-default inspector helpers.
 - TreeView for hierarchical outliners.
 
-The showcase has live examples for the new command, timeline and toast
-workflows. Grove uses the shared toolbar, scene tree, transforms, colour field
-and seed reset helper.
+The showcase contains working examples for commands, asset browsing, timeline
+and notifications. Grove uses the shared toolbar, scene tree, transforms,
+colour field and seed reset helper.
 
 ## Still open
 
@@ -29,8 +31,8 @@ Prioritised for information-heavy creative applications:
 2. Dockable/floating panel management, split/tab workspaces and save/restore.
 3. Inspector helpers for axis locks, linked scale, mixed-value summaries,
    reset indicators and multi-object editing patterns.
-4. Asset browser with thumbnail/list modes, filtering, collections and
-   drag-to-viewport handoff.
+4. AssetBrowser drag-to-viewport handoff, collection navigation, favourites,
+   thumbnail loading/caching and metadata inspectors.
 5. Typed DataTable cells, multi-column sorting, column visibility, filtering
    and row context actions.
 6. Curve editor foundations for control points, handles, channels and ranges.
