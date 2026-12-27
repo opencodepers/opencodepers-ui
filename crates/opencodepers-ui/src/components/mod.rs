@@ -22,6 +22,7 @@ pub mod modal;
 pub mod node_canvas;
 pub mod number_input;
 pub mod popover;
+pub mod profiler_panel;
 pub mod progress;
 pub mod radio;
 pub mod range_input;
@@ -66,6 +67,7 @@ pub use node_canvas::{
 };
 pub use number_input::NumberInput;
 pub use popover::Popover;
+pub use profiler_panel::{ProfileMetric, ProfileStats, ProfileStatus, ProfilerPanel, ProfilerPanelResponse};
 pub use progress::ProgressBar;
 pub use radio::{Radio, RadioGroup};
 pub use range_input::RangeInput;
