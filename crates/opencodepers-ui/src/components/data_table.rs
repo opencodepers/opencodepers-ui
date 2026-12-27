@@ -454,7 +454,7 @@ impl<'a> DataTable<'a> {
                                             },
                                         );
                                     }
-                                    x += widths[column_index];
+                                    x += widths[visible_index];
                                     if visible_index + 1 < visible_columns.len() {
                                         ui.painter().vline(
                                             cell_rect.right(),
@@ -615,6 +615,14 @@ fn compare_cell_values(left: &str, right: &str) -> std::cmp::Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn table_columns_are_visible_by_default_and_can_be_hidden() {
+        let visible = TableColumn::new("Object");
+        let hidden = TableColumn::new("Debug").visible(false);
+        assert!(visible.visible);
+        assert!(!hidden.visible);
+    }
 
     #[test]
     fn table_sort_compares_numeric_cells_numerically() {
