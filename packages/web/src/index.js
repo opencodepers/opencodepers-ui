@@ -278,14 +278,32 @@ function updateCurvePoint(root, curve, point, x, y, previous) {
   });
 }
 
-function addCurvePoint(root, curve, clientX, clientY) {
-  const rect = curve.getBoundingClientRect();
-  if (rect.width <= 0 || rect.height <= 0) return;
+function curvePointFromClient(curve, clientX, clientY) {
+  const svg = curve.matches("svg") ? curve : curve.querySelector("svg");
+  if (!svg) return null;
+  const viewBox = (svg.getAttribute("viewBox") || "0 0 400 180").trim().split(/\s+/).map(Number);
+  const minX = viewBox[0] || 0;
+  const minY = viewBox[1] || 0;
+  const width = viewBox[2] || 400;
+  const height = viewBox[3] || 180;
+  const rect = svg.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  const scale = Math.min(rect.width / width, rect.height / height);
+  const offsetX = (rect.width - width * scale) / 2;
+  const offsetY = (rect.height - height * scale) / 2;
+  const localX = (clientX - rect.left - offsetX) / scale + minX;
+  const localY = (clientY - rect.top - offsetY) / scale + minY;
   const padding = Number(curve.dataset.opCurvePadding || 16);
-  const x = Math.max(0, Math.min(1,
-    (clientX - rect.left - padding) / Math.max(1, rect.width - padding * 2)));
-  const y = Math.max(0, Math.min(1,
-    1 - (clientY - rect.top - padding) / Math.max(1, rect.height - padding * 2)));
+  return {
+    x: Math.max(0, Math.min(1, (localX - minX - padding) / Math.max(1, width - padding * 2))),
+    y: Math.max(0, Math.min(1, 1 - (localY - minY - padding) / Math.max(1, height - padding * 2)))
+  };
+}
+
+function addCurvePoint(root, curve, clientX, clientY) {
+  const position = curvePointFromClient(curve, clientX, clientY);
+  if (!position) return;
+  const { x, y } = position;
   const points = Array.from(curve.querySelectorAll("[data-op-curve-point]"));
   if (points.length >= 256 || points.some((point) => Math.abs(Number(point.dataset.opX) - x) < 0.002)) return;
   const svg = curve.matches("svg") ? curve : curve.querySelector("svg");
@@ -828,12 +846,16 @@ export function mountOpenCodePersUI(root = document) {
 
   const onPointerMove = (event) => {
     if (curveDrag && event.pointerId === curveDrag.pointerId) {
-      const rect = curveDrag.curve.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const padding = Number(curveDrag.curve.dataset.opCurvePadding || 16);
-        const x = (event.clientX - rect.left - padding) / Math.max(1, rect.width - padding * 2);
-        const y = 1 - (event.clientY - rect.top - padding) / Math.max(1, rect.height - padding * 2);
-        updateCurvePoint(root, curveDrag.curve, curveDrag.point, x, y, curveDrag.previous);
+      const position = curvePointFromClient(curveDrag.curve, event.clientX, event.clientY);
+      if (position) {
+        updateCurvePoint(
+          root,
+          curveDrag.curve,
+          curveDrag.point,
+          position.x,
+          position.y,
+          curveDrag.previous
+        );
       }
       return;
     }
