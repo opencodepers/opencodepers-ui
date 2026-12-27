@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **33 reusable component families**. Widgets are added
+The library currently exposes **34 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -254,6 +254,36 @@ text sorts case-insensitively. Use stable unique row keys. Up/Down moves
 selection while a visible row has keyboard focus. The first version uses
 string cells; richer typed cell renderers are a future extension.
 
+### AssetBrowser
+
+    let assets = [
+        AssetItem::new("oak_mesh", "English Oak", "Mesh")
+            .detail("12,480 vertices")
+            .icon(Icon::Cube),
+        AssetItem::new("oak_bark", "Oak Bark", "Material")
+            .detail("2K · PBR")
+            .icon(Icon::Leaf),
+    ];
+    let out = AssetBrowser::new(
+        &assets,
+        &mut query,
+        &mut selected,
+        &mut view,
+    )
+    .sort_by(AssetSort::Name)
+    .columns(4)
+    .max_height(320.0)
+    .show(ui);
+
+AssetItem uses a stable key, display name, kind, optional detail, icon and
+optional app-owned egui TextureHandle. AssetBrowser filters across name, kind,
+key and detail; sorts by name or kind; and supports selectable list and
+thumbnail-grid modes. The app owns texture loading, import actions, drag/drop
+and the meaning of the selected asset. Keep asset keys stable across refreshes.
+
+Use grid mode for visual assets such as meshes, materials, textures, fabrics
+and presets. Use list mode for dense technical collections and caches.
+
 ### SectionHeader
 
     SectionHeader::new("Trunk")
@@ -408,6 +438,8 @@ right-clicked.
 - ToastHost provides timed/dismissed notifications but does not persist
   notifications across app restarts.
 - Mixed-value edit propagation across multiple scene objects belongs to the app.
+- AssetBrowser does not own import, drag/drop or thumbnail generation; the
+  application owns asset loading and handoff.
 - TreeView is a compact outliner, not a full virtualised scene graph.
 - Context menus do not have nested submenus.
 - Banner is inline; a stacked toast host is not included yet.
