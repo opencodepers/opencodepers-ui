@@ -11,7 +11,7 @@ use opencodepers_ui::tokens::mix;
 use opencodepers_ui::*;
 
 struct Node {
-    key: &'static str,
+    key: String,
     name: String,
     icon: Icon,
     visible: bool,
@@ -41,8 +41,8 @@ pub struct Workspace {
 
 impl Default for Workspace {
     fn default() -> Self {
-        let node = |key: &'static str, name: &str, icon| Node {
-            key,
+        let node = |key: &str, name: &str, icon| Node {
+            key: key.to_owned(),
             name: name.into(),
             icon,
             visible: true,
@@ -308,13 +308,7 @@ impl Workspace {
             });
         if add {
             let next = self.nodes.len();
-            let key = match next {
-                7 => "layer-07",
-                8 => "layer-08",
-                9 => "layer-09",
-                10 => "layer-10",
-                _ => "layer-new",
-            };
+            let key = format!("layer-{next:02}");
             self.nodes.push(Node {
                 key,
                 name: format!("Layer {next}"),
