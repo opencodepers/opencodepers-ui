@@ -19,7 +19,7 @@
 use crate::primitives::{focus_ring, hint, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
-use crate::{Icon, IconButton, fonts};
+use crate::{Icon, fonts};
 use egui::{
     Align2, Key, Rect, Response, Role, Sense, Ui, Widget, WidgetInfo, pos2, vec2,
 };
