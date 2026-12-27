@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 37] = [
+const PAGES: [Page; 38] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -344,6 +344,31 @@ let out = Timeline::new(&mut frame, &mut playing, 1..=120)
 if out.play_toggled { update_playback(); }"#,
     },
     Page {
+        name: "Node canvas",
+        icon: Icon::Layers,
+        about: "A pan/zoom procedural graph canvas with movable nodes, typed sockets and editable connections.",
+        keys: &[
+            ("Middle-drag", "Pan the canvas"),
+            ("Mouse wheel", "Zoom around the pointer"),
+            ("Drag a node", "Move it"),
+            ("Output then input", "Create a connection"),
+            ("Delete", "Remove a focused node"),
+            ("Esc", "Cancel a pending wire"),
+        ],
+        code: r#"let out = NodeCanvas::new(
+    &mut nodes,
+    &mut connections,
+    &mut selected,
+    &mut pending,
+    &mut view,
+)
+.show(ui);
+
+if out.node_moved || out.connection_added.is_some() {
+    mark_graph_dirty();
+}"#,
+    },
+    Page {
         name: "Curve editor",
         icon: Icon::Sliders,
         about: "An editable graph for procedural responses, simulation curves and animation values.",
@@ -453,7 +478,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 6),
     ("Inputs", 7),
     ("Selection", 5),
-    ("Layout", 10),
+    ("Layout", 11),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -506,6 +531,11 @@ pub struct Gallery {
     asset_view: AssetView,
     curve_points: Vec<CurvePoint>,
     curve_selected: Option<usize>,
+    graph_nodes: Vec<GraphNode>,
+    graph_connections: Vec<GraphConnection>,
+    graph_selected: Option<String>,
+    graph_pending: Option<GraphEndpoint>,
+    graph_view: GraphCanvasView,
 }
 
 impl Default for Gallery {
@@ -562,6 +592,41 @@ impl Default for Gallery {
                 CurvePoint::new(1.0, 0.92),
             ],
             curve_selected: Some(1),
+            graph_nodes: vec![
+                GraphNode::new("input", "Mesh Input", [36.0, 52.0])
+                    .output(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry)),
+                GraphNode::new("subdivide", "Subdivide", [350.0, 32.0])
+                    .input(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry))
+                    .output(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry)),
+                GraphNode::new("wind", "Wind Field", [350.0, 230.0])
+                    .output(GraphPort::new("field", "Field").kind(GraphPortKind::Field)),
+                GraphNode::new("output", "Scene Output", [690.0, 112.0])
+                    .input(GraphPort::new("geometry", "Geometry").kind(GraphPortKind::Geometry))
+                    .input(GraphPort::new("wind", "Wind").kind(GraphPortKind::Field)),
+            ],
+            graph_connections: vec![
+                GraphConnection {
+                    from_node: "input".into(),
+                    from_port: "geometry".into(),
+                    to_node: "subdivide".into(),
+                    to_port: "geometry".into(),
+                },
+                GraphConnection {
+                    from_node: "subdivide".into(),
+                    from_port: "geometry".into(),
+                    to_node: "output".into(),
+                    to_port: "geometry".into(),
+                },
+                GraphConnection {
+                    from_node: "wind".into(),
+                    from_port: "field".into(),
+                    to_node: "output".into(),
+                    to_port: "wind".into(),
+                },
+            ],
+            graph_selected: Some("subdivide".into()),
+            graph_pending: None,
+            graph_view: GraphCanvasView::default(),
         }
     }
 }
@@ -722,7 +787,7 @@ impl Gallery {
         });
 
         // A dialog and typography have nothing to compare side by side.
-        if matches!(page.name, "Command palette" | "Toast host") {
+        if matches!(page.name, "Command palette" | "Toast host" | "Node canvas") {
             card(ui, "Live example", |ui| self.sample(ui));
         } else if !matches!(page.name, "Modal" | "Typography") {
             card(ui, "Density", |ui| {
@@ -950,6 +1015,27 @@ impl Gallery {
             "Section header" => {
                 SectionHeader::new("Trunk").show(ui, |ui| {
                     ui.label("Properties");
+                });
+            }
+            "Node canvas" => {
+                let out = NodeCanvas::new(
+                    &mut self.graph_nodes,
+                    &mut self.graph_connections,
+                    &mut self.graph_selected,
+                    &mut self.graph_pending,
+                    &mut self.graph_view,
+                )
+                .height(460.0)
+                .show(ui);
+                if out.connection_added.is_some() {
+                    self.last_command = format!("{} graph connections", self.graph_connections.len());
+                } else if let Some(removed) = out.node_removed {
+                    self.last_command = format!("Removed {removed}");
+                }
+                ui.horizontal(|ui| {
+                    ui.add(Badge::new(format!("{} nodes", self.graph_nodes.len())));
+                    ui.add(Badge::new(format!("{} wires", self.graph_connections.len())));
+                    ui.add(Badge::new(format!("{:.0}%", self.graph_view.zoom * 100.0)));
                 });
             }
             "Curve editor" => {
@@ -1628,6 +1714,17 @@ impl Gallery {
                         ui.label("Hidden until opened.");
                     });
                 SectionHeader::new("Fixed heading").fixed().show(ui, |_| {});
+            }
+            "Node canvas" => {
+                row(ui, "Graph features", |ui| {
+                    ui.add(Badge::new("Pan + zoom").tone(BadgeTone::Accent));
+                    ui.add(Badge::new("Typed sockets"));
+                    ui.add(Badge::new("Movable nodes"));
+                    ui.add(Badge::new("Live wires"));
+                });
+                row(ui, "Connection workflow", |ui| {
+                    ui.label("Click an output socket, then a compatible input socket.");
+                });
             }
             "Curve editor" => {
                 for (name, interpolation) in [
