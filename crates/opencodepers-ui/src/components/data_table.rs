@@ -452,9 +452,10 @@ impl<'a> DataTable<'a> {
 fn table_cell_text(cell: Option<TableCell<'_>>) -> String {
     match cell {
         Some(TableCell::Text(value)) => value.to_owned(),
-        Some(TableCell::Number { value, display }) => {
-            display.map_or_else(|| value.to_string(), str::to_owned)
-        }
+        Some(TableCell::Number { value, display }) => match display {
+            Some(display) => display.to_owned(),
+            None => value.to_string(),
+        },
         Some(TableCell::Boolean(value)) => {
             if value { "true" } else { "false" }.to_owned()
         }
