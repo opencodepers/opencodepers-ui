@@ -51,6 +51,21 @@ overflow_after(n) keeps the first n groups inline and moves the rest to a More
 menu. The cutoff is explicit; width-aware adaptive overflow and drag-customised
 tool shelves are not included yet.
 
+### Popover
+
+    let trigger = ui.add(IconButton::new(Icon::Sliders, "Viewport options"));
+    Popover::new(&trigger)
+        .title("Viewport options")
+        .width(260.0)
+        .show(ui, |ui| {
+            ui.add(Toggle::new(&mut overlays).label("Overlays"));
+        });
+
+A floating panel anchored to its trigger. It automatically chooses an alignment
+that fits the available screen space, closes on Escape or an outside click,
+and remains open while interacting with its contents. Use it for secondary
+settings and contextual controls; use Modal for blocking decisions.
+
 ## Numeric and text inputs
 
 ### Text input
@@ -79,6 +94,12 @@ keys to step. Shift gives finer adjustment; Ctrl/Cmd snaps. Backspace resets
 when a default is supplied. join(Join::Top) and primitives::stack join
 related values into a compact block.
 
+For multi-selection inspectors, use .mixed_value(true) to show an em dash when
+the selected objects have different values. On the first valid typed edit,
+the widget marks the response changed, even when the entered number matches
+the representative value. Apply that value to every selected object in the
+app and recompute the mixed state for the next frame.
+
 ### Vector input
 
     ui.add(
@@ -93,7 +114,16 @@ related values into a compact block.
 
 Three aligned X/Y/Z scrub fields backed by NumberInput. Use it for transforms,
 directions, dimensions and other triplets. Each axis supports direct entry and
-drag scrubbing. The array is updated in place.
+drag scrubbing. The array is updated in place. Use .mixed_value([true, false,
+true]) to display mixed state independently for each axis. The parent app
+must propagate edits to the selected objects and update the mixed flags.
+
+Reset any value beside its inspector field with the shared helper:
+
+    primitives::reset_to_default(ui, &mut height, &8.0, "Reset height");
+
+The helper keeps a disabled reset affordance in place when the value is already
+at its default and returns true after restoring the default value.
 
 ### Slider
 
@@ -283,6 +313,8 @@ right-clicked.
   overflow and drag-customisation are not included yet.
 - DataTable uses string cells and basic numeric/text sorting; typed cells,
   custom delegates and multi-column sorting are future work.
+- Popover is an anchored panel, not a dockable or detachable editor.
+- Mixed-value edit propagation across multiple scene objects belongs to the app.
 - TreeView is a compact outliner, not a full virtualised scene graph.
 - Context menus do not have nested submenus.
 - Banner is inline; a stacked toast host is not included yet.
