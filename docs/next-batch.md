@@ -9,7 +9,7 @@ The library now includes:
   keyboard navigation and app-owned command execution.
 - Popover for anchored secondary settings.
 - VectorInput with independently mixed X/Y/Z values.
-- ColorInput for materials and simulation settings.
+- ColorInput and ColorRampEditor for material colours, alpha-aware ramps and simulation transfer colours.
 - AssetBrowser with searchable list/grid modes, sorting, optional thumbnails
   and stable-key selection.
 - DataTable with sorting, selection, virtualised rows and empty states.
