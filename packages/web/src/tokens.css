@@ -148,16 +148,26 @@
   --op-accent-fill: #ff7a33;
   --op-accent-text: #ffb38a;
 }
+.op-ui[data-op-accent="openember"], [data-op-ui][data-op-accent="openember"] {
+  --op-on-accent: #17100b;
+}
 .op-ui[data-op-accent="openember"][data-op-mode="light"],
 [data-op-ui][data-op-accent="openember"][data-op-mode="light"] {
   --op-accent-fill: #bc4c00;
   --op-accent-text: #953800;
 }
+.op-ui[data-op-accent="openember"][data-op-mode="light"],
+[data-op-ui][data-op-accent="openember"][data-op-mode="light"] {
+  --op-on-accent: #ffffff;
+}
 @media (prefers-color-scheme: light) {
+  .op-ui[data-op-mode="auto"],
+  [data-op-ui][data-op-mode="auto"] { color-scheme: light; }
   .op-ui[data-op-accent="openember"][data-op-mode="auto"],
   [data-op-ui][data-op-accent="openember"][data-op-mode="auto"] {
     --op-accent-fill: #bc4c00;
     --op-accent-text: #953800;
+    --op-on-accent: #ffffff;
   }
 }
 
