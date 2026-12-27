@@ -230,9 +230,9 @@ TreeView::new(&nodes, &mut selected).show(ui);
 
 Nodes are supplied in display order with stable unique keys. Use `.parent(key)`
 to nest a row. Disclosure state is remembered by egui. Up/Down moves keyboard
-focus; Left/Right collapses or expands a group. An optional `.visibility(&mut
-visible)` adds an eye control to the row. Selection is returned as the selected
-key. Missing parents and parent cycles are kept hidden rather than panicking.
+focus; Left/Right collapses or expands groups. Selection is returned as the
+selected key. Missing parents and parent cycles are kept hidden rather than
+causing a panic.
 
 ## Scroll
 ```rust
