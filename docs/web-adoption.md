@@ -75,3 +75,16 @@ The Rust palette remains the reference. A web smoke test checks the shared neutr
 **Muslin and OpenEmber:** their web frontends are DOM-based. Gradually replace duplicated layout-only chrome with the op-* primitives while keeping their existing solver, WebGL renderer, project model and app actions. Migrate one region at a time. Do not rewrite the working simulation or rendering layer to change the visual system.
 
 The reference browser workspace is packages/web/demo/index.html.
+
+
+## Current application adoption work
+
+The first DOM integrations are being reviewed separately so their existing
+browser regression suites remain independent:
+
+- Muslin Web: https://github.com/opencodepers/muslin/pull/17
+- OpenEmber Web: https://github.com/opencodepers/openember/pull/35
+
+Both pin this package to a fixed commit, load the shared token and Primer bridge
+stylesheets, synchronise dark/light mode, and copy the package into their
+production web output. Their solver and rendering code remains untouched.
