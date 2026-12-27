@@ -35,7 +35,7 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 
 ## Components
 
-36 components in the current design branch, including controls for
+37 components in the current design branch, including controls for
 high-density creative applications:
 
 | Group | Components |
@@ -43,7 +43,7 @@ high-density creative applications:
 | Actions | Button, IconButton, Toolbar, CommandPalette |
 | Numeric and text | TextInput, NumberInput, VectorInput, RangeInput, Slider, ColorInput |
 | Selection | Checkbox, Toggle, Radio / RadioGroup, Segmented, Dropdown, Tabs, AccentPicker |
-| Data and panels | AssetBrowser, ListRow, TreeView, DataTable, SectionHeader, Scroll, Splitter, Modal, ContextMenu, Popover |
+| Data and panels | AssetBrowser, NodeCanvas, ListRow, TreeView, DataTable, SectionHeader, Scroll, Splitter, Modal, ContextMenu, Popover |
 | Animation and curves | Timeline, CurveEditor |
 | Feedback and status | Badge, ProgressBar, Spinner, Banner, StatusBar, ToastHost, Tooltip |
 
