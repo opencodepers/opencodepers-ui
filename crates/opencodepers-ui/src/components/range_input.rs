@@ -14,8 +14,7 @@
 use crate::NumberInput;
 use crate::primitives::{focus_ring, key, own_arrows, property_row, step_scale};
 use crate::theme::ThemeExt;
-use crate::tokens::radius;
-use egui::{Key, PointerButton, Response, Sense, Stroke, StrokeKind, Ui, Widget, pos2, vec2};
+use egui::{Key, PointerButton, Response, Sense, Stroke, Ui, Widget, pos2, vec2};
 use std::ops::RangeInclusive;
 
 /// A pair of ordered numeric values displayed as a dual-handle range.
