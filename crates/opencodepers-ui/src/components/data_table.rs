@@ -189,10 +189,7 @@ impl<'a> DataTable<'a> {
     }
 
     /// Attach an app-owned context menu to each row, receiving its stable key.
-    pub fn row_context_menu(
-        mut self,
-        menu: &'a mut dyn FnMut(&str, &mut Ui),
-    ) -> Self {
+    pub fn row_context_menu(mut self, menu: &'a mut dyn FnMut(&str, &mut Ui)) -> Self {
         self.row_context_menu = Some(menu);
         self
     }
