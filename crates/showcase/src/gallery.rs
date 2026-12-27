@@ -1275,6 +1275,27 @@ impl Gallery {
                     );
                 }
             }
+            "Data table" => {
+                row(ui, "Sortable rows", |ui| {
+                    self.table(ui);
+                });
+                row(ui, "Empty state", |ui| {
+                    let columns = [
+                        TableColumn::new("Object").width(150.0),
+                        TableColumn::new("Vertices").align(Align::Max),
+                    ];
+                    let rows: [TableRow<'_>; 0] = [];
+                    DataTable::new(&columns, &rows, &mut self.table_selected)
+                        .max_height(76.0)
+                        .empty_label("No objects in this collection")
+                        .show(ui);
+                });
+                primitives::field_message(
+                    ui,
+                    "Column headings sort the current list. Only visible body rows are drawn.",
+                    false,
+                );
+            }
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
             "Badge" => {
