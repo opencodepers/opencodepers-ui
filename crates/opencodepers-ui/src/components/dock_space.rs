@@ -172,12 +172,7 @@ impl<'a> DockSpace<'a> {
                 .layout(Layout::top_down(Align::Min)),
         );
         let draw_panel = RefCell::new(draw_panel);
-        let mut events = render_node(
-            self.layout,
-            &mut child,
-            &draw_panel,
-            self.min_panel_size,
-        );
+        let mut events = render_node(self.layout, &mut child, &draw_panel, self.min_panel_size);
         events.add_response(background);
         DockSpaceResponse {
             response: events.response.unwrap_or(background),
@@ -213,28 +208,26 @@ fn render_node(
             let mut size = (total * *ratio).clamp(min_first.min(max_first), max_first);
             let default_size = size;
             let split: SplitterResponse<DockEvents, DockEvents> = match axis {
-                DockAxis::Horizontal => Splitter::horizontal(
-                    &mut size,
-                    min_first.min(max_first)..=max_first,
-                )
-                .default_size(default_size)
-                .label("Resize dock panels")
-                .show(
-                    ui,
-                    |ui| render_node(first, ui, draw_panel, min_panel_size),
-                    |ui| render_node(second, ui, draw_panel, min_panel_size),
-                ),
-                DockAxis::Vertical => Splitter::vertical(
-                    &mut size,
-                    min_first.min(max_first)..=max_first,
-                )
-                .default_size(default_size)
-                .label("Resize dock panels")
-                .show(
-                    ui,
-                    |ui| render_node(first, ui, draw_panel, min_panel_size),
-                    |ui| render_node(second, ui, draw_panel, min_panel_size),
-                ),
+                DockAxis::Horizontal => {
+                    Splitter::horizontal(&mut size, min_first.min(max_first)..=max_first)
+                        .default_size(default_size)
+                        .label("Resize dock panels")
+                        .show(
+                            ui,
+                            |ui| render_node(first, ui, draw_panel, min_panel_size),
+                            |ui| render_node(second, ui, draw_panel, min_panel_size),
+                        )
+                }
+                DockAxis::Vertical => {
+                    Splitter::vertical(&mut size, min_first.min(max_first)..=max_first)
+                        .default_size(default_size)
+                        .label("Resize dock panels")
+                        .show(
+                            ui,
+                            |ui| render_node(first, ui, draw_panel, min_panel_size),
+                            |ui| render_node(second, ui, draw_panel, min_panel_size),
+                        )
+                }
             };
             *ratio = (size / total).clamp(0.1, 0.9);
             let mut events = split.first;
@@ -272,25 +265,20 @@ fn render_stack(
 
     ui.separator();
     let available = ui.available_size();
-    let body = ui.allocate_ui_with_layout(
-        available,
-        Layout::top_down(Align::Min),
-        |ui| {
-            if let Some(active) = stack.active.as_deref() {
-                let mut draw = draw_panel.borrow_mut();
-                (*draw)(active, ui);
-            } else {
-                ui.centered_and_justified(|ui| {
-                    ui.label(
-                        egui::RichText::new("No editor open")
-                            .font(ui.theme().font(crate::TextRole::Detail))
-                            .color(ui.theme().palette.text_muted),
-                    );
-                });
-            }
-        },
-    );
+    let body = ui.allocate_ui_with_layout(available, Layout::top_down(Align::Min), |ui| {
+        if let Some(active) = stack.active.as_deref() {
+            let mut draw = draw_panel.borrow_mut();
+            (*draw)(active, ui);
+        } else {
+            ui.centered_and_justified(|ui| {
+                ui.label(
+                    egui::RichText::new("No editor open")
+                        .font(ui.theme().font(crate::TextRole::Detail))
+                        .color(ui.theme().palette.text_muted),
+                );
+            });
+        }
+    });
     events.add_response(body.response);
     events
 }
-
