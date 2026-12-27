@@ -101,7 +101,12 @@ impl<'a> CurveEditor<'a> {
         let mut point_added = false;
         let mut point_removed = false;
 
+        let original_len = self.points.len();
         self.points.retain(|point| point.x.is_finite() && point.y.is_finite());
+        let was_ordered = self.points.windows(2).all(|pair| pair[0].x <= pair[1].x);
+        if self.points.len() != original_len || !was_ordered {
+            *self.selected = None;
+        }
         self.points.sort_by(|a, b| a.x.total_cmp(&b.x));
         for point in self.points.iter_mut() {
             point.x = point.x.clamp(x_min, x_max);
@@ -117,7 +122,7 @@ impl<'a> CurveEditor<'a> {
         let (outer, background) =
             ui.allocate_exact_size(vec2(width, self.height), Sense::click());
         background.widget_info(|| {
-            egui::WidgetInfo::labeled(Role::Graphics, ui.is_enabled(), self.label)
+            egui::WidgetInfo::labeled(Role::Slider, ui.is_enabled(), self.label)
         });
         let graph = outer.shrink2(vec2(14.0, 12.0));
         let to_screen = |point: CurvePoint| {
