@@ -174,7 +174,7 @@ impl ToastHost {
         let mut dismissed_ids = Vec::new();
         let mut clear_all = false;
 
-        Area::new(Id::new(("opencodepers-toast-host", self.placement)))
+        Area::new(Id::unique(("opencodepers-toast-host", self.placement)))
             .order(Order::Foreground)
             .anchor(anchor, offset)
             .show(ctx, |ui| {
