@@ -6,7 +6,7 @@
 use crate::primitives::{focus_ring, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::{mix, radius};
-use crate::{BadgeTone, fonts};
+use crate::{BadgeTone, TextInput, fonts};
 use egui::{Align, Align2, Id, Key, Rect, Response, Role, Sense, Stroke, Ui, pos2, vec2};
 
 #[derive(Clone, Copy, Debug)]
@@ -122,6 +122,22 @@ impl<'a> TableRow<'a> {
             .and_then(|cells| cells.get(index).copied())
             .or_else(|| self.cells.get(index).copied().map(TableCell::Text))
     }
+
+    fn matches_query(&self, query: &str) -> bool {
+        if query.is_empty() {
+            return true;
+        }
+        self.cells
+            .iter()
+            .any(|cell| cell.to_lowercase().contains(query))
+            || self.typed_cells.is_some_and(|cells| {
+                cells.iter().any(|cell| {
+                    table_cell_text(Some(*cell))
+                        .to_lowercase()
+                        .contains(query)
+                })
+            })
+    }
 }
 
 pub struct DataTable<'a> {
@@ -131,6 +147,7 @@ pub struct DataTable<'a> {
     max_height: Option<f32>,
     row_height: Option<f32>,
     empty_label: &'a str,
+    filter: Option<&'a mut String>,
 }
 
 impl<'a> DataTable<'a> {
@@ -146,6 +163,7 @@ impl<'a> DataTable<'a> {
             max_height: None,
             row_height: None,
             empty_label: "No rows to display",
+            filter: None,
         }
     }
 
@@ -161,6 +179,12 @@ impl<'a> DataTable<'a> {
 
     pub fn empty_label(mut self, label: &'a str) -> Self {
         self.empty_label = label;
+        self
+    }
+
+    /// Add a search field that filters across all row cell values.
+    pub fn filter(mut self, query: &'a mut String) -> Self {
+        self.filter = Some(query);
         self
     }
 
@@ -219,6 +243,7 @@ impl<'a> DataTable<'a> {
         let row_height = self.row_height.unwrap_or(metrics.control + 2.0);
         let mut sort_changed = false;
         let mut focus_target: Option<Id> = None;
+        let mut filter_response = None;
 
         let response = egui::Frame::new()
             .fill(palette.surface)
@@ -226,6 +251,20 @@ impl<'a> DataTable<'a> {
             .corner_radius(radius::CONTROL)
             .show(ui, |ui| {
                 ui.set_width(width);
+                let filter_query = if let Some(query) = self.filter.as_deref_mut() {
+                    filter_response = Some(ui.add(
+                        TextInput::search(query)
+                            .label("Filter rows")
+                            .hint("Filter by any cell value")
+                            .width(width),
+                    ));
+                    query.trim().to_lowercase()
+                } else {
+                    String::new()
+                };
+                if filter_response.is_some() {
+                    ui.add_space(4.0);
+                }
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
                     for (visible_index, column_index) in
@@ -314,7 +353,9 @@ impl<'a> DataTable<'a> {
                     egui::Stroke::new(1.0, palette.border),
                 );
 
-                let mut indices: Vec<usize> = (0..self.rows.len()).collect();
+                let mut indices: Vec<usize> = (0..self.rows.len())
+                    .filter(|index| self.rows[*index].matches_query(&filter_query))
+                    .collect();
                 if !sort.is_empty() {
                     indices.sort_by(|left, right| {
                         compare_rows_by_sort(&self.rows[*left], &self.rows[*right], &sort)
@@ -335,7 +376,11 @@ impl<'a> DataTable<'a> {
                         ui.painter().text(
                             rect.center(),
                             Align2::CENTER_CENTER,
-                            self.empty_label,
+                            if filter_query.is_empty() {
+                                self.empty_label
+                            } else {
+                                "No matching rows"
+                            },
                             theme.font(crate::TextRole::Detail),
                             palette.text_faint,
                         );
@@ -486,7 +531,10 @@ impl<'a> DataTable<'a> {
             ui.data_mut(|data| data.insert_temp(sort_id, sort));
         }
         let mut response = response;
-        if sort_changed || *self.selected != before_selection {
+        if let Some(filter_response) = filter_response {
+            response = response.union(filter_response);
+        }
+        if sort_changed || *self.selected != before_selection || filter_response.is_some() {
             response.mark_changed();
         }
         response
@@ -615,6 +663,23 @@ fn compare_cell_values(left: &str, right: &str) -> std::cmp::Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn table_filter_matches_typed_display_values() {
+        let cells = [
+            TableCell::text("English Oak"),
+            TableCell::number(12_480.0),
+            TableCell::badge("Ready", BadgeTone::Success),
+            TableCell::boolean(true),
+        ];
+        let row = TableRow::typed("oak", &cells);
+        assert!(row.matches_query("english"));
+        assert!(row.matches_query("12480"));
+        assert!(row.matches_query("ready"));
+        assert!(row.matches_query("yes") == false);
+        assert!(row.matches_query("true"));
+        assert!(!row.matches_query("pine"));
+    }
 
     #[test]
     fn table_columns_are_visible_by_default_and_can_be_hidden() {
