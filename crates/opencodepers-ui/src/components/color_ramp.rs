@@ -62,10 +62,7 @@ pub struct ColorRampEditor<'a> {
 }
 
 impl<'a> ColorRampEditor<'a> {
-    pub fn new(
-        stops: &'a mut Vec<ColorRampStop>,
-        selected: &'a mut Option<usize>,
-    ) -> Self {
+    pub fn new(stops: &'a mut Vec<ColorRampStop>, selected: &'a mut Option<usize>) -> Self {
         Self {
             stops,
             selected,
