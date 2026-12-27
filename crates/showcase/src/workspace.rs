@@ -539,14 +539,16 @@ impl Workspace {
                     .label("Species"),
             );
             ui.horizontal(|ui| {
-                let w =
-                    ui.available_width() - ui.theme().metrics.control - ui.spacing().item_spacing.x;
+                let gap = ui.spacing().item_spacing.x;
+                let control = ui.theme().metrics.control;
+                let width = ui.available_width() - control * 2.0 - gap * 2.0;
                 ui.add(
                     NumberInput::new(&mut t.seed)
                         .inline("Seed")
                         .range(0.0..=9999.0)
-                        .width(w),
+                        .width(width),
                 );
+                primitives::reset_to_default(ui, &mut t.seed, &d.seed, "Reset seed");
                 if ui
                     .add(
                         IconButton::new(Icon::Shuffle, "New seed")
