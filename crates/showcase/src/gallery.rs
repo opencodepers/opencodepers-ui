@@ -353,6 +353,8 @@ if out.play_toggled { update_playback(); }"#,
             ("Drag a node", "Move it"),
             ("Output then input", "Create a connection"),
             ("Delete", "Remove a focused node"),
+            ("Home", "Fit all nodes"),
+            ("F", "Focus the selected node"),
             ("Esc", "Cancel a pending wire"),
         ],
         code: r#"let out = NodeCanvas::new(
