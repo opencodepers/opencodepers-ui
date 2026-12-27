@@ -334,13 +334,15 @@ impl<'a> AssetBrowser<'a> {
                                             || item.kind.to_owned(),
                                             |value| format!("{} · {}", item.kind, value),
                                         );
-                                        ui.painter().text(
-                                            pos2(rect.left() + 7.0, rect.bottom() - 8.0),
-                                            Align2::LEFT_BOTTOM,
-                                            &detail,
-                                            fonts::regular(metrics.font_small - 1.0),
-                                            palette.text_muted,
-                                        );
+                                        ui.painter()
+                                            .with_clip_rect(rect.shrink(5.0))
+                                            .text(
+                                                pos2(rect.left() + 7.0, rect.bottom() - 8.0),
+                                                Align2::LEFT_BOTTOM,
+                                                &detail,
+                                                fonts::regular(metrics.font_small - 1.0),
+                                                palette.text_muted,
+                                            );
                                         focus_ring(ui, &tile_response, rect.shrink(1.0));
                                         if tile_response.clicked() {
                                             *self.selected = Some(item.key.to_owned());
@@ -348,6 +350,9 @@ impl<'a> AssetBrowser<'a> {
                                         if (index + 1) % columns == 0 {
                                             ui.end_row();
                                         }
+                                    }
+                                    if !visible.len().is_multiple_of(columns) {
+                                        ui.end_row();
                                     }
                                 });
                         }
