@@ -690,10 +690,13 @@ impl Gallery {
                 ];
                 TreeView::new(&nodes, &mut self.tree_selected).show(ui);
             }
-            "Data table" => self.table(ui),
             "Data table" => {
                 self.table(ui);
-                primitives::field_message(ui, "Click a column heading to sort. Only visible rows are drawn.", false);
+                primitives::field_message(
+                    ui,
+                    "Click a column heading to sort. Only visible rows are drawn.",
+                    false,
+                );
             }
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
