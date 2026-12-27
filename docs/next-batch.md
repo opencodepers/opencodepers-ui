@@ -39,7 +39,7 @@ Prioritised for information-heavy creative applications:
    and row context actions.
 6. Curve editor extensions: Bezier handles, tangent modes, channels and ranges.
 7. Extend NodeCanvas with collapsed nodes, reroute nodes, editable connections,
-   minimap, node search and socket collections.
+   node search and socket collections.
 8. Profiler/diagnostics panels for frame time, memory, GPU and cache activity.
 
 Then: richer timeline tracks, keyframe editing, curve interpolation modes,
