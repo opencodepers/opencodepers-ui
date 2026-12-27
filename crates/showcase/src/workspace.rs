@@ -130,6 +130,65 @@ impl Workspace {
             ui.ctx().request_repaint();
         }
 
+        Panel::top("workspace-toolbar")
+            .show_separator_line(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(p.surface)
+                    .stroke(Stroke::new(1.0, p.border))
+                    .inner_margin(egui::Margin::symmetric(10, 3)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        egui::RichText::new("Forest generator")
+                            .font(fonts::semibold(m.font))
+                            .color(p.text),
+                    );
+                    ui.separator();
+                    ui.label(
+                        egui::RichText::new(format!("{} / {}", self.preset, SPECIES[self.species]))
+                            .font(fonts::regular(m.font_small))
+                            .color(p.text_muted),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.add(Badge::new("Live preview").tone(BadgeTone::Accent));
+                        if ui
+                            .add(Button::primary("Grow tree").icon(Icon::Play).shortcut("Ctrl+G"))
+                            .clicked()
+                        {
+                            self.regrow();
+                        }
+                        ui.add_enabled(
+                            self.can_redo(),
+                            IconButton::new(Icon::Redo, "Redo"),
+                        )
+                        .on_hover_text("Redo · Ctrl+Shift+Z")
+                        .clicked()
+                        .then(|| self.redo());
+                        ui.add_enabled(
+                            self.can_undo(),
+                            IconButton::new(Icon::Undo, "Undo"),
+                        )
+                        .on_hover_text("Undo · Ctrl+Z")
+                        .clicked()
+                        .then(|| self.undo());
+                        if ui
+                            .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
+                            .clicked()
+                        {
+                            self.wireframe = !self.wireframe;
+                        }
+                        if ui
+                            .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
+                            .clicked()
+                        {
+                            self.grid = !self.grid;
+                        }
+                    });
+                });
+            });
+
         Panel::bottom("timeline")
             .show_separator_line(false)
             .frame(frame(4))
@@ -207,7 +266,7 @@ impl Workspace {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
-                    .fill(p.canvas)
+                    .fill(p.well)
                     .outer_margin(egui::Margin::same(1)),
             )
             .show(ui, |ui| self.viewport(ui));
@@ -633,35 +692,5 @@ impl Workspace {
             p.text_muted,
         );
 
-        let bar = egui::Rect::from_min_size(
-            pos2(rect.right() - m.control * 2.0 - 20.0, rect.top() + 8.0),
-            vec2(m.control * 2.0 + 12.0, m.control + 6.0),
-        );
-        painter.rect(
-            bar,
-            4,
-            p.surface,
-            Stroke::new(1.0, p.border),
-            egui::StrokeKind::Inside,
-        );
-        ui.scope_builder(
-            egui::UiBuilder::new()
-                .max_rect(bar.shrink(3.0))
-                .layout(Layout::left_to_right(Align::Center)),
-            |ui| {
-                if ui
-                    .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
-                    .clicked()
-                {
-                    self.grid = !self.grid;
-                }
-                if ui
-                    .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
-                    .clicked()
-                {
-                    self.wireframe = !self.wireframe;
-                }
-            },
-        );
     }
 }
