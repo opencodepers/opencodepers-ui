@@ -1,29 +1,37 @@
 # Browser builds
 
-The component library is the same Rust crate on desktop and in the browser.
-It is built on egui rather than HTML elements, so a browser build renders the
-same controls, panels, dock spaces, node graphs and timelines into an
-interactive canvas through WebAssembly.
+There are two supported browser renderers. Pick the one that suits the
+software rather than forcing every app into one rendering model.
 
-This is a good fit for Grove, Stream, Muslin and OpenEmber: they are editor
-workspaces with dense panels and canvases, and should not need a second
-TypeScript implementation of every control.
+| Renderer | Best for | Technology |
+|---|---|---|
+| WASM canvas | Reusing the exact Rust editor on desktop and web | The same egui components compiled to WebAssembly through Eframe WebRunner |
+| DOM web package | Browser-first interfaces, HTML forms and React/Next.js pages | Semantic HTML, CSS design tokens and a small optional JavaScript behaviour layer |
 
-## What is shared
+Both follow the same product accents, semantic palette roles, density modes,
+typography roles, focus treatment and editor-region anatomy. Their widgets
+are separate renderers; the DOM package is not a React wrapper around egui.
 
-The following stay in the shared Rust application and UI crate:
+For Grove, Stream, Muslin and OpenEmber, use the WASM path when the browser
+version should behave like the desktop editor. Use the DOM package for
+browser-native surfaces, responsive application shells, account/settings
+pages or web-only workflows.
+
+## What is shared in Rust
+
+The Rust crate stays framework-free and egui-only:
 
 - `opencodepers-ui` widgets, themes, spacing, typography and icons.
 - Workspace composition: DockSpace, Splitter, EditorTabBar and StatusBar.
 - Editor interactions: TreeView, AssetBrowser, DataTable, NodeCanvas,
   CurveEditor, Timeline and TimelineTrackEditor.
-- App state and the domain logic that can compile to `wasm32-unknown-unknown`.
+- App state and domain logic that can compile to `wasm32-unknown-unknown`.
 
-An `eframe::App` implementation can be the same on desktop and web. Only the
+An `eframe::App` implementation can be the same on desktop and WASM. Only the
 entry point and services that talk to the operating system need platform
 specific code.
 
-## Build the browser version
+## Build the WASM canvas version
 
 Install the browser target and the `wasm-bindgen` CLI version pinned by this
 repository's Cargo.lock:
@@ -48,7 +56,7 @@ The wasm-bindgen CLI version must match the `wasm-bindgen` crate version in
 Cargo.lock. When that lockfile version changes, update the install command in
 `.github/workflows/ci.yml` and this guide in the same commit.
 
-## Use the same component crate in an app
+## Use the same component crate in an eframe app
 
 Keep the UI dependency shared. Select native or browser eframe features by
 target so browser builds do not enable X11 or Wayland window backends:
@@ -107,6 +115,77 @@ fn main() {
 Keep the native entry point under `#[cfg(not(target_arch = "wasm32"))]`.
 The app's `eframe::App` implementation, components and project state can be
 shared as long as their dependencies also compile for wasm.
+
+## Use the DOM web package
+
+Install the framework-free companion package from the repository:
+
+```sh
+npm install github:opencodepers/opencodepers-ui#main
+```
+
+With Vite, Next.js or another bundler:
+
+```js
+import "@opencodepers/ui-web/styles.css";
+import { mountOpenCodePersUI } from "@opencodepers/ui-web";
+
+const unmount = mountOpenCodePersUI(document);
+```
+
+The root page uses semantic HTML classes and data attributes:
+
+```html
+<div class="op-ui" data-op-ui data-op-mode="dark"
+     data-op-accent="grove" data-op-density="compact">
+  <section class="op-app op-app--viewport">
+    <header class="op-topbar">
+      <span class="op-brand">Grove</span>
+    </header>
+    <main class="op-workspace op-workspace--canvas">
+      <section class="op-editor-region">
+        <div class="op-editor__body">
+          <!-- The application owns the canvas or DOM editor content. -->
+        </div>
+      </section>
+    </main>
+  </section>
+</div>
+```
+
+For React, call the behaviour mount from an effect and return its cleanup
+function. The package has no React dependency; React only renders the HTML:
+
+```jsx
+import { useEffect, useRef } from "react";
+import "@opencodepers/ui-web/styles.css";
+import { mountOpenCodePersUI } from "@opencodepers/ui-web";
+
+export function GroveShell() {
+  const root = useRef(null);
+
+  useEffect(() => {
+    if (!root.current) return;
+    return mountOpenCodePersUI(root.current);
+  }, []);
+
+  return (
+    <div ref={root} className="op-ui"
+         data-op-ui data-op-mode="dark"
+         data-op-accent="grove" data-op-density="compact">
+      <button className="op-button op-button--primary" type="button">
+        Generate
+      </button>
+    </div>
+  );
+}
+```
+
+The package includes the responsive workspace shell, panels, rails, controls,
+property rows, tabs, tables, badges, dialogs, splitters, status bars and
+mobile panel switching. Project-specific view content and data wiring remain
+inside the app. See [packages/web/README.md](../packages/web/README.md) and
+[the live DOM demo](../packages/web/demo/index.html).
 
 ## Keep platform services outside the UI crate
 
@@ -171,21 +250,20 @@ particular:
 - Test browser zoom and high-DPI displays; the showcase already keeps text at
   a legible point size on high-density displays.
 
-## What this browser target is — and is not
+## What the two browser renderers are — and are not
 
-This builds the egui interface into a WebAssembly-powered canvas. It does not
-turn egui widgets into native HTML inputs or React components. That is
-intentional for the editor-style apps: the same Rust layout and interaction
-code is reused across desktop and browser builds.
+The WASM target builds egui into a WebAssembly-powered canvas. It does not
+turn egui widgets into native HTML inputs. That is intentional when you want
+to reuse the exact Rust editor layout and interactions.
 
-Use a separate DOM layer only when a feature genuinely needs browser-native
-elements (for example, authentication forms, semantic document content or a
-complex native file picker). Keep it as a small host integration around the
-shared Rust editor rather than recreating the design system a second time.
+The DOM package is the browser-native companion. Its HTML controls and
+responsive CSS work naturally with React, Next.js or plain HTML, but it does
+not execute Rust component code. Both renderers share design tokens and
+product styling, while keeping platform-appropriate interaction semantics.
 
 ## Continuous integration
 
-The CI workflow builds `web/dist/playground.html` for every pull request and
-stores it as the `opencodepers-ui-browser-playground` artifact. This checks
-the full WASM compile and wasm-bindgen packaging path, in addition to the
-native format, Clippy, test and showcase checks.
+The CI workflow runs the DOM package's Node tests and syntax check, and builds
+`web/dist/playground.html` for every pull request. The WASM page is stored as
+the `opencodepers-ui-browser-playground` artifact. This checks both browser
+renderers in addition to native format, Clippy, unit tests and the showcase.
