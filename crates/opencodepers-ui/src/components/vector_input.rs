@@ -89,6 +89,7 @@ struct VectorOptions<'a> {
     step: f64,
     decimals: usize,
     default: Option<[f64; 3]>,
+    mixed: [bool; 3],
     width: Option<f32>,
 }
 
