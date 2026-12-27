@@ -781,3 +781,147 @@
 @media (max-width: 560px) {
   .op-timeline__ruler, .op-timeline__track { grid-template-columns: 88px minmax(0, 1fr); }
 }
+
+/* Selection and input controls -------------------------------------------- */
+.op-checkbox,
+.op-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--op-control-height);
+  color: var(--op-text);
+  font-size: var(--op-font-size);
+  cursor: pointer;
+}
+.op-checkbox input,
+.op-radio input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--op-accent-fill);
+}
+.op-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--op-text);
+  font-size: var(--op-font-size);
+  cursor: pointer;
+}
+.op-switch input {
+  appearance: none;
+  width: 30px;
+  height: 17px;
+  margin: 0;
+  border: 1px solid var(--op-border-strong);
+  border-radius: 999px;
+  background: var(--op-control-active);
+  position: relative;
+  cursor: pointer;
+}
+.op-switch input::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--op-text-muted);
+  transition: transform var(--op-motion-fast) var(--op-motion-ease), background var(--op-motion-fast) var(--op-motion-ease);
+}
+.op-switch input:checked { background: var(--op-accent-fill); border-color: var(--op-accent-fill); }
+.op-switch input:checked::before { transform: translateX(13px); background: var(--op-on-accent); }
+.op-switch input:focus-visible { outline: none; box-shadow: var(--op-focus-ring); }
+
+.op-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--op-border);
+  border-radius: var(--op-radius-control);
+  background: var(--op-well);
+}
+.op-segmented__item {
+  min-height: calc(var(--op-control-height) - 5px);
+  padding: 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--op-text-muted);
+  background: transparent;
+  font-size: var(--op-font-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.op-segmented__item:hover { color: var(--op-text); background: var(--op-control); }
+.op-segmented__item[aria-pressed="true"] {
+  color: var(--op-text);
+  background: var(--op-control-active);
+  border-color: var(--op-border-strong);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 14%);
+}
+
+.op-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--op-text-faint);
+  font: 400 var(--op-font-small)/1 var(--op-font-mono);
+}
+.op-shortcut kbd {
+  min-width: 18px;
+  padding: 3px 4px;
+  border: 1px solid var(--op-border);
+  border-radius: 3px;
+  color: var(--op-text-muted);
+  background: var(--op-control);
+  font: inherit;
+  text-align: center;
+}
+.op-command-palette {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100vw - 24px));
+  max-height: min(640px, 82dvh);
+  overflow: hidden;
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-overlay);
+  color: var(--op-text);
+  background: var(--op-overlay);
+  box-shadow: var(--op-shadow-overlay);
+}
+.op-command-palette__search { padding: 9px; border-bottom: 1px solid var(--op-border); }
+.op-command-palette__list { min-height: 0; overflow: auto; padding: 4px; }
+.op-command-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--op-text);
+  cursor: pointer;
+}
+.op-command-row:hover,
+.op-command-row[aria-selected="true"] {
+  color: var(--op-text);
+  border-color: var(--op-border);
+  background: var(--op-accent-soft);
+}
+.op-command-row__description { color: var(--op-text-muted); font-size: var(--op-font-small); }
+.op-command-row__shortcut { margin-left: auto; }
+
+.op-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--op-border-strong);
+  border-top-color: var(--op-accent-text);
+  border-radius: 50%;
+  animation: op-spin 700ms linear infinite;
+}
+@keyframes op-spin { to { transform: rotate(360deg); } }
