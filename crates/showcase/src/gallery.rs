@@ -1082,6 +1082,29 @@ impl Gallery {
                             .unit("m"),
                     );
                 });
+                row(ui, "Reset to default", |ui| {
+                    let gap = ui.spacing().item_spacing.x;
+                    let control = ui.theme().metrics.control;
+                    let width = ui.available_width() - control - gap;
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            NumberInput::new(&mut self.number)
+                                .inline("Height")
+                                .step(0.1)
+                                .decimals(2)
+                                .unit("m")
+                                .default_value(2.4)
+                                .width(width),
+                        );
+                        primitives::reset_to_default(
+                            ui,
+                            &mut self.number,
+                            &2.4,
+                            "Reset height",
+                        );
+                    });
+                });
+
             }
             "Vector input" => {
                 row(ui, "Mixed axes", |ui| {
