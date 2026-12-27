@@ -15,10 +15,10 @@
 //! DataTable::new(&columns, &rows, &mut selected).show(ui);
 
 use crate::fonts;
-use crate::primitives::{focus_ring, state_fill};
+use crate::primitives::{focus_ring, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::{mix, radius};
-use egui::{Align, Align2, Rect, Response, Role, Sense, Ui, pos2, vec2};
+use egui::{Align, Align2, Id, Key, Rect, Response, Role, Sense, Ui, pos2, vec2};
 
 /// A column definition. Widths are logical points; unspecified columns share
 /// the remaining width evenly.
@@ -77,6 +77,7 @@ pub struct DataTable<'a> {
     selected: &'a mut Option<String>,
     max_height: Option<f32>,
     row_height: Option<f32>,
+    empty_label: &'a str,
 }
 
 impl<'a> DataTable<'a> {
@@ -91,6 +92,7 @@ impl<'a> DataTable<'a> {
             selected,
             max_height: None,
             row_height: None,
+            empty_label: "No rows to display",
         }
     }
 
@@ -101,6 +103,11 @@ impl<'a> DataTable<'a> {
 
     pub fn row_height(mut self, height: f32) -> Self {
         self.row_height = Some(height.max(16.0));
+        self
+    }
+
+    pub fn empty_label(mut self, label: &'a str) -> Self {
+        self.empty_label = label;
         self
     }
 
@@ -146,6 +153,7 @@ impl<'a> DataTable<'a> {
         let widths = self.widths(width);
         let row_height = self.row_height.unwrap_or(m.control + 2.0);
         let mut sort_changed = false;
+        let mut focus_target: Option<Id> = None;
         let mut response = ui
             .vertical(|ui| {
                 egui::Frame::new()
@@ -232,7 +240,7 @@ impl<'a> DataTable<'a> {
                             indices.sort_by(|a, b| {
                                 let left = self.rows[*a].cells.get(column).copied().unwrap_or("");
                                 let right = self.rows[*b].cells.get(column).copied().unwrap_or("");
-                                let order = left.to_lowercase().cmp(&right.to_lowercase());
+                                let order = compare_cell_values(left, right);
                                 if sort.1 { order } else { order.reverse() }
                             });
                         }
@@ -334,5 +342,38 @@ impl<'a> DataTable<'a> {
             response.mark_changed();
         }
         response
+    }
+}
+
+fn compare_cell_values(left: &str, right: &str) -> std::cmp::Ordering {
+    let number = |value: &str| {
+        value
+            .trim()
+            .replace(',', "")
+            .replace('_', "")
+            .parse::<f64>()
+            .ok()
+            .filter(|value| value.is_finite())
+    };
+    match (number(left), number(right)) {
+        (Some(left), Some(right)) => left.total_cmp(&right),
+        _ => left.to_lowercase().cmp(&right.to_lowercase()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn table_sort_compares_numeric_cells_numerically() {
+        assert_eq!(compare_cell_values("8,120", "12,480"), std::cmp::Ordering::Less);
+        assert_eq!(compare_cell_values("1.25", "0.5"), std::cmp::Ordering::Greater);
+    }
+
+    #[test]
+    fn table_sort_falls_back_to_case_insensitive_text() {
+        assert_eq!(compare_cell_values("Oak", "pine"), std::cmp::Ordering::Less);
+        assert_eq!(compare_cell_values("MESH", "mesh"), std::cmp::Ordering::Equal);
     }
 }
