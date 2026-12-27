@@ -54,11 +54,7 @@ pub struct Timeline<'a> {
 }
 
 impl<'a> Timeline<'a> {
-    pub fn new(
-        frame: &'a mut i32,
-        playing: &'a mut bool,
-        range: RangeInclusive<i32>,
-    ) -> Self {
+    pub fn new(frame: &'a mut i32, playing: &'a mut bool, range: RangeInclusive<i32>) -> Self {
         Self {
             frame,
             playing,
@@ -100,8 +96,16 @@ impl<'a> Timeline<'a> {
             }
             if ui
                 .add(IconButton::new(
-                    if *self.playing { Icon::Pause } else { Icon::Play },
-                    if *self.playing { "Pause playback" } else { "Play playback" },
+                    if *self.playing {
+                        Icon::Pause
+                    } else {
+                        Icon::Play
+                    },
+                    if *self.playing {
+                        "Pause playback"
+                    } else {
+                        "Play playback"
+                    },
                 ))
                 .clicked()
             {
@@ -135,25 +139,20 @@ impl<'a> Timeline<'a> {
                     .font(ui.theme().font(crate::TextRole::Detail))
                     .color(p.text_muted),
             );
-            ui.with_layout(
-                egui::Layout::right_to_left(egui::Align::Center),
-                |ui| {
-                    ui.label(
-                        egui::RichText::new(format!("{start}–{end}"))
-                            .font(ui.theme().font(crate::TextRole::Detail))
-                            .color(p.text_faint),
-                    );
-                },
-            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(format!("{start}–{end}"))
+                        .font(ui.theme().font(crate::TextRole::Detail))
+                        .color(p.text_faint),
+                );
+            });
         });
 
         let theme = ui.theme();
         let (p, m) = (theme.palette, theme.metrics);
         let width = ui.available_width().max(1.0);
-        let (rect, ruler) = ui.allocate_exact_size(
-            vec2(width, self.ruler_height),
-            Sense::click_and_drag(),
-        );
+        let (rect, ruler) =
+            ui.allocate_exact_size(vec2(width, self.ruler_height), Sense::click_and_drag());
         ui.painter().rect(
             rect,
             radius::CONTROL,
@@ -170,11 +169,8 @@ impl<'a> Timeline<'a> {
                     * rect.width()
         };
         let baseline = rect.bottom() - m.font_small - 8.0;
-        ui.painter().hline(
-            rect.x_range(),
-            baseline,
-            Stroke::new(1.0, p.border_strong),
-        );
+        ui.painter()
+            .hline(rect.x_range(), baseline, Stroke::new(1.0, p.border_strong));
 
         const TICKS: usize = 8;
         for tick in 0..=TICKS {
@@ -210,10 +206,8 @@ impl<'a> Timeline<'a> {
                 continue;
             }
             let x = frame_x(marker.frame);
-            let mark_rect = egui::Rect::from_center_size(
-                pos2(x, rect.top() + 9.0),
-                vec2(12.0, 16.0),
-            );
+            let mark_rect =
+                egui::Rect::from_center_size(pos2(x, rect.top() + 9.0), vec2(12.0, 16.0));
             let mark_response = ui.interact(
                 mark_rect,
                 ruler.id.with(("marker", marker.frame, marker.label)),
@@ -225,11 +219,8 @@ impl<'a> Timeline<'a> {
                 (rect.top() + 13.0)..=baseline,
                 Stroke::new(1.0, p.warning_text),
             );
-            ui.painter().circle_filled(
-                pos2(x, rect.top() + 9.0),
-                3.0,
-                p.warning_text,
-            );
+            ui.painter()
+                .circle_filled(pos2(x, rect.top() + 9.0), 3.0, p.warning_text);
         }
 
         if ruler.clicked() || ruler.dragged() {
@@ -248,11 +239,8 @@ impl<'a> Timeline<'a> {
             (rect.top() + 1.0)..=rect.bottom() - 1.0,
             Stroke::new(2.0, p.accent_text),
         );
-        ui.painter().circle_filled(
-            pos2(playhead_x, rect.top() + 3.0),
-            3.0,
-            p.accent_text,
-        );
+        ui.painter()
+            .circle_filled(pos2(playhead_x, rect.top() + 3.0), 3.0, p.accent_text);
         focus_ring(ui, &ruler, rect.shrink(1.0));
 
         let response = controls.response.union(ruler);

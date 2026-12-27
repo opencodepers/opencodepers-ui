@@ -141,11 +141,7 @@ impl ToastHost {
         self
     }
 
-    pub fn show(
-        self,
-        ctx: &Context,
-        messages: &mut Vec<ToastMessage>,
-    ) -> ToastHostResponse {
+    pub fn show(self, ctx: &Context, messages: &mut Vec<ToastMessage>) -> ToastHostResponse {
         let now = ctx.input(|input| input.time);
         for message in messages.iter_mut() {
             message.first_seen.get_or_insert(now);

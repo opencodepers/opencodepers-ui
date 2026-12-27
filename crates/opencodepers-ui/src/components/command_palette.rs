@@ -91,7 +91,14 @@ fn next_enabled_index(
     from: Option<usize>,
     direction: isize,
 ) -> Option<usize> {
-    let mut index = from.map_or(if direction > 0 { -1 } else { items.len() as isize }, |i| i as isize);
+    let mut index = from.map_or(
+        if direction > 0 {
+            -1
+        } else {
+            items.len() as isize
+        },
+        |i| i as isize,
+    );
     loop {
         index += direction;
         if index < 0 || index >= items.len() as isize {
@@ -157,12 +164,13 @@ impl<'a> CommandPalette<'a> {
                 let needle = query.trim().to_lowercase();
                 let filtered: Vec<&CommandItem<'_>> = items
                     .iter()
-.filter(|item| matches_command(item, &needle))
+                    .filter(|item| matches_command(item, &needle))
                     .collect();
 
-                if !filtered.iter().any(|item| {
-                    item.enabled && Some(item.key) == selected.as_deref()
-                }) {
+                if !filtered
+                    .iter()
+                    .any(|item| item.enabled && Some(item.key) == selected.as_deref())
+                {
                     *selected = filtered
                         .iter()
                         .find(|item| item.enabled)

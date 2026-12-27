@@ -1391,8 +1391,16 @@ impl Gallery {
                 row(ui, "Transport state", |ui| {
                     ui.add(Badge::new("Frame 048"));
                     ui.add(
-                        Badge::new(if self.timeline_playing { "Playing" } else { "Paused" })
-                            .tone(if self.timeline_playing { BadgeTone::Success } else { BadgeTone::Neutral }),
+                        Badge::new(if self.timeline_playing {
+                            "Playing"
+                        } else {
+                            "Paused"
+                        })
+                        .tone(if self.timeline_playing {
+                            BadgeTone::Success
+                        } else {
+                            BadgeTone::Neutral
+                        }),
                     );
                     ui.add(Badge::new("24 fps").tone(BadgeTone::Accent));
                 });
@@ -1647,7 +1655,11 @@ impl Gallery {
                     ui.add(Badge::new("Files"));
                 });
                 row(ui, "Disabled action", |ui| {
-                    ui.add(ListRow::new("Cancel render").icon(Icon::Close).detail("Unavailable"));
+                    ui.add(
+                        ListRow::new("Cancel render")
+                            .icon(Icon::Close)
+                            .detail("Unavailable"),
+                    );
                 });
             }
             "Popover" => {
