@@ -243,7 +243,7 @@ impl<'a> NodeCanvas<'a> {
         self
     }
 
-    pub fn show(self, ui: &mut Ui) -> NodeCanvasResponse {
+    pub fn show(mut self, ui: &mut Ui) -> NodeCanvasResponse {
         let before_selected = (*self.selected).clone();
         let before_multi_selected = self.multi_selected.as_deref().cloned();
         let before_view = *self.view;
@@ -322,10 +322,10 @@ impl<'a> NodeCanvas<'a> {
             y += grid;
         }
 
-        let world_to_screen = |position: [f32; 2]| {
+        let world_to_screen = |position: [f32; 2], pan: [f32; 2]| {
             pos2(
-                canvas_rect.left() + self.view.pan[0] + position[0] * zoom,
-                canvas_rect.top() + self.view.pan[1] + position[1] * zoom,
+                canvas_rect.left() + pan[0] + position[0] * zoom,
+                canvas_rect.top() + pan[1] + position[1] * zoom,
             )
         };
         let node_height = |node: &GraphNode| {
@@ -336,9 +336,10 @@ impl<'a> NodeCanvas<'a> {
         let port_y = |node_rect: Rect, index: usize| {
             node_rect.top() + 42.0 * zoom + (index as f32 + 0.5) * 24.0 * zoom
         };
-        let socket_position = |node: &GraphNode, direction: GraphPortDirection, key: &str| {
+        let socket_position =
+            |node: &GraphNode, direction: GraphPortDirection, key: &str, pan: [f32; 2]| {
             let rect = Rect::from_min_size(
-                world_to_screen(node.position),
+                world_to_screen(node.position, pan),
                 vec2(node_width, node_height(node)),
             );
             let ports = match direction {
@@ -375,11 +376,11 @@ impl<'a> NodeCanvas<'a> {
                 continue;
             };
             let Some(start) =
-                socket_position(from, GraphPortDirection::Output, &connection.from_port)
+                socket_position(from, GraphPortDirection::Output, &connection.from_port, self.view.pan)
             else {
                 continue;
             };
-            let Some(end) = socket_position(to, GraphPortDirection::Input, &connection.to_port)
+            let Some(end) = socket_position(to, GraphPortDirection::Input, &connection.to_port, self.view.pan)
             else {
                 continue;
             };
@@ -464,7 +465,7 @@ impl<'a> NodeCanvas<'a> {
         let mut nodes_removed = Vec::new();
         let mut connection_added = None;
         for node in self.nodes.iter_mut() {
-            let position = world_to_screen(node.position);
+            let position = world_to_screen(node.position, self.view.pan);
             let rect = Rect::from_min_size(position, vec2(node_width, node_height(node)));
             let node_response = ui.interact(
                 rect,
@@ -683,7 +684,7 @@ impl<'a> NodeCanvas<'a> {
                 .iter()
                 .filter(|node| {
                     let node_rect = Rect::from_min_size(
-                        world_to_screen(node.position),
+                        world_to_screen(node.position, self.view.pan),
                         vec2(node_width, node_height(node)),
                     );
                     marquee.intersects(node_rect)
@@ -785,7 +786,7 @@ impl<'a> NodeCanvas<'a> {
 
         if let Some(pending) = self.pending.as_ref() {
             if let Some(node) = self.nodes.iter().find(|node| node.key == pending.node) {
-                if let Some(start) = socket_position(node, pending.direction, pending.port.as_str())
+                if let Some(start) = socket_position(node, pending.direction, pending.port.as_str(), self.view.pan)
                 {
                     if let Some(pointer) = ui.ctx().pointer_hover_pos() {
                         if canvas_rect.contains(pointer) {
