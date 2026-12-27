@@ -337,11 +337,27 @@ function paintRamp(ramp) {
   const track = ramp.querySelector("[data-op-ramp-track]");
   if (!track) return stops;
   if (stops.length) {
-    const gradient = stops.map((stop) => {
-      const color = stop.dataset.opColor || "#ffffff";
-      const position = Math.max(0, Math.min(1, Number(stop.dataset.opPosition || 0))) * 100;
-      return color + " " + position.toFixed(2) + "%";
-    });
+    const interpolation = ramp.dataset.opRampInterpolation || "rgb";
+    let gradient;
+    if (interpolation === "constant") {
+      gradient = [];
+      const firstColor = stops[0].dataset.opColor || "#ffffff";
+      gradient.push(firstColor + " 0%");
+      for (let index = 1; index < stops.length; index += 1) {
+        const previousColor = stops[index - 1].dataset.opColor || "#ffffff";
+        const currentColor = stops[index].dataset.opColor || "#ffffff";
+        const position = Math.max(0, Math.min(1, Number(stops[index].dataset.opPosition || 0))) * 100;
+        gradient.push(previousColor + " " + position.toFixed(2) + "%");
+        gradient.push(currentColor + " " + position.toFixed(2) + "%");
+      }
+      gradient.push((stops[stops.length - 1].dataset.opColor || "#ffffff") + " 100%");
+    } else {
+      gradient = stops.map((stop) => {
+        const color = stop.dataset.opColor || "#ffffff";
+        const position = Math.max(0, Math.min(1, Number(stop.dataset.opPosition || 0))) * 100;
+        return color + " " + position.toFixed(2) + "%";
+      });
+    }
     track.style.background = "linear-gradient(90deg, " + gradient.join(", ") + ")";
   }
   stops.forEach((stop, index) => {
@@ -1144,6 +1160,18 @@ export function mountOpenCodePersUI(root = document) {
     if (target.matches("[data-op-command-search]")) {
       const palette = target.closest("[data-op-command-palette]");
       if (palette) filterCommands(palette);
+      return;
+    }
+    if (target.matches("[data-op-ramp-interpolation]")) {
+      const ramp = target.closest("[data-op-color-ramp]");
+      if (ramp) {
+        ramp.dataset.opRampInterpolation = target.value === "constant" ? "constant" : "rgb";
+        paintRamp(ramp);
+        emit(root, "oprampinterpolationchange", {
+          interpolation: ramp.dataset.opRampInterpolation,
+          ramp
+        });
+      }
       return;
     }
     if (target.matches("[data-op-ramp-color]")) {
