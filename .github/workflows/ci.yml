@@ -38,3 +38,23 @@ jobs:
         run: cargo test --locked -p opencodepers-ui
       - name: Build showcase
         run: cargo build --locked -p showcase
+
+  web:
+    name: Build browser playground
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-bindgen CLI matching Cargo.lock
+        run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
+      - name: Build self-contained browser playground
+        run: python3 web/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencodepers-ui-browser-playground
+          path: web/dist/playground.html
+          if-no-files-found: error
+          retention-days: 7
