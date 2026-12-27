@@ -50,9 +50,9 @@ Notes:
 
 | Token | Dark | Light |
 |---|---|---|
-| `text` | 0xE8E8E8 | 0x1C1C1C |
-| `text_faint` (was 0x8A8A8A dark / 0x8E8E8E light) | 0x9C9C9C | 0x6E6E6E |
-| `border_strong` (was 0x6E6E6E / 0x8E8E8E) | 0x808080 | 0x7A7A7A |
+| `text` | 0xF5F5F5 | 0x202020 |
+| `text_faint` | 0xA0A0A0 | 0x6A6A6A |
+| `border_strong` | 0x858585 | 0x767676 |
 | `accent_text` (light mode) | `on_dark` | accent mixed 18 % towards black |
 | `danger` / `danger_hover` / `danger_active` (light mode) | unchanged | 0xC9252D / 0xB81F27 / 0xA81A22 |
 | `on_dark` CORE / GROVE / STREAM / MUSLIN | 0x94C8FF / 0x7CDDB4 / 0xC0C0FF / 0xFFB0D4 | same |
@@ -65,11 +65,11 @@ When you add an accent, run the contrast test and add it to the list in
 | | Comfortable | Compact | Dense |
 |---|---|---|---|
 | Control height | 32 | 26 | 22 |
-| Horizontal padding | 12 | 9 | 7 |
+| Horizontal padding | 12 | 10 | 8 |
 | Gap | 8 | 5 | 3 |
-| Tab height | 36 | 30 | 25 |
-| Label column | 112 | 100 | 90 |
-| Text | 15 | 14 | 13 |
+| Tab height | 34 | 28 | 24 |
+| Label column | 112 | 96 | 88 |
+| Text | 14 | 13 | 12 |
 
 All values are in `Metrics::new`. Size your own panels from
 `ui.theme().metrics` so layouts follow density.
