@@ -1100,8 +1100,9 @@ impl Gallery {
                     let id = self.next_editor_tab_id;
                     self.next_editor_tab_id = self.next_editor_tab_id.saturating_add(1);
                     let key = format!("custom-{id}");
-                    self.editor_tabs
-                        .push(EditorTab::new(key.clone(), format!("Editor {id}")).icon(Icon::Layers));
+                    self.editor_tabs.push(
+                        EditorTab::new(key.clone(), format!("Editor {id}")).icon(Icon::Layers),
+                    );
                     self.editor_active = Some(key);
                 }
                 let active_title = self
