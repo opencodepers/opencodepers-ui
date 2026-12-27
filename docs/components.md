@@ -373,10 +373,11 @@ At least two points are retained.
 
 Timeline provides previous/play/next transport, a direct frame value field,
 a draggable ruler and labelled marker ticks. It clamps the current frame to
-the supplied inclusive range. Playback scheduling is deliberately owned by
-the app; the component only changes the play flag and reports frame/play
-changes. Marker labels appear on hover. Use it in animation, simulation,
-compositing and procedural preview editors.
+the supplied inclusive range. Markers are clickable jump targets; the ruler
+supports Arrow Left/Right and Space toggles the play flag while it is focused.
+Playback scheduling is deliberately owned by the app; the component only
+changes the play flag and reports frame/play changes. Use it in animation,
+simulation, compositing and procedural preview editors.
 
 ## Appearance
 
