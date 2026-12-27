@@ -280,7 +280,8 @@ connection and viewport-change information. Shift-click adds or removes a
 node from the multi-selection; drag on empty canvas to marquee-select nodes.
 Click an empty area to clear selection, press Home to fit all nodes, and press
 F to centre the selected node. Delete removes the focused node or the selected
-group and all wires connected to those nodes. The minimap is visible by default;
+group and all wires connected to those nodes. Click a wire to select it and
+press Delete to remove only that connection. The minimap is visible by default;
 click or drag inside it to recenter the main view. Disable it with
 .minimap(false) for a less obstructed canvas.
 
