@@ -93,10 +93,12 @@ impl<'a> EditorTabBar<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> EditorTabBarResponse {
-        let before_active = self.active.clone();
-        if self.active.as_deref().is_none_or(|active| {
-            !self.tabs.iter().any(|tab| tab.key == active)
-        }) {
+        let before_active = (*self.active).clone();
+        if self
+            .active
+            .as_deref()
+            .is_none_or(|active| !self.tabs.iter().any(|tab| tab.key == active))
+        {
             *self.active = self.tabs.first().map(|tab| tab.key.clone());
         }
 
@@ -133,15 +135,10 @@ impl<'a> EditorTabBar<'a> {
                 } else {
                     0.0
                 };
-                let tab_width = (title.size().x
-                    + metrics.pad * 2.0
-                    + icon_width
-                    + close_width)
+                let tab_width = (title.size().x + metrics.pad * 2.0 + icon_width + close_width)
                     .clamp(self.min_tab_width, self.max_tab_width);
-                let (rect, _) = ui.allocate_exact_size(
-                    vec2(tab_width, metrics.control + 2.0),
-                    Sense::hover(),
-                );
+                let (rect, _) =
+                    ui.allocate_exact_size(vec2(tab_width, metrics.control + 2.0), Sense::hover());
                 let response = ui.interact(
                     rect,
                     id.with(("editor-tab", tab.key.as_str())),
@@ -171,7 +168,9 @@ impl<'a> EditorTabBar<'a> {
                     dragged_key = Some(tab.key.clone());
                     ui.data_mut(|data| data.insert_temp(drag_id, tab.key.clone()));
                 }
-                if dragged_key.as_deref().is_some_and(|dragged| dragged != tab.key)
+                if dragged_key
+                    .as_deref()
+                    .is_some_and(|dragged| dragged != tab.key)
                     && response.hovered()
                     && ui.ctx().pointer_hover_pos().is_some_and(|pointer| {
                         if pointer.x >= rect.center().x {
@@ -220,7 +219,11 @@ impl<'a> EditorTabBar<'a> {
                         ui.painter(),
                         pos2(x + metrics.icon * 0.5, rect.center().y),
                         metrics.icon,
-                        if active { palette.text } else { palette.text_muted },
+                        if active {
+                            palette.text
+                        } else {
+                            palette.text_muted
+                        },
                     );
                     x += icon_width;
                 }
@@ -231,12 +234,19 @@ impl<'a> EditorTabBar<'a> {
                 ui.painter().with_clip_rect(title_rect).galley(
                     pos2(x, rect.center().y - title.size().y * 0.5),
                     title,
-                    if active { palette.text } else { palette.text_muted },
+                    if active {
+                        palette.text
+                    } else {
+                        palette.text_muted
+                    },
                 );
 
                 if tab.closable {
                     let close_rect = Rect::from_center_size(
-                        pos2(rect.right() - metrics.pad - metrics.icon * 0.5, rect.center().y),
+                        pos2(
+                            rect.right() - metrics.pad - metrics.icon * 0.5,
+                            rect.center().y,
+                        ),
                         vec2(metrics.control * 0.72, metrics.control * 0.72),
                     );
                     let close = ui.interact(
@@ -280,9 +290,7 @@ impl<'a> EditorTabBar<'a> {
             }
 
             if self.add_button {
-                add_clicked = ui
-                    .add(IconButton::new(Icon::Plus, "Open editor"))
-                    .clicked();
+                add_clicked = ui.add(IconButton::new(Icon::Plus, "Open editor")).clicked();
             }
         });
 
@@ -348,7 +356,9 @@ mod tests {
     use super::*;
 
     fn target_index(from: usize, target: usize, len: usize) -> usize {
-        target.saturating_sub(usize::from(from < target)).min(len - 1)
+        target
+            .saturating_sub(usize::from(from < target))
+            .min(len - 1)
     }
 
     #[test]
