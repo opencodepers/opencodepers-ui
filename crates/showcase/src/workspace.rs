@@ -331,7 +331,7 @@ impl Workspace {
             let mut parent = candidate.parent;
             let mut depth = 0;
             while let Some(key) = parent {
-                if key == nodes[index].key {
+                if key == nodes[index].key.as_str() {
                     return true;
                 }
                 parent = nodes
@@ -391,7 +391,7 @@ impl Workspace {
                 }
                 ui.add_space(m.gap);
                 ui.label(
-                    egui::RichText::new(format!("{} layers  ·  Select a layer to edit its name", self.nodes.len()))
+                    egui::RichText::new(format!("{} scene items", self.nodes.len()))
                         .size(m.font_small)
                         .color(p.text_muted),
                 );
