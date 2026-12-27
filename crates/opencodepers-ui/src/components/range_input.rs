@@ -32,11 +32,7 @@ pub struct RangeInput<'a> {
 }
 
 impl<'a> RangeInput<'a> {
-    pub fn new(
-        min: &'a mut f64,
-        max: &'a mut f64,
-        domain: RangeInclusive<f64>,
-    ) -> Self {
+    pub fn new(min: &'a mut f64, max: &'a mut f64, domain: RangeInclusive<f64>) -> Self {
         Self {
             min,
             max,
@@ -167,7 +163,9 @@ impl<'a> RangeInput<'a> {
                 *self.max = value.max(*self.min);
             }
         }
-        let active = ui.data(|data| data.get_temp::<usize>(active_id)).unwrap_or(0);
+        let active = ui
+            .data(|data| data.get_temp::<usize>(active_id))
+            .unwrap_or(0);
         own_arrows(ui, &track, false);
         if track.has_focus() {
             let delta = self.step * step_scale(ui);
@@ -223,11 +221,7 @@ impl<'a> RangeInput<'a> {
         focus_ring(ui, &track, rect.shrink(1.0));
         track.widget_info(|| {
             let value = if active == 0 { *self.min } else { *self.max };
-            egui::WidgetInfo::slider(
-                ui.is_enabled(),
-                value,
-                self.label.unwrap_or("Range"),
-            )
+            egui::WidgetInfo::slider(ui.is_enabled(), value, self.label.unwrap_or("Range"))
         });
         let mut response = fields.response.union(track);
         if (*self.min, *self.max) != before {
@@ -247,13 +241,7 @@ impl Widget for RangeInput<'_> {
     }
 }
 
-fn tidy_range(
-    value: f64,
-    low: f64,
-    high: f64,
-    step: f64,
-    decimals: usize,
-) -> f64 {
+fn tidy_range(value: f64, low: f64, high: f64, step: f64, decimals: usize) -> f64 {
     let snapped = low + ((value - low) / step).round() * step;
     let precision = 10_f64.powi(decimals as i32);
     ((snapped * precision).round() / precision).clamp(low, high)
