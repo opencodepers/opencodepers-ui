@@ -10,7 +10,7 @@ disabled states, and greys out inside `ui.add_enabled(false, ..)` or
 24 components in 0.2.0: button, icon button, text input, number input,
 slider, toggle, dropdown, tabs, section header, tooltip, checkbox, radio /
 radio group, segmented, badge, progress bar, spinner, banner, modal, context
-menu, list row, scroll area, splitter, accent picker.
+menu, list row, tree view, scroll area, splitter, accent picker.
 
 `property_row(ui, "Height", |ui| ..)` from `primitives` gives the aligned
 label column, and names the control inside it for screen readers. Outside a
