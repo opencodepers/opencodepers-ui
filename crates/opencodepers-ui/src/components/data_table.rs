@@ -19,7 +19,12 @@ pub struct TableColumn<'a> {
 
 impl<'a> TableColumn<'a> {
     pub fn new(label: &'a str) -> Self {
-        Self { label, width: None, align: Align::Min, sortable: true }
+        Self {
+            label,
+            width: None,
+            align: Align::Min,
+            sortable: true,
+        }
     }
     pub fn width(mut self, width: f32) -> Self {
         self.width = Some(width.max(32.0));
@@ -92,13 +97,19 @@ impl<'a> DataTable<'a> {
             return Vec::new();
         }
         let fixed: f32 = self.columns.iter().filter_map(|column| column.width).sum();
-        let flexible = self.columns.iter().filter(|column| column.width.is_none()).count();
+        let flexible = self
+            .columns
+            .iter()
+            .filter(|column| column.width.is_none())
+            .count();
         let flexible_width = if flexible == 0 {
             0.0
         } else {
             (available - fixed).max(0.0) / flexible as f32
         };
-        let mut widths: Vec<f32> = self.columns.iter()
+        let mut widths: Vec<f32> = self
+            .columns
+            .iter()
             .map(|column| column.width.unwrap_or(flexible_width).max(32.0))
             .collect();
         let total: f32 = widths.iter().sum();
@@ -115,7 +126,8 @@ impl<'a> DataTable<'a> {
         let before_selection = (*self.selected).clone();
         let table_id = ui.next_auto_id();
         let sort_id = table_id.with("sort");
-        let mut sort = ui.data(|data| data.get_temp::<(usize, bool)>(sort_id))
+        let mut sort = ui
+            .data(|data| data.get_temp::<(usize, bool)>(sort_id))
             .unwrap_or((usize::MAX, true));
         let width = ui.available_width().max(1.0);
         let widths = self.widths(width);
@@ -132,11 +144,17 @@ impl<'a> DataTable<'a> {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
                     for (index, column) in self.columns.iter().enumerate() {
-                        let rect = ui.allocate_exact_size(
-                            vec2(widths[index], metrics.control),
-                            Sense::hover(),
-                        ).0;
-                        let sense = if column.sortable { Sense::click() } else { Sense::hover() };
+                        let rect = ui
+                            .allocate_exact_size(
+                                vec2(widths[index], metrics.control),
+                                Sense::hover(),
+                            )
+                            .0;
+                        let sense = if column.sortable {
+                            Sense::click()
+                        } else {
+                            Sense::hover()
+                        };
                         let button = ui.interact(rect, table_id.with(("heading", index)), sense);
                         button.widget_info(|| {
                             egui::WidgetInfo::labeled(Role::Button, ui.is_enabled(), column.label)
@@ -159,7 +177,9 @@ impl<'a> DataTable<'a> {
                         }
                         let marker = if sort.0 == index {
                             if sort.1 { "  ↑" } else { "  ↓" }
-                        } else { "" };
+                        } else {
+                            ""
+                        };
                         let label = format!("{}{}", column.label, marker);
                         let (x, align) = match column.align {
                             Align::Min => (rect.left() + metrics.pad, Align2::LEFT_CENTER),
@@ -174,7 +194,8 @@ impl<'a> DataTable<'a> {
                             palette.text_muted,
                         );
                         ui.painter().vline(
-                            rect.right(), rect.y_range(),
+                            rect.right(),
+                            rect.y_range(),
                             egui::Stroke::new(1.0, palette.border),
                         );
                     }
@@ -190,7 +211,8 @@ impl<'a> DataTable<'a> {
                     let column = sort.0;
                     indices.sort_by(|left, right| {
                         let left_value = self.rows[*left].cells.get(column).copied().unwrap_or("");
-                        let right_value = self.rows[*right].cells.get(column).copied().unwrap_or("");
+                        let right_value =
+                            self.rows[*right].cells.get(column).copied().unwrap_or("");
                         let ordering = compare_cell_values(left_value, right_value);
                         if sort.1 { ordering } else { ordering.reverse() }
                     });
@@ -205,10 +227,8 @@ impl<'a> DataTable<'a> {
 
                 if indices.is_empty() {
                     body.show(ui, |ui| {
-                        let (rect, _) = ui.allocate_exact_size(
-                            vec2(width, row_height * 2.0),
-                            Sense::hover(),
-                        );
+                        let (rect, _) =
+                            ui.allocate_exact_size(vec2(width, row_height * 2.0), Sense::hover());
                         ui.painter().text(
                             rect.center(),
                             Align2::CENTER_CENTER,
@@ -224,10 +244,8 @@ impl<'a> DataTable<'a> {
                             let row = &self.rows[indices[row_index]];
                             let row_id = table_id.with(("row", row.key));
                             let initially_selected = self.selected.as_deref() == Some(row.key);
-                            let (rect, _) = ui.allocate_exact_size(
-                                vec2(width, row_height),
-                                Sense::hover(),
-                            );
+                            let (rect, _) =
+                                ui.allocate_exact_size(vec2(width, row_height), Sense::hover());
                             let row_response = ui.interact(rect, row_id, Sense::click());
                             row_response.widget_info(|| {
                                 egui::WidgetInfo::selected(
@@ -278,23 +296,36 @@ impl<'a> DataTable<'a> {
                                     );
                                     let cell = row.cells.get(column_index).copied().unwrap_or("");
                                     let (text_x, align) = match column.align {
-                                        Align::Min => (cell_rect.left() + metrics.pad, Align2::LEFT_CENTER),
-                                        Align::Center => (cell_rect.center().x, Align2::CENTER_CENTER),
-                                        Align::Max => (cell_rect.right() - metrics.pad, Align2::RIGHT_CENTER),
+                                        Align::Min => {
+                                            (cell_rect.left() + metrics.pad, Align2::LEFT_CENTER)
+                                        }
+                                        Align::Center => {
+                                            (cell_rect.center().x, Align2::CENTER_CENTER)
+                                        }
+                                        Align::Max => {
+                                            (cell_rect.right() - metrics.pad, Align2::RIGHT_CENTER)
+                                        }
                                     };
                                     ui.painter().with_clip_rect(cell_rect.shrink(2.0)).text(
                                         pos2(text_x, cell_rect.center().y),
                                         align,
                                         cell,
                                         theme.font(crate::TextRole::Body),
-                                        if selected { palette.text } else { palette.text_muted },
+                                        if selected {
+                                            palette.text
+                                        } else {
+                                            palette.text_muted
+                                        },
                                     );
                                     x += widths[column_index];
                                     if column_index + 1 < self.columns.len() {
                                         ui.painter().vline(
                                             cell_rect.right(),
                                             cell_rect.y_range(),
-                                            egui::Stroke::new(1.0, palette.border.gamma_multiply(0.55)),
+                                            egui::Stroke::new(
+                                                1.0,
+                                                palette.border.gamma_multiply(0.55),
+                                            ),
                                         );
                                     }
                                 }
@@ -327,8 +358,13 @@ impl<'a> DataTable<'a> {
 
 fn compare_cell_values(left: &str, right: &str) -> std::cmp::Ordering {
     let number = |value: &str| {
-        value.trim().replace(',', "").replace('_', "")
-            .parse::<f64>().ok().filter(|value| value.is_finite())
+        value
+            .trim()
+            .replace(',', "")
+            .replace('_', "")
+            .parse::<f64>()
+            .ok()
+            .filter(|value| value.is_finite())
     };
     match (number(left), number(right)) {
         (Some(left), Some(right)) => left.total_cmp(&right),
@@ -342,13 +378,22 @@ mod tests {
 
     #[test]
     fn table_sort_compares_numeric_cells_numerically() {
-        assert_eq!(compare_cell_values("8,120", "12,480"), std::cmp::Ordering::Less);
-        assert_eq!(compare_cell_values("1.25", "0.5"), std::cmp::Ordering::Greater);
+        assert_eq!(
+            compare_cell_values("8,120", "12,480"),
+            std::cmp::Ordering::Less
+        );
+        assert_eq!(
+            compare_cell_values("1.25", "0.5"),
+            std::cmp::Ordering::Greater
+        );
     }
 
     #[test]
     fn table_sort_falls_back_to_case_insensitive_text() {
         assert_eq!(compare_cell_values("Oak", "pine"), std::cmp::Ordering::Less);
-        assert_eq!(compare_cell_values("MESH", "mesh"), std::cmp::Ordering::Equal);
+        assert_eq!(
+            compare_cell_values("MESH", "mesh"),
+            std::cmp::Ordering::Equal
+        );
     }
 }

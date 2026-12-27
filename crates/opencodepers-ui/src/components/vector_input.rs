@@ -138,10 +138,32 @@ impl Widget for VectorInput<'_> {
         } = self;
         if let Some(label) = label {
             property_row(ui, label, |ui| {
-                add_fields(value, VectorOptions { unit, range: &range, step, decimals, default, width }, ui)
+                add_fields(
+                    value,
+                    VectorOptions {
+                        unit,
+                        range: &range,
+                        step,
+                        decimals,
+                        default,
+                        width,
+                    },
+                    ui,
+                )
             })
         } else {
-            add_fields(value, VectorOptions { unit, range: &range, step, decimals, default, width }, ui)
+            add_fields(
+                value,
+                VectorOptions {
+                    unit,
+                    range: &range,
+                    step,
+                    decimals,
+                    default,
+                    width,
+                },
+                ui,
+            )
         }
     }
 }

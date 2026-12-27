@@ -65,9 +65,7 @@ impl Widget for Badge<'_> {
         let enabled = ui.is_enabled();
         let (fill, fg, border) = match self.tone {
             BadgeTone::Neutral => (p.control, p.text_muted, p.border_strong),
-            BadgeTone::Accent | BadgeTone::Info => {
-                (p.accent_soft, p.accent_text, p.accent_soft)
-            }
+            BadgeTone::Accent | BadgeTone::Info => (p.accent_soft, p.accent_text, p.accent_soft),
             BadgeTone::Success => (p.success_soft, p.success_text, p.success_soft),
             BadgeTone::Warning => (p.warning_soft, p.warning_text, p.warning_soft),
             BadgeTone::Danger => (p.danger, p.on_danger, p.danger),

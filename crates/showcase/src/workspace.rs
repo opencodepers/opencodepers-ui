@@ -143,7 +143,11 @@ impl Workspace {
 
         Panel::top("workspace-toolbar")
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(p.surface).inner_margin(egui::Margin::symmetric(8, 3)))
+            .frame(
+                egui::Frame::new()
+                    .fill(p.surface)
+                    .inner_margin(egui::Margin::symmetric(8, 3)),
+            )
             .show(ui, |ui| {
                 Toolbar::new()
                     .group(|ui| {
@@ -154,9 +158,12 @@ impl Workspace {
                         );
                         ui.separator();
                         ui.label(
-                            egui::RichText::new(format!("{} / {}", self.preset, SPECIES[self.species]))
-                                .font(fonts::regular(m.font_small))
-                                .color(p.text_muted),
+                            egui::RichText::new(format!(
+                                "{} / {}",
+                                self.preset, SPECIES[self.species]
+                            ))
+                            .font(fonts::regular(m.font_small))
+                            .color(p.text_muted),
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             ui.add(Badge::new("Live preview").tone(BadgeTone::Success));
@@ -167,7 +174,10 @@ impl Workspace {
                                 self.grid = !self.grid;
                             }
                             if ui
-                                .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
+                                .add(
+                                    IconButton::new(Icon::Cube, "Wireframe")
+                                        .selected(self.wireframe),
+                                )
                                 .clicked()
                             {
                                 self.wireframe = !self.wireframe;
@@ -187,7 +197,11 @@ impl Workspace {
                             }
                             ui.separator();
                             if ui
-                                .add(Button::primary("Grow tree").icon(Icon::Play).shortcut("Ctrl+G"))
+                                .add(
+                                    Button::primary("Grow tree")
+                                        .icon(Icon::Play)
+                                        .shortcut("Ctrl+G"),
+                                )
                                 .clicked()
                             {
                                 self.regrow();
@@ -475,7 +489,9 @@ impl Workspace {
         let mut reset = false;
         SectionHeader::new("Transform")
             .actions(|ui| {
-                reset = ui.add(IconButton::new(Icon::Undo, "Reset transform")).clicked();
+                reset = ui
+                    .add(IconButton::new(Icon::Undo, "Reset transform"))
+                    .clicked();
             })
             .show(ui, |ui| {
                 ui.add(
@@ -511,8 +527,16 @@ impl Workspace {
             self.scale = [1.0, 1.0, 1.0];
         }
         SectionHeader::new("Transform options").show(ui, |ui| {
-            ui.add(Toggle::new(&mut self.tree.wind).label("Inherit wind settings").checkbox());
-            primitives::field_message(ui, "Transform values use direct numeric entry and drag scrubbing.", false);
+            ui.add(
+                Toggle::new(&mut self.tree.wind)
+                    .label("Inherit wind settings")
+                    .checkbox(),
+            );
+            primitives::field_message(
+                ui,
+                "Transform values use direct numeric entry and drag scrubbing.",
+                false,
+            );
         });
     }
 

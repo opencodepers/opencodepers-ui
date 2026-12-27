@@ -46,7 +46,10 @@ const PAGES: [Page; 29] = [
         name: "Toolbar",
         icon: Icon::Sliders,
         about: "Compact, grouped actions for editor headers and tool shelves.",
-        keys: &[("Hover", "Read tooltips"), ("Click", "Run or toggle a tool")],
+        keys: &[
+            ("Hover", "Read tooltips"),
+            ("Click", "Run or toggle a tool"),
+        ],
         code: r#"Toolbar::new()
     .group(|ui| {
         ui.add(IconButton::new(Icon::Cursor, "Select"));
@@ -85,7 +88,11 @@ const PAGES: [Page; 29] = [
         name: "Vector input",
         icon: Icon::Move,
         about: "Three aligned X/Y/Z values for location, rotation, scale and directions.",
-        keys: &[("Drag", "Scrub each axis"), ("Click / Enter", "Type a value"), ("Backspace", "Reset an axis")],
+        keys: &[
+            ("Drag", "Scrub each axis"),
+            ("Click / Enter", "Type a value"),
+            ("Backspace", "Reset an axis"),
+        ],
         code: "ui.add(VectorInput::new(&mut location).label(\"Location\")\n    .unit(\"m\").step(0.01).decimals(3));",
     },
     Page {
@@ -202,7 +209,10 @@ TreeView::new(&nodes, &mut selected).show(ui);"#,
         name: "Data table",
         icon: Icon::Grid,
         about: "Sortable columns, selectable rows and virtualised scrolling for large technical lists.",
-        keys: &[("Click column", "Sort ascending / descending"), ("Click row", "Select")],
+        keys: &[
+            ("Click column", "Sort ascending / descending"),
+            ("Click row", "Select"),
+        ],
         code: r#"let columns = [
     TableColumn::new("Name").width(180.0),
     TableColumn::new("Vertices").align(egui::Align::Max),
@@ -682,11 +692,24 @@ impl Gallery {
             "List row" => self.list(ui),
             "Tree view" => {
                 let nodes = [
-                    TreeNode::new("scene", "Scene").icon(Icon::Cube).expanded(true),
-                    TreeNode::new("oak", "English oak").icon(Icon::Leaf).parent("scene").expanded(true),
-                    TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak").detail("6.2 m"),
-                    TreeNode::new("branches", "Branches").icon(Icon::Layers).parent("oak").detail("48"),
-                    TreeNode::new("leaves", "Leaves").icon(Icon::Leaf).parent("oak"),
+                    TreeNode::new("scene", "Scene")
+                        .icon(Icon::Cube)
+                        .expanded(true),
+                    TreeNode::new("oak", "English oak")
+                        .icon(Icon::Leaf)
+                        .parent("scene")
+                        .expanded(true),
+                    TreeNode::new("trunk", "Trunk")
+                        .icon(Icon::Cube)
+                        .parent("oak")
+                        .detail("6.2 m"),
+                    TreeNode::new("branches", "Branches")
+                        .icon(Icon::Layers)
+                        .parent("oak")
+                        .detail("48"),
+                    TreeNode::new("leaves", "Leaves")
+                        .icon(Icon::Leaf)
+                        .parent("oak"),
                 ];
                 TreeView::new(&nodes, &mut self.tree_selected).show(ui);
             }
@@ -1238,9 +1261,21 @@ impl Gallery {
                             .tone(BadgeTone::Accent)
                             .icon(Icon::Check),
                     );
-                    ui.add(Badge::new("Baked").tone(BadgeTone::Success).icon(Icon::Check));
-                    ui.add(Badge::new("Needs review").tone(BadgeTone::Warning).icon(Icon::Alert));
-                    ui.add(Badge::new("2 errors").tone(BadgeTone::Danger).icon(Icon::Alert));
+                    ui.add(
+                        Badge::new("Baked")
+                            .tone(BadgeTone::Success)
+                            .icon(Icon::Check),
+                    );
+                    ui.add(
+                        Badge::new("Needs review")
+                            .tone(BadgeTone::Warning)
+                            .icon(Icon::Alert),
+                    );
+                    ui.add(
+                        Badge::new("2 errors")
+                            .tone(BadgeTone::Danger)
+                            .icon(Icon::Alert),
+                    );
                 });
                 row(ui, "Disabled", |ui| {
                     ui.add_enabled(false, Badge::new("Disabled"));
