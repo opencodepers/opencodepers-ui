@@ -16,7 +16,7 @@
 //! if out.play_toggled { /* start or stop the app playback clock */ }
 
 use crate::fonts;
-use crate::primitives::focus_ring;
+use crate::primitives::{focus_ring, key, own_arrows};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Icon, IconButton, NumberInput};
@@ -201,6 +201,7 @@ impl<'a> Timeline<'a> {
             }
         }
 
+        let mut marker_frame = None;
         for marker in self.markers {
             if marker.frame < start || marker.frame > end {
                 continue;
@@ -211,9 +212,19 @@ impl<'a> Timeline<'a> {
             let mark_response = ui.interact(
                 mark_rect,
                 ruler.id.with(("marker", marker.frame, marker.label)),
-                Sense::hover(),
+                Sense::click(),
             );
-            mark_response.on_hover_text(format!("{} · frame {}", marker.label, marker.frame));
+            mark_response.widget_info(|| {
+                egui::WidgetInfo::labeled(
+                    egui::Role::Button,
+                    ui.is_enabled(),
+                    marker.label,
+                )
+            });
+            let _ = mark_response.on_hover_text(format!("{} · frame {}", marker.label, marker.frame));
+            if mark_response.clicked() {
+                marker_frame = Some(marker.frame);
+            }
             ui.painter().vline(
                 x,
                 (rect.top() + 13.0)..=baseline,
@@ -231,6 +242,21 @@ impl<'a> Timeline<'a> {
         }
         if ruler.hovered() || ruler.dragged() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
+        }
+        own_arrows(ui, &ruler, false);
+        if ruler.has_focus() {
+            if key(ui, Key::ArrowLeft) {
+                *self.frame = (*self.frame).saturating_sub(1).max(start);
+            }
+            if key(ui, Key::ArrowRight) {
+                *self.frame = (*self.frame).saturating_add(1).min(end);
+            }
+            if key(ui, Key::Space) {
+                *self.playing = !*self.playing;
+            }
+        }
+        if let Some(marker_frame) = marker_frame {
+            *self.frame = marker_frame;
         }
 
         let playhead_x = frame_x(*self.frame);
