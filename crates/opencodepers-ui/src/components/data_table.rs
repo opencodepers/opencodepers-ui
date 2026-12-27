@@ -238,7 +238,7 @@ impl<'a> DataTable<'a> {
                                 let ascending = sort
                                     .first()
                                     .filter(|(column_index, _)| *column_index == index)
-                                    .map_or(true, |(_, ascending)| !ascending);
+                                    .map_or(true, |(_, ascending)| !*ascending);
                                 sort.clear();
                                 sort.push((index, ascending));
                             }
@@ -292,19 +292,7 @@ impl<'a> DataTable<'a> {
                 let mut indices: Vec<usize> = (0..self.rows.len()).collect();
                 if !sort.is_empty() {
                     indices.sort_by(|left, right| {
-                        for (column, ascending) in &sort {
-                            let left_value = self.rows[*left].cell(*column);
-                            let right_value = self.rows[*right].cell(*column);
-                            let ordering = compare_table_cells(left_value, right_value);
-                            if ordering != std::cmp::Ordering::Equal {
-                                return if *ascending {
-                                    ordering
-                                } else {
-                                    ordering.reverse()
-                                };
-                            }
-                        }
-                        std::cmp::Ordering::Equal
+                        compare_rows_by_sort(&self.rows[*left], &self.rows[*right], &sort)
                     });
                 }
 
@@ -490,6 +478,24 @@ fn table_cell_text(cell: Option<TableCell<'_>>) -> String {
     }
 }
 
+fn compare_rows_by_sort(
+    left: &TableRow<'_>,
+    right: &TableRow<'_>,
+    sort: &[(usize, bool)],
+) -> std::cmp::Ordering {
+    for (column, ascending) in sort {
+        let ordering = compare_table_cells(left.cell(*column), right.cell(*column));
+        if ordering != std::cmp::Ordering::Equal {
+            return if *ascending {
+                ordering
+            } else {
+                ordering.reverse()
+            };
+        }
+    }
+    std::cmp::Ordering::Equal
+}
+
 fn compare_table_cells(
     left: Option<TableCell<'_>>,
     right: Option<TableCell<'_>>,
@@ -619,6 +625,22 @@ mod tests {
                 Some(TableCell::badge("Live", BadgeTone::Accent)),
                 Some(TableCell::badge("Ready", BadgeTone::Success)),
             ),
+            std::cmp::Ordering::Greater
+        );
+    }
+
+    #[test]
+    fn table_multi_sort_uses_secondary_columns_when_primary_values_match() {
+        let left_cells = ["Oak", "12"];
+        let right_cells = ["Oak", "8"];
+        let left = TableRow::new("left", &left_cells);
+        let right = TableRow::new("right", &right_cells);
+        assert_eq!(
+            compare_rows_by_sort(&left, &right, &[(0, true), (1, false)]),
+            std::cmp::Ordering::Less
+        );
+        assert_eq!(
+            compare_rows_by_sort(&left, &right, &[(0, true), (1, true)]),
             std::cmp::Ordering::Greater
         );
     }
