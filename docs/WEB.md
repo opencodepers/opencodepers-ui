@@ -128,9 +128,11 @@ With Vite, Next.js or another bundler:
 
 ```js
 import "@opencodepers/ui-web/styles.css";
-import { mountOpenCodePersUI } from "@opencodepers/ui-web";
+import { mountOpenCodePersUI, syncOpenCodePersMode } from "@opencodepers/ui-web";
 
-const unmount = mountOpenCodePersUI(document);
+const uiRoot = document.querySelector("[data-op-ui]");
+const unmount = mountOpenCodePersUI(uiRoot);
+const unwatchTheme = syncOpenCodePersMode(uiRoot);
 ```
 
 The root page uses semantic HTML classes and data attributes:
