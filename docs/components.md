@@ -653,14 +653,18 @@ readouts. Keep it informational; actions belong in the toolbar or inspector.
             .critical_at(12.0),
     ];
 
+    let mut metric_list_width = 176.0;
     let result = ProfilerPanel::new(&metrics, &mut selected_metric)
+        .persistent_list_width(&mut metric_list_width)
         .height(320.0)
         .show(ui);
 
 ProfileMetric wraps an app-owned sample buffer and optional warning/critical
 thresholds. The panel renders a selectable metric list, a history graph, and
 current/average/peak values. Non-finite samples are ignored when calculating
-statistics. The application remains responsible for collecting samples,
+statistics. Supply persistent_list_width with a mutable app-owned f32 to retain
+the splitter position across frames and workspace restores. The application
+remains responsible for collecting samples,
 choosing units and thresholds, and retaining history between frames.
 
 ### ToastHost
