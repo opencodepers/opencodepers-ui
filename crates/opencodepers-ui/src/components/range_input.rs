@@ -210,10 +210,6 @@ impl<'a> RangeInput<'a> {
                 }
             }
         }
-        if track.drag_stopped() {
-            ui.data_mut(|data| data.remove::<usize>(active_id));
-        }
-
         let min_x = to_x(*self.min);
         let max_x = to_x(*self.max);
         for x in [min_x, max_x] {
