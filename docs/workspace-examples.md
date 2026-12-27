@@ -175,7 +175,9 @@ use a table or outliner rather than a grid of cards:
 ```
 
 Use DataTable for sortable technical lists and TreeView for hierarchical
-scene structure. The two patterns solve different problems: tables compare
+scene structure. Typed table cells cover numeric geometry counts, boolean
+flags and semantic Ready/Live/Warning states without converting everything
+to strings. The two patterns solve different problems: tables compare
 records; trees express containment and parent/child relationships. Keep
 numeric columns aligned and use the StatusBar for aggregate counts and
 performance readouts.
