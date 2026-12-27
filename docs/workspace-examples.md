@@ -1,0 +1,137 @@
+# Workspace examples
+
+The shared library should not force Grove, Stream, Muslin and OpenEmber into
+one layout. They share visual rules and editor behaviours; the arrangement
+changes to suit the work.
+
+These are layout references, not fixed templates. Apps can add, remove,
+resize and save editors as their workflows mature.
+
+## Shared application shell
+
+```text
+┌ OpenCodePers / App name ─ Project ───────────────────── Saved ─ Theme ┐
+│ File  Edit  View       Workspace tabs                    Density  Help │
+├───────────────────────────────────────────────────────────────────────┤
+│ Context toolbar: tool groups, actions, mode and viewport controls     │
+├──────────────┬──────────────────────────────────────┬─────────────────┤
+│              │                                      │                 │
+│  Outliner /  │                                      │   Properties /  │
+│  Assets      │        Primary canvas / viewport     │   Inspector     │
+│              │                                      │                 │
+│              │                                      │                 │
+├──────────────┴──────────────────────────────────────┴─────────────────┤
+│ Timeline / console / simulation controls (only when useful)            │
+├───────────────────────────────────────────────────────────────────────┤
+│ Status: contextual shortcut hint                         Ready / GPU  │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+The viewport should own the majority of the space. Panel boundaries use
+subtle surface changes and thin separators, not floating card decoration.
+A workspace can hide or resize any region.
+
+## Grove — vegetation workspace
+
+```text
+┌ Grove / Oak study ─────────────────────────────────────────────────────┐
+│ Generate  Shape  Branching  Foliage  Materials  Wind  Output             │
+├───────────────┬───────────────────────────────────┬────────────────────┤
+│ SCENE         │                                   │ TREE PROPERTIES    │
+│ ▾ English Oak │                                   │ Species  [Oak   ▾] │
+│   Trunk       │                                   │ Seed     [1042] ↻  │
+│   Branches    │          Tree viewport            │                    │
+│   Twigs       │                                   │ TRUNK              │
+│   Leaves      │     grid · transform gizmo        │ Height   [ 8.4 m ] │
+│   Ground      │                                   │ Radius   [0.34 m ] │
+│   Wind        │                                   │                    │
+├───────────────┴───────────────────────────────────┴────────────────────┤
+│ Wind preview   ◀ Play     Frame 024 ──────────────── LOD 0 / 3         │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+Use the shared TreeView, NumberInput, Slider, Toggle, SectionHeader and
+Splitter. Grove needs a persistent scene outliner and directly editable
+procedural parameters.
+
+## Stream — node and procedural workspace
+
+```text
+┌ Stream / Untitled graph ───────────────────────────────────────────────┐
+│ Graph  Geometry  Attributes  Simulate  Render             Run  ▶       │
+├───────────────┬───────────────────────────────────┬────────────────────┤
+│ NODE LIBRARY  │                                   │ NODE PROPERTIES    │
+│ Search nodes  │    [Mesh] ── [Transform] ──┐      │ Transform          │
+│ Geometry      │                            ├─[Output] Position       │
+│ Curves        │    [Noise] ── [Scatter] ───┘      │ X [0.0] Y [1.0] Z  │
+│ Simulation    │                                   │ Rotation / Scale   │
+├───────────────┴───────────────────────────────────┴────────────────────┤
+│ Console   0 warnings    0 errors             Execution 12 ms           │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+Stream should put the node canvas first. The node library and property
+inspector are docked editors. A console or execution history belongs below
+the graph, not in a permanent stack of dashboard cards.
+
+## Muslin — garment workspace
+
+```text
+┌ Muslin / Jacket prototype ─────────────────────────────────────────────┐
+│ 2D Pattern  3D Garment  Fabric  Simulation                  Simulate ▶  │
+├───────────────┬──────────────────────────┬─────────────────────────────┤
+│ PATTERN PIECES│                          │ FABRIC / PHYSICS             │
+│ ▸ Front       │                          │ Fabric   [Cotton twill ▾]   │
+│ ▸ Back        │   2D pattern workspace   │ Weight   [240 gsm]          │
+│ ▸ Sleeve      │                          │ Stretch  [0.18]             │
+│ ▸ Collar      ├──────────────────────────┤                             │
+│               │       3D garment         │ COLLISION                    │
+│ SEAMS         │                          │ Thickness [ 4 mm ]          │
+│ Stitch lines  │                          │ Self collision [on]         │
+├───────────────┴──────────────────────────┴─────────────────────────────┤
+│ Simulation   ▶  Pause     Quality [Production ▾]      Frame 086 / 240   │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+Muslin benefits from paired 2D and 3D editors, linked selections and
+properties that respond to the active pattern piece or fabric.
+
+## OpenEmber — simulation workspace
+
+```text
+┌ OpenEmber / Smoke test ─────────────────────────────────────────────────┐
+│ Emitter  Fuel  Temperature  Smoke  Fire  Cache             Bake  ▶     │
+├──────────────┬──────────────────────────────────┬──────────────────────┤
+│ SCENE        │                                  │ SIMULATION           │
+│ ▾ Scene      │                                  │ Resolution [High ▾]  │
+│   Emitter    │       Simulation viewport       │ Temperature [1200 K] │
+│   Collider   │                                  │ Buoyancy   [1.2]     │
+│   Camera     │                                  │ Vorticity  [0.35]    │
+│              │   bounds · preview · gizmos     │                      │
+├──────────────┴──────────────────────────────────┴──────────────────────┤
+│ Cache   ▶  Frame 000 ─────────────────────────────── 240     18.4 GB   │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+OpenEmber's simulation controls and cache timeline matter more than a large
+outliner. Keep resolution, playback, bake state and memory usage visible
+without covering the simulation.
+
+## What stays consistent
+
+- Menu bars, toolbars, panel headers, splitters and status bars.
+- Semantic colour roles, typography, spacing and the three density modes.
+- Keyboard focus, tooltips, undo conventions and clear disabled states.
+- Property rows, value scrubbing, toggles, tabs, lists and disclosure.
+- Dark and light modes, reduced motion and accessible contrast.
+
+## What changes by app
+
+- Which editors exist and how they are arranged.
+- The main canvas: viewport, node graph, 2D pattern or simulation preview.
+- Contextual tool groups and inspector sections.
+- Timelines, consoles, asset browsers, caches and simulation controls.
+- App accent colour and domain-specific icons.
+
+A shared component library should make the common parts feel related while
+leaving each application free to solve its own workflow.
