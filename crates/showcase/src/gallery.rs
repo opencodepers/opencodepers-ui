@@ -1101,7 +1101,7 @@ impl Gallery {
                     self.next_editor_tab_id = self.next_editor_tab_id.saturating_add(1);
                     let key = format!("custom-{id}");
                     self.editor_tabs.push(
-                        EditorTab::new(&key, format!("Editor {id}")).icon(Icon::Layers),
+                        EditorTab::new(key.clone(), format!("Editor {id}")).icon(Icon::Layers),
                     );
                     self.editor_active = Some(key);
                 }
@@ -1430,7 +1430,10 @@ impl Gallery {
         ];
         let mut row_action = None;
         let mut row_menu = |key: &str, ui: &mut egui::Ui| {
-            if ui.add(MenuItem::new("Inspect").icon(Icon::Search)).clicked() {
+            if ui
+                .add(MenuItem::new("Inspect").icon(Icon::Search))
+                .clicked()
+            {
                 row_action = Some(format!("Inspect {key}"));
             }
             if ui
