@@ -302,8 +302,24 @@ future extensions.
         TableColumn::new("State").sortable(false),
     ];
     let rows = [
-        TableRow::new("oak", &["Oak mesh", "Mesh", "12,480", "Ready"]),
-        TableRow::new("pine", &["Pine mesh", "Mesh", "8,120", "Ready"]),
+        TableRow::typed(
+            "oak",
+            &[
+                TableCell::text("Oak mesh"),
+                TableCell::text("Mesh"),
+                TableCell::formatted_number(12_480.0, "12,480"),
+                TableCell::badge("Ready", BadgeTone::Success),
+            ],
+        ),
+        TableRow::typed(
+            "pine",
+            &[
+                TableCell::text("Pine mesh"),
+                TableCell::text("Mesh"),
+                TableCell::number(8_120.0),
+                TableCell::boolean(true),
+            ],
+        ),
     ];
     DataTable::new(&columns, &rows, &mut selected)
         .max_height(260.0)
@@ -312,11 +328,16 @@ future extensions.
         .show(ui);
 
 A sortable, selectable table with row virtualisation. Fixed-width columns use
-.width(points); unspecified columns share remaining width. Header clicks
-sort ascending/descending, numeric-looking cell values sort numerically, and
-text sorts case-insensitively. Use stable unique row keys. Up/Down moves
-selection while a visible row has keyboard focus. The first version uses
-string cells; richer typed cell renderers are a future extension.
+.width(points); unspecified columns share remaining width. Header clicks sort
+ascending/descending, typed numbers use their numeric values, booleans sort
+false before true, and text/badge labels sort case-insensitively. Use stable
+unique row keys. Up/Down moves selection while a visible row has keyboard focus.
+
+TableRow::new remains available for existing string-only rows. TableRow::typed
+accepts TableCell values: Text, Number (optionally with a formatted display
+string), Boolean and Badge. Number cells should use egui::Align::Max for
+right-aligned technical values. Badge cells use the shared semantic tones.
+The table owns presentation and sorting; the app owns cell meaning and actions.
 
 ### AssetBrowser
 
