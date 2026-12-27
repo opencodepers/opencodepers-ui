@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 29] = [
+const PAGES: [Page; 30] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -293,6 +293,16 @@ DataTable::new(&columns, &rows, &mut selected).show(ui);"#,
 if out.should_close { open = false; }"#,
     },
     Page {
+        name: "Status bar",
+        icon: Icon::Alert,
+        about: "A low-profile strip for contextual help, selection, playback and performance details.",
+        keys: &[],
+        code: r#"StatusBar::new()
+    .left(|ui| { ui.label("Move tool  ·  G"); })
+    .right(|ui| { ui.label("12,480 vertices"); })
+    .show(ui);"#,
+    },
+    Page {
         name: "Typography",
         icon: Icon::Cursor,
         about: "Inter for the interface, Source Code Pro for code. Pick a role, not a size.",
@@ -306,7 +316,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 4),
     ("Inputs", 6),
     ("Selection", 5),
-    ("Layout", 7),
+    ("Layout", 8),
     ("Feedback", 6),
     ("Foundations", 1),
 ];
@@ -720,6 +730,18 @@ impl Gallery {
                     "Click a column heading to sort. Only visible rows are drawn.",
                     false,
                 );
+            }
+            "Status bar" => {
+                StatusBar::new()
+                    .left(|ui| {
+                        ui.label("Move tool  ·  G");
+                    })
+                    .right(|ui| {
+                        ui.label("12,480 vertices");
+                        ui.separator();
+                        ui.add(Badge::new("GPU ready").tone(BadgeTone::Success));
+                    })
+                    .show(ui);
             }
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
@@ -1336,6 +1358,32 @@ impl Gallery {
                     self.modal_open = true;
                 }
                 self.modal(ui);
+            }
+            "Status bar" => {
+                row(ui, "Workspace", |ui| {
+                    StatusBar::new()
+                        .left(|ui| {
+                            ui.label("Object mode");
+                            ui.separator();
+                            ui.label("Move  ·  G");
+                        })
+                        .right(|ui| {
+                            ui.add(Badge::new("3 selected"));
+                            ui.label("12,480 vertices");
+                        })
+                        .show(ui);
+                });
+                row(ui, "Simulation", |ui| {
+                    StatusBar::new()
+                        .left(|ui| {
+                            ui.label("Frame 024 / 240");
+                        })
+                        .right(|ui| {
+                            ui.add(Badge::new("Baking").tone(BadgeTone::Warning));
+                            ui.label("GPU  6.4 ms");
+                        })
+                        .show(ui);
+                });
             }
             _ => {
                 for role in TextRole::ALL {
