@@ -5,12 +5,20 @@ import gzip
 import pathlib
 import re
 import subprocess
+import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
 
 def run(*args: str) -> str:
-    result = subprocess.run(args, cwd=root, check=True, text=True, capture_output=True)
+    try:
+        result = subprocess.run(args, cwd=root, check=True, text=True, capture_output=True)
+    except subprocess.CalledProcessError as error:
+        if error.stdout:
+            print(error.stdout, end="")
+        if error.stderr:
+            print(error.stderr, file=sys.stderr, end="")
+        raise
     return result.stdout
 
 
