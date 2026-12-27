@@ -140,15 +140,15 @@ impl<'a> RangeInput<'a> {
             p.accent,
         );
 
-        if track.drag_started_by(PointerButton::Primary) || track.clicked() {
-            if let Some(pointer) = track.interact_pointer_pos() {
-                let active = if (pointer.x - min_x).abs() <= (pointer.x - max_x).abs() {
-                    0_usize
-                } else {
-                    1_usize
-                };
-                ui.data_mut(|data| data.insert_temp(active_id, active));
-            }
+        if (track.drag_started_by(PointerButton::Primary) || track.clicked())
+            && let Some(pointer) = track.interact_pointer_pos()
+        {
+            let active = if (pointer.x - min_x).abs() <= (pointer.x - max_x).abs() {
+                0_usize
+            } else {
+                1_usize
+            };
+            ui.data_mut(|data| data.insert_temp(active_id, active));
         }
 
         if let Some(active) = ui.data(|data| data.get_temp::<usize>(active_id))
