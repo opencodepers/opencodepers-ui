@@ -82,6 +82,7 @@ test("browser editor layout responds to narrow screens and reduced motion", () =
   assert.ok(components.includes("@media (max-width: 760px)"));
   assert.ok(components.includes("[data-op-mobile-active=\"true\"]"));
   assert.ok(components.includes("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(index.includes("pointercapture") || index.includes("setPointerCapture"));
-  assert.ok(index.includes("ArrowRight"));
+  const behaviour = index.mountOpenCodePersUI.toString();
+  assert.ok(behaviour.includes("setPointerCapture"));
+  assert.ok(behaviour.includes("ArrowRight"));
 });
