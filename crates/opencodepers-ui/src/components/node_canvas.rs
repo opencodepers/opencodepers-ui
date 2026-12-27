@@ -800,10 +800,8 @@ impl<'a> NodeCanvas<'a> {
             && let Some(pointer) = ui.ctx().pointer_hover_pos()
             && canvas_rect.contains(pointer)
         {
-            ui.painter().line_segment(
-                [start, pointer],
-                Stroke::new(2.0, palette.accent_text),
-            );
+            ui.painter()
+                .line_segment([start, pointer], Stroke::new(2.0, palette.accent_text));
         }
 
         if self.minimap && !self.nodes.is_empty() {
