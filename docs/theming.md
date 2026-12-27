@@ -2,12 +2,20 @@
 
 A Theme is an Accent (app identity), a Mode (dark or light) and a Density.
 The Palette also exposes semantic success, warning and danger roles. install
-applies a theme to the whole app; theme::scope applies one to part of the UI.
+applies a theme to the whole egui app; theme::scope applies one to part of the UI.
+The companion DOM package maps the same roles to CSS custom properties.
 
 ## Built-in accents
 
 `CORE` (Adobe blue), `GROVE` (green), `STREAM` (indigo), `MUSLIN` (magenta).
 Greys are neutral and shared by every app.
+
+## Web mapping
+
+Set data-op-mode, data-op-accent and data-op-density on the DOM app root.
+These correspond directly to Mode, Accent and Density. Components should use
+semantic variables such as --op-surface and --op-accent-text rather than
+hard-coded values. See docs/web-adoption.md.
 
 ## A new app
 
