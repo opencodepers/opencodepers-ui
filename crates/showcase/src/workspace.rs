@@ -397,10 +397,10 @@ impl Workspace {
                 TreeView::new(&tree_nodes, &mut selected_key).show(ui);
                 drop(tree_nodes);
 
-                if let Some(key) = selected_key {
-                    if let Some(index) = self.nodes.iter().position(|node| node.key == key) {
-                        self.selected = index;
-                    }
+                if let Some(index) =
+                    selected_key.and_then(|key| self.nodes.iter().position(|node| node.key == key))
+                {
+                    self.selected = index;
                 }
 
                 if let Some(node) = self.nodes.get_mut(self.selected) {
