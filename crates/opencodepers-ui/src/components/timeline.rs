@@ -217,7 +217,7 @@ impl<'a> Timeline<'a> {
             mark_response.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), marker.label)
             });
-            let _ =
+            let mark_response =
                 mark_response.on_hover_text(format!("{} · frame {}", marker.label, marker.frame));
             if mark_response.clicked() {
                 marker_frame = Some(marker.frame);
