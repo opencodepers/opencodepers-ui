@@ -375,9 +375,12 @@ impl<'a> NodeCanvas<'a> {
             let (Some(from), Some(to)) = (from, to) else {
                 continue;
             };
-            let Some(start) =
-                socket_position(from, GraphPortDirection::Output, &connection.from_port, self.view.pan)
-            else {
+            let Some(start) = socket_position(
+                from,
+                GraphPortDirection::Output,
+                &connection.from_port,
+                self.view.pan,
+            ) else {
                 continue;
             };
             let Some(end) = socket_position(to, GraphPortDirection::Input, &connection.to_port, self.view.pan)
@@ -786,8 +789,12 @@ impl<'a> NodeCanvas<'a> {
 
         if let Some(pending) = self.pending.as_ref() {
             if let Some(node) = self.nodes.iter().find(|node| node.key == pending.node) {
-                if let Some(start) = socket_position(node, pending.direction, pending.port.as_str(), self.view.pan)
-                {
+                if let Some(start) = socket_position(
+                    node,
+                    pending.direction,
+                    pending.port.as_str(),
+                    self.view.pan,
+                ) {
                     if let Some(pointer) = ui.ctx().pointer_hover_pos() {
                         if canvas_rect.contains(pointer) {
                             ui.painter().line_segment(
