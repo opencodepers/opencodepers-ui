@@ -274,21 +274,19 @@ impl<'a> NodeCanvas<'a> {
             self.view.pan[0] += delta.x;
             self.view.pan[1] += delta.y;
         }
-        if pointer_inside {
-            let scroll = ui.input(|input| input.smooth_scroll_delta.y);
-            if scroll.abs() > f32::EPSILON {
-                if let Some(pointer) = ui.ctx().pointer_hover_pos() {
-                    let world = [
-                        (pointer.x - canvas_rect.left() - self.view.pan[0]) / self.view.zoom,
-                        (pointer.y - canvas_rect.top() - self.view.pan[1]) / self.view.zoom,
-                    ];
-                    let factor = (scroll * 0.0015).exp();
-                    self.view.zoom =
-                        (self.view.zoom * factor).clamp(self.zoom_range.0, self.zoom_range.1);
-                    self.view.pan[0] = pointer.x - canvas_rect.left() - world[0] * self.view.zoom;
-                    self.view.pan[1] = pointer.y - canvas_rect.top() - world[1] * self.view.zoom;
-                }
-            }
+        let scroll = ui.input(|input| input.smooth_scroll_delta.y);
+        if pointer_inside
+            && scroll.abs() > f32::EPSILON
+            && let Some(pointer) = ui.ctx().pointer_hover_pos()
+        {
+            let world = [
+                (pointer.x - canvas_rect.left() - self.view.pan[0]) / self.view.zoom,
+                (pointer.y - canvas_rect.top() - self.view.pan[1]) / self.view.zoom,
+            ];
+            let factor = (scroll * 0.0015).exp();
+            self.view.zoom = (self.view.zoom * factor).clamp(self.zoom_range.0, self.zoom_range.1);
+            self.view.pan[0] = pointer.x - canvas_rect.left() - world[0] * self.view.zoom;
+            self.view.pan[1] = pointer.y - canvas_rect.top() - world[1] * self.view.zoom;
         }
 
         if self.pending.is_some() && key(ui, Key::Escape) {
@@ -791,24 +789,21 @@ impl<'a> NodeCanvas<'a> {
             *self.pending = None;
         }
 
-        if let Some(pending) = self.pending.as_ref() {
-            if let Some(node) = self.nodes.iter().find(|node| node.key == pending.node) {
-                if let Some(start) = socket_position(
-                    node,
-                    pending.direction,
-                    pending.port.as_str(),
-                    self.view.pan,
-                ) {
-                    if let Some(pointer) = ui.ctx().pointer_hover_pos() {
-                        if canvas_rect.contains(pointer) {
-                            ui.painter().line_segment(
-                                [start, pointer],
-                                Stroke::new(2.0, palette.accent_text),
-                            );
-                        }
-                    }
-                }
-            }
+        if let Some(pending) = self.pending.as_ref()
+            && let Some(node) = self.nodes.iter().find(|node| node.key == pending.node)
+            && let Some(start) = socket_position(
+                node,
+                pending.direction,
+                pending.port.as_str(),
+                self.view.pan,
+            )
+            && let Some(pointer) = ui.ctx().pointer_hover_pos()
+            && canvas_rect.contains(pointer)
+        {
+            ui.painter().line_segment(
+                [start, pointer],
+                Stroke::new(2.0, palette.accent_text),
+            );
         }
 
         if self.minimap && !self.nodes.is_empty() {
