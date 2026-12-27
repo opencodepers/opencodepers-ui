@@ -79,7 +79,15 @@ impl TimelineTrack {
     }
 
     pub fn keyframe(mut self, keyframe: TimelineKeyframe) -> Self {
-        self.keyframes.push(keyframe);
+        if let Some(existing) = self
+            .keyframes
+            .iter_mut()
+            .find(|existing| existing.id == keyframe.id || existing.frame == keyframe.frame)
+        {
+            *existing = keyframe;
+        } else {
+            self.keyframes.push(keyframe);
+        }
         self.keyframes.sort_by_key(|keyframe| keyframe.frame);
         self
     }
@@ -97,6 +105,7 @@ pub struct TimelineTrackEditorResponse {
     pub response: Response,
     pub changed: bool,
     pub frame_changed: bool,
+    pub selection_changed: bool,
     pub added_keys: Vec<(String, u64)>,
     pub removed_keys: Vec<(String, u64)>,
     pub selected: Option<TimelineKeySelection>,
@@ -150,6 +159,7 @@ impl<'a> TimelineTrackEditor<'a> {
         let start = *self.range.start();
         let end = (*self.range.end()).max(start.saturating_add(1));
         let before_frame = *self.frame;
+        let before_selected = (*self.selected).clone();
         let before_tracks = self.tracks.clone();
         *self.frame = (*self.frame).clamp(start, end);
 
@@ -211,13 +221,19 @@ impl<'a> TimelineTrackEditor<'a> {
                         row.bottom(),
                         Stroke::new(1.0, palette.border),
                     );
-                    ui.painter().text(
-                        pos2(row.left() + 8.0, row.center().y),
-                        Align2::LEFT_CENTER,
-                        &track.label,
-                        fonts::regular(theme.metrics.font_small),
-                        palette.text,
+                    let label_rect = Rect::from_min_max(
+                        row.left_top(),
+                        pos2(row.left() + label_width, row.bottom()),
                     );
+                    ui.painter()
+                        .with_clip_rect(label_rect.shrink(4.0))
+                        .text(
+                            pos2(row.left() + 8.0, row.center().y),
+                            Align2::LEFT_CENTER,
+                            &track.label,
+                            fonts::regular(theme.metrics.font_small),
+                            palette.text,
+                        );
 
                     let plot = Rect::from_min_max(
                         pos2(row.left() + label_width, row.top()),
@@ -391,14 +407,16 @@ impl<'a> TimelineTrackEditor<'a> {
             response = response.union(inner);
         }
         let frame_changed = *self.frame != before_frame;
+        let selection_changed = *self.selected != before_selected;
         changed |= *self.tracks != before_tracks;
-        if changed || frame_changed {
+        if changed || frame_changed || selection_changed {
             response.mark_changed();
         }
         TimelineTrackEditorResponse {
             response,
             changed,
             frame_changed,
+            selection_changed,
             added_keys,
             removed_keys,
             selected: (*self.selected).clone(),
