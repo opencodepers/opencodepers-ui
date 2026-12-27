@@ -218,14 +218,14 @@ focused row. There is no built-in expand/collapse or virtualisation.
 
 ## Tree view
 ```rust
-let mut nodes = [
+let nodes = [
     TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true),
     TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak")
-        .detail("6.2 m").visibility(&mut trunk_visible),
+        .detail("6.2 m"),
     TreeNode::new("canopy", "Canopy").icon(Icon::Leaf).parent("oak"),
 ];
 let mut selected = Some("oak".to_owned());
-TreeView::new(&mut nodes, &mut selected).show(ui);
+TreeView::new(&nodes, &mut selected).show(ui);
 ```
 
 Nodes are supplied in display order with stable unique keys. Use `.parent(key)`
