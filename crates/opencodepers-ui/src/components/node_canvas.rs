@@ -823,7 +823,8 @@ impl<'a> NodeCanvas<'a> {
                 canvas_response.id.with("graph-minimap"),
                 Sense::click_and_drag(),
             );
-            minimap_response.on_hover_text("Click or drag to navigate the graph");
+            let minimap_response =
+                minimap_response.on_hover_text("Click or drag to navigate the graph");
             if (minimap_response.clicked() || minimap_response.dragged())
                 && let Some(pointer) = minimap_response.interact_pointer_pos()
             {
