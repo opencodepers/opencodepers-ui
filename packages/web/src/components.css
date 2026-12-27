@@ -755,7 +755,28 @@
   border-radius: 4px;
   background-color: var(--op-well);
 }
-.op-curve-editor canvas { display: block; width: 100%; height: 100%; }
+.op-curve-editor canvas,
+.op-curve-editor svg { display: block; width: 100%; height: 100%; }
+.op-curve-editor [data-op-curve-path] {
+  fill: none;
+  stroke: var(--op-accent-text);
+  stroke-width: 2.25;
+  vector-effect: non-scaling-stroke;
+}
+.op-curve-editor [data-op-curve-point] {
+  fill: var(--op-surface);
+  stroke: var(--op-accent-text);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+  touch-action: none;
+}
+.op-curve-editor [data-op-curve-point][aria-selected="true"],
+.op-curve-editor [data-op-curve-point].is-selected {
+  fill: var(--op-accent-fill);
+  stroke: var(--op-warning-text);
+  stroke-width: 2.5;
+}
 
 /* Status, progress and notification surfaces ------------------------------ */
 .op-profiler-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1px; background: var(--op-border); }
@@ -1020,3 +1041,21 @@
   .op-command-palette { width: calc(100vw - 16px); max-height: 90dvh; }
   .op-node-canvas { min-height: 220px; }
 }
+
+[data-op-table] [data-op-sort] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 3px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+[data-op-table] [data-op-sort]:hover { background: var(--op-control-hover); }
+[data-op-table] [data-op-row][hidden] { display: none !important; }
+[data-op-table] [aria-sort="ascending"]::after { content: "↑"; color: var(--op-accent-text); }
+[data-op-table] [aria-sort="descending"]::after { content: "↓"; color: var(--op-accent-text); }
