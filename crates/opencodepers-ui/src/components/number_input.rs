@@ -259,6 +259,7 @@ impl Widget for NumberInput<'_> {
                 && key(ui, Key::Backspace)
             {
                 v = tidy(d, &self.range, self.decimals);
+                applied_mixed = self.mixed;
             }
             if r.clicked() {
                 let value = if self.mixed {
