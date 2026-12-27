@@ -185,8 +185,11 @@ function sortTable(root, table, button) {
   rows.forEach((row) => fragment.appendChild(row));
   body.appendChild(fragment);
   table.querySelectorAll("[data-op-sort]").forEach((item) => {
-    item.dataset.opDirection = item === button ? direction : "none";
-    item.setAttribute("aria-sort", item === button ? direction : "none");
+    const active = item === button;
+    item.dataset.opDirection = active ? direction : "none";
+    item.setAttribute("aria-pressed", String(active));
+    const heading = item.closest("th");
+    if (heading) heading.setAttribute("aria-sort", active ? direction : "none");
   });
   emit(root, "opsortchange", { key, direction, type, table });
 }
@@ -282,6 +285,8 @@ function addCurvePoint(root, curve, clientX, clientY) {
     1 - (clientY - rect.top - padding) / Math.max(1, rect.height - padding * 2)));
   const points = Array.from(curve.querySelectorAll("[data-op-curve-point]"));
   if (points.length >= 256 || points.some((point) => Math.abs(Number(point.dataset.opX) - x) < 0.002)) return;
+  const svg = curve.matches("svg") ? curve : curve.querySelector("svg");
+  if (!svg) return;
   const point = curve.ownerDocument.createElementNS(SVG_NS, "circle");
   const nextId = points.reduce((maximum, candidate) => {
     const value = Number(candidate.dataset.opCurvePoint);
@@ -294,7 +299,7 @@ function addCurvePoint(root, curve, clientX, clientY) {
   point.setAttribute("tabindex", "0");
   point.setAttribute("role", "slider");
   point.setAttribute("aria-label", "Curve point " + nextId);
-  curve.appendChild(point);
+  svg.appendChild(point);
   redrawCurve(curve);
   selectCurvePoint(root, curve, point);
   emit(root, "opcurvepointadd", { key: String(nextId), x, y, curve });
@@ -520,7 +525,8 @@ export function mountOpenCodePersUI(root = document) {
       if (curve) {
         const currentX = Number(curvePoint.dataset.opX || 0);
         const currentY = Number(curvePoint.dataset.opY || 0);
-        if (event.key === "Delete" || event.key === "Backspace") {
+        if ((event.key === "Delete" || event.key === "Backspace") &&
+            curve.querySelectorAll("[data-op-curve-point]").length > 2) {
           event.preventDefault();
           emit(root, "opcurvepointdelete", {
             key: curvePoint.dataset.opCurvePoint || curvePoint.id || null,
