@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 25] = [
+const PAGES: [Page; 29] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -43,6 +43,22 @@ const PAGES: [Page; 25] = [
 });"#,
     },
     Page {
+        name: "Toolbar",
+        icon: Icon::Sliders,
+        about: "Compact, grouped actions for editor headers and tool shelves.",
+        keys: &[("Hover", "Read tooltips"), ("Click", "Run or toggle a tool")],
+        code: r#"Toolbar::new()
+    .group(|ui| {
+        ui.add(IconButton::new(Icon::Cursor, "Select"));
+        ui.add(IconButton::new(Icon::Move, "Move"));
+    })
+    .separator()
+    .group(|ui| {
+        ui.add(IconButton::new(Icon::Grid, "Grid"));
+    })
+    .show(ui);"#,
+    },
+    Page {
         name: "Text input",
         icon: Icon::Cursor,
         about: "Standard, searchable and rename-in-place fields.",
@@ -64,6 +80,13 @@ const PAGES: [Page; 25] = [
             ("Backspace", "Reset"),
         ],
         code: "ui.add(NumberInput::new(&mut height).inline(\"Height\")\n    .range(0.0..=20.0).step(0.1).decimals(2).unit(\"m\"));",
+    },
+    Page {
+        name: "Vector input",
+        icon: Icon::Move,
+        about: "Three aligned X/Y/Z values for location, rotation, scale and directions.",
+        keys: &[("Drag", "Scrub each axis"), ("Click / Enter", "Type a value"), ("Backspace", "Reset an axis")],
+        code: "ui.add(VectorInput::new(&mut location).label(\"Location\")\n    .unit(\"m\").step(0.01).decimals(3));",
     },
     Page {
         name: "Slider",
@@ -88,6 +111,13 @@ const PAGES: [Page; 25] = [
             ("Esc", "Close"),
         ],
         code: "ui.add(Dropdown::new(\"noise\", &mut index, &options).searchable());",
+    },
+    Page {
+        name: "Color input",
+        icon: Icon::Leaf,
+        about: "A colour swatch and RGBA editor for material, light and simulation properties.",
+        keys: &[("Click", "Open colour editor"), ("Esc", "Close popup")],
+        code: "ui.add(ColorInput::new(&mut base_color).label(\"Base colour\"));",
     },
     Page {
         name: "Toggle",
@@ -169,6 +199,21 @@ const PAGES: [Page; 25] = [
 TreeView::new(&nodes, &mut selected).show(ui);"#,
     },
     Page {
+        name: "Data table",
+        icon: Icon::Grid,
+        about: "Sortable columns, selectable rows and virtualised scrolling for large technical lists.",
+        keys: &[("Click column", "Sort ascending / descending"), ("Click row", "Select")],
+        code: r#"let columns = [
+    TableColumn::new("Name").width(180.0),
+    TableColumn::new("Vertices").align(egui::Align::Max),
+];
+let rows = [
+    TableRow::new("oak", &["Oak mesh", "12,480"]),
+    TableRow::new("pine", &["Pine mesh", "8,120"]),
+];
+DataTable::new(&columns, &rows, &mut selected).show(ui);"#,
+    },
+    Page {
         name: "Scroll area",
         icon: Icon::ChevronDown,
         about: "A scroll area with a slim bar and an optional frame.",
@@ -248,10 +293,10 @@ if out.should_close { open = false; }"#,
 
 /// Sidebar headings, each with how many of `PAGES` it covers.
 const GROUPS: [(&str, usize); 6] = [
-    ("Actions", 3),
-    ("Inputs", 4),
+    ("Actions", 4),
+    ("Inputs", 6),
     ("Selection", 5),
-    ("Layout", 6),
+    ("Layout", 7),
     ("Feedback", 6),
     ("Foundations", 1),
 ];
@@ -282,6 +327,9 @@ pub struct Gallery {
     /// Jump the page to this scroll offset, for screenshots and deep links.
     pub scroll: Option<egui::Vec2>,
     tree_selected: Option<String>,
+    vector: [f64; 3],
+    color: egui::Color32,
+    table_selected: Option<String>,
 }
 
 impl Default for Gallery {
@@ -311,6 +359,9 @@ impl Default for Gallery {
             banner_open: true,
             scroll: None,
             tree_selected: Some("oak".into()),
+            vector: [1.25, 0.0, -2.5],
+            color: egui::Color32::from_rgb(0x6F, 0x94, 0x55),
+            table_selected: Some("oak".into()),
         }
     }
 }
@@ -389,7 +440,7 @@ impl Gallery {
                 scroll = scroll.scroll_offset(offset);
             }
             scroll.show(ui, |ui| {
-                let width = (ui.available_width() - 32.0).min(720.0);
+                let width = (ui.available_width() - 32.0).min(1080.0);
                 ui.horizontal(|ui| {
                     ui.add_space(16.0);
                     ui.vertical(|ui| {
@@ -533,8 +584,22 @@ impl Gallery {
         let options = ["Perlin", "Simplex", "Worley"];
         match PAGES[self.page].name {
             "Button" => {
-                ui.add(Button::primary("Grow tree").full_width());
+                ui.add(Button::primary("Generate").full_width());
                 ui.add(Button::new("Cancel").full_width());
+            }
+            "Toolbar" => {
+                Toolbar::new()
+                    .group(|ui| {
+                        ui.add(IconButton::new(Icon::Cursor, "Select").selected(self.checked));
+                        ui.add(IconButton::new(Icon::Move, "Move"));
+                        ui.add(IconButton::new(Icon::Rotate, "Rotate"));
+                    })
+                    .separator()
+                    .group(|ui| {
+                        ui.add(IconButton::new(Icon::Grid, "Grid").selected(self.on));
+                        ui.add(IconButton::new(Icon::Cube, "Wireframe"));
+                    })
+                    .show(ui);
             }
             "Icon button" => {
                 ui.horizontal(|ui| {
@@ -550,6 +615,15 @@ impl Gallery {
                 ui.add(TextInput::search(&mut self.search).hint("Search"));
             }
             "Number input" => self.stack(ui),
+            "Vector input" => {
+                ui.add(
+                    VectorInput::new(&mut self.vector)
+                        .label("Location")
+                        .unit("m")
+                        .step(0.01)
+                        .decimals(3),
+                );
+            }
             "Slider" => {
                 ui.add(
                     Slider::new(&mut self.slider, 0.0..=1.0)
@@ -563,6 +637,9 @@ impl Gallery {
             }
             "Dropdown" => {
                 ui.add(Dropdown::new("sample", &mut self.choice, &options).label("Noise"));
+            }
+            "Color input" => {
+                ui.add(ColorInput::new(&mut self.color).label("Base colour"));
             }
             "Tabs" => {
                 ui.add(Tabs::new(
@@ -603,6 +680,7 @@ impl Gallery {
             }
             "Context menu" => self.menu_row(ui),
             "List row" => self.list(ui),
+            "Data table" => self.table(ui),
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
             "Badge" => {
