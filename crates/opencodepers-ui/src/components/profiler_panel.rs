@@ -59,16 +59,26 @@ impl<'a> ProfileMetric<'a> {
     }
 
     fn current(self) -> Option<f32> {
-        self.samples.iter().rev().copied().find(|value| value.is_finite())
+        self.samples
+            .iter()
+            .rev()
+            .copied()
+            .find(|value| value.is_finite())
     }
 
     fn status(self) -> ProfileStatus {
         let Some(current) = self.current() else {
             return ProfileStatus::Unavailable;
         };
-        if self.critical_at.is_some_and(|threshold| current >= threshold) {
+        if self
+            .critical_at
+            .is_some_and(|threshold| current >= threshold)
+        {
             ProfileStatus::Critical
-        } else if self.warning_at.is_some_and(|threshold| current >= threshold) {
+        } else if self
+            .warning_at
+            .is_some_and(|threshold| current >= threshold)
+        {
             ProfileStatus::Warning
         } else {
             ProfileStatus::Normal
@@ -115,10 +125,7 @@ pub struct ProfilerPanel<'a> {
 }
 
 impl<'a> ProfilerPanel<'a> {
-    pub fn new(
-        metrics: &'a [ProfileMetric<'a>],
-        selected: &'a mut Option<String>,
-    ) -> Self {
+    pub fn new(metrics: &'a [ProfileMetric<'a>], selected: &'a mut Option<String>) -> Self {
         Self {
             metrics,
             selected,
@@ -183,7 +190,13 @@ impl<'a> ProfilerPanel<'a> {
                     for metric in self.metrics {
                         let current = metric.current().map_or_else(
                             || "—".to_owned(),
-                            |value| format!("{value:.precision$} {}", metric.unit, precision = self.decimals),
+                            |value| {
+                                format!(
+                                    "{value:.precision$} {}",
+                                    metric.unit,
+                                    precision = self.decimals
+                                )
+                            },
                         );
                         let row = ui.add(
                             ListRow::new(metric.label)
@@ -240,8 +253,9 @@ impl<'a> ProfilerPanel<'a> {
 fn profile_stats(samples: &[f32]) -> Option<ProfileStats> {
     let mut values = samples.iter().copied().filter(|value| value.is_finite());
     let first = values.next()?;
-    let (sum, count, peak, minimum, maximum) =
-        values.fold((first, 1_usize, first, first, first), |(sum, count, peak, min, max), value| {
+    let (sum, count, peak, minimum, maximum) = values.fold(
+        (first, 1_usize, first, first, first),
+        |(sum, count, peak, min, max), value| {
             (
                 sum + value,
                 count + 1,
@@ -249,8 +263,13 @@ fn profile_stats(samples: &[f32]) -> Option<ProfileStats> {
                 min.min(value),
                 max.max(value),
             )
-        });
-    let current = samples.iter().rev().copied().find(|value| value.is_finite())?;
+        },
+    );
+    let current = samples
+        .iter()
+        .rev()
+        .copied()
+        .find(|value| value.is_finite())?;
     Some(ProfileStats {
         current,
         average: sum / count as f32,
@@ -299,8 +318,10 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
 
     ui.add_space(6.0);
     let graph_height = (height - 104.0).max(88.0);
-    let (rect, _) =
-        ui.allocate_exact_size(vec2(ui.available_width().max(1.0), graph_height), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(
+        vec2(ui.available_width().max(1.0), graph_height),
+        Sense::hover(),
+    );
     ui.painter().rect(
         rect,
         radius::CONTROL,
@@ -328,7 +349,10 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
 
     let mut low = finite.iter().copied().fold(f32::INFINITY, f32::min);
     let mut high = finite.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    for threshold in [metric.warning_at, metric.critical_at].into_iter().flatten() {
+    for threshold in [metric.warning_at, metric.critical_at]
+        .into_iter()
+        .flatten()
+    {
         if threshold.is_finite() {
             low = low.min(threshold);
             high = high.max(threshold);
@@ -339,7 +363,8 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
     high += padding;
     let span = (high - low).max(f32::EPSILON);
     let graph = rect.shrink2(vec2(12.0, 10.0));
-    let to_y = |value: f32| graph.bottom() - ((value - low) / span).clamp(0.0, 1.0) * graph.height();
+    let to_y =
+        |value: f32| graph.bottom() - ((value - low) / span).clamp(0.0, 1.0) * graph.height();
 
     for step in 1..4 {
         let y = graph.top() + graph.height() * step as f32 / 4.0;
@@ -360,11 +385,8 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
             && value <= high
         {
             let y = to_y(value);
-            ui.painter().hline(
-                graph.x_range(),
-                y,
-                Stroke::new(1.0, color),
-            );
+            ui.painter()
+                .hline(graph.x_range(), y, Stroke::new(1.0, color));
         }
     }
 
