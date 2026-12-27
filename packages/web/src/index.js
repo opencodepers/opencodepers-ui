@@ -214,6 +214,58 @@ export function mountOpenCodePersUI(root = document) {
       return;
     }
 
+    const graphPort = target.closest("[data-op-port]");
+    if (graphPort && root.contains(graphPort)) {
+      const canvas = graphPort.closest("[data-op-node-canvas]");
+      const owner = graphPort.closest("[data-op-node], .op-node");
+      if (canvas && owner) {
+        const endpoint = {
+          node: owner.dataset.opNode || owner.id,
+          port: graphPort.dataset.opPort || graphPort.id,
+          direction: graphPort.dataset.opDirection || "input",
+          kind: graphPort.dataset.opKind || "any"
+        };
+        const pending = canvas._opPendingPort;
+        if (!pending) {
+          canvas._opPendingPort = { element: graphPort, endpoint };
+          graphPort.setAttribute("aria-pressed", "true");
+        } else {
+          const compatible = pending.endpoint.direction !== endpoint.direction &&
+            pending.endpoint.node !== endpoint.node &&
+            (pending.endpoint.kind === "any" || endpoint.kind === "any" ||
+             pending.endpoint.kind === endpoint.kind);
+          pending.element.removeAttribute("aria-pressed");
+          canvas._opPendingPort = null;
+          if (compatible) {
+            const from = pending.endpoint.direction === "output" ? pending.endpoint : endpoint;
+            const to = pending.endpoint.direction === "input" ? pending.endpoint : endpoint;
+            emit(root, "opgraphconnect", { from, to, canvas });
+          }
+        }
+      }
+      return;
+    }
+
+    const keyframe = target.closest("[data-op-timeline-key], .op-timeline__key");
+    if (keyframe && root.contains(keyframe)) {
+      const timeline = keyframe.closest("[data-op-timeline]");
+      const frame = Number(keyframe.dataset.opFrame || 0);
+      timeline?.querySelectorAll("[data-op-timeline-key], .op-timeline__key").forEach((item) => {
+        item.setAttribute("aria-selected", String(item === keyframe));
+      });
+      if (timeline) {
+        const readout = timeline.querySelector("[data-op-frame-readout]");
+        if (readout) readout.textContent = String(frame).padStart(3, "0");
+      }
+      emit(root, "opkeyframeselect", {
+        track: keyframe.dataset.opTrack || null,
+        key: keyframe.dataset.opTimelineKey || keyframe.id || null,
+        frame,
+        element: keyframe
+      });
+      return;
+    }
+
     const dismissToast = target.closest("[data-op-toast-dismiss]");
     if (dismissToast && root.contains(dismissToast)) {
       const toast = dismissToast.closest("[data-op-toast], .op-toast");
@@ -267,6 +319,41 @@ export function mountOpenCodePersUI(root = document) {
   const onKeyDown = (event) => {
     const target = event.target;
     if (!target || !target.closest) return;
+
+    const selectedKey = target.closest("[data-op-timeline-key], .op-timeline__key");
+    if (selectedKey) {
+      const lane = selectedKey.closest("[data-op-timeline-lane], .op-timeline__lane");
+      const timeline = selectedKey.closest("[data-op-timeline]");
+      const start = Number(lane?.dataset.opFrameStart || timeline?.dataset.opFrameStart || 1);
+      const end = Number(lane?.dataset.opFrameEnd || timeline?.dataset.opFrameEnd || 240);
+      const current = Number(selectedKey.dataset.opFrame || start);
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        emit(root, "opkeyframedelete", {
+          track: selectedKey.dataset.opTrack || lane?.dataset.opTrack || null,
+          key: selectedKey.dataset.opTimelineKey || selectedKey.id || null,
+          frame: current,
+          element: selectedKey
+        });
+        selectedKey.remove();
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        const frame = clampFrame(current + (event.key === "ArrowRight" ? step : -step), start, end);
+        selectedKey.dataset.opFrame = String(frame);
+        selectedKey.style.left = ((frame - start) / Math.max(1, end - start) * 100) + "%";
+        emit(root, "opkeyframechange", {
+          track: selectedKey.dataset.opTrack || lane?.dataset.opTrack || null,
+          key: selectedKey.dataset.opTimelineKey || selectedKey.id || null,
+          previousFrame: current,
+          frame,
+          element: selectedKey
+        });
+        return;
+      }
+    }
 
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
       const trigger = root.querySelector("[data-op-command-open]");
@@ -355,9 +442,108 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   let drag = null;
+  let keyDrag = null;
+  let nodeDrag = null;
+  let graphPan = null;
+
+  const applyGraphTransform = (canvas, x, y, zoom) => {
+    canvas.dataset.opPanX = String(x);
+    canvas.dataset.opPanY = String(y);
+    canvas.dataset.opZoom = String(zoom);
+    canvas.style.setProperty("--op-graph-pan-x", x + "px");
+    canvas.style.setProperty("--op-graph-pan-y", y + "px");
+    canvas.style.setProperty("--op-graph-zoom", String(zoom));
+  };
+
+  const onWheel = (event) => {
+    const canvas = event.target?.closest?.("[data-op-node-canvas]");
+    if (!canvas || !root.contains(canvas)) return;
+    event.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = Number(canvas.dataset.opPanX || 0);
+    const y = Number(canvas.dataset.opPanY || 0);
+    const zoom = Number(canvas.dataset.opZoom || 1);
+    const pointerX = event.clientX - rect.left;
+    const pointerY = event.clientY - rect.top;
+    const worldX = (pointerX - x) / zoom;
+    const worldY = (pointerY - y) / zoom;
+    const nextZoom = Math.max(0.35, Math.min(2.5, zoom * Math.exp(-event.deltaY * 0.001)));
+    const nextX = pointerX - worldX * nextZoom;
+    const nextY = pointerY - worldY * nextZoom;
+    applyGraphTransform(canvas, nextX, nextY, nextZoom);
+    emit(root, "opgraphviewchange", { panX: nextX, panY: nextY, zoom: nextZoom, canvas });
+  };
+
   const onPointerDown = (event) => {
     const target = event.target;
-    const splitter = target && target.closest ? target.closest("[data-op-splitter]") : null;
+    if (!target || !target.closest) return;
+
+    const key = target.closest("[data-op-timeline-key], .op-timeline__key");
+    if (key && event.button === 0) {
+      const lane = key.closest("[data-op-timeline-lane], .op-timeline__lane");
+      const timeline = key.closest("[data-op-timeline]");
+      if (lane && timeline) {
+        keyDrag = {
+          key,
+          lane,
+          timeline,
+          pointerId: event.pointerId,
+          start: Number(lane.dataset.opFrameStart || timeline.dataset.opFrameStart || 1),
+          end: Number(lane.dataset.opFrameEnd || timeline.dataset.opFrameEnd || 240)
+        };
+        key.setAttribute("aria-grabbed", "true");
+        key.focus?.();
+        if (key.setPointerCapture) key.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+      return;
+    }
+
+    const nodeHeader = target.closest("[data-op-node-drag], .op-node__header");
+    const node = nodeHeader?.closest("[data-op-node], .op-node");
+    const graph = node?.closest("[data-op-node-canvas]") ||
+      target.closest("[data-op-node-canvas]");
+    if (nodeHeader && node && graph && event.button === 0) {
+      const rect = node.getBoundingClientRect();
+      const canvasZoom = Number(graph.dataset.opZoom || 1);
+      graph.querySelectorAll("[data-op-node], .op-node").forEach((item) => {
+        const selected = item === node;
+        item.setAttribute("aria-selected", String(selected));
+      });
+      nodeDrag = {
+        node,
+        graph,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: Number.parseFloat(node.style.left) || rect.left - graph.getBoundingClientRect().left,
+        top: Number.parseFloat(node.style.top) || rect.top - graph.getBoundingClientRect().top,
+        zoom: canvasZoom
+      };
+      node.setAttribute("data-op-dragging", "true");
+      if (nodeHeader.setPointerCapture) nodeHeader.setPointerCapture(event.pointerId);
+      emit(root, "opgraphnodeselect", { key: node.dataset.opNode || node.id, node });
+      event.preventDefault();
+      return;
+    }
+
+    const graphCanvas = target.closest("[data-op-node-canvas]");
+    if (graphCanvas && (event.button === 1 || (event.button === 0 && event.altKey))) {
+      const rect = graphCanvas.getBoundingClientRect();
+      graphPan = {
+        canvas: graphCanvas,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        panX: Number(graphCanvas.dataset.opPanX || 0),
+        panY: Number(graphCanvas.dataset.opPanY || 0)
+      };
+      if (graphCanvas.setPointerCapture) graphCanvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+
+    const splitter = target.closest("[data-op-splitter]");
     if (!splitter || event.button !== 0) return;
     const parent = splitter.parentElement;
     if (!parent || !parent.classList.contains("op-split-layout")) return;
@@ -387,19 +573,84 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   const onPointerMove = (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const coordinate = drag.axis === "x" ? event.clientX : event.clientY;
-    const next = Math.max(drag.min, Math.min(drag.max, drag.initial + coordinate - drag.start));
-    drag.parent.style.setProperty("--op-split-before", next + "px");
-    drag.splitter.setAttribute("aria-valuenow", String(Math.round(next)));
+    if (drag && event.pointerId === drag.pointerId) {
+      const coordinate = drag.axis === "x" ? event.clientX : event.clientY;
+      const next = Math.max(drag.min, Math.min(drag.max, drag.initial + coordinate - drag.start));
+      drag.parent.style.setProperty("--op-split-before", next + "px");
+      drag.splitter.setAttribute("aria-valuenow", String(Math.round(next)));
+      return;
+    }
+
+    if (keyDrag && event.pointerId === keyDrag.pointerId) {
+      const rect = keyDrag.lane.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const frame = clampFrame(
+        keyDrag.start + fraction * (keyDrag.end - keyDrag.start),
+        keyDrag.start,
+        keyDrag.end
+      );
+      const previous = Number(keyDrag.key.dataset.opFrame || keyDrag.start);
+      if (frame !== previous) {
+        keyDrag.key.dataset.opFrame = String(frame);
+        keyDrag.key.style.left = ((frame - keyDrag.start) / Math.max(1, keyDrag.end - keyDrag.start) * 100) + "%";
+        const playhead = keyDrag.timeline.querySelector("[data-op-timeline-playhead]");
+        if (playhead) playhead.style.setProperty("--op-playhead", ((frame - keyDrag.start) / Math.max(1, keyDrag.end - keyDrag.start) * 100) + "%");
+        emit(root, "opkeyframechange", {
+          track: keyDrag.key.dataset.opTrack || keyDrag.lane.dataset.opTrack || null,
+          key: keyDrag.key.dataset.opTimelineKey || keyDrag.key.id || null,
+          previousFrame: previous,
+          frame,
+          element: keyDrag.key
+        });
+      }
+      return;
+    }
+
+    if (nodeDrag && event.pointerId === nodeDrag.pointerId) {
+      const left = nodeDrag.left + (event.clientX - nodeDrag.startX) / nodeDrag.zoom;
+      const top = nodeDrag.top + (event.clientY - nodeDrag.startY) / nodeDrag.zoom;
+      nodeDrag.node.style.left = left + "px";
+      nodeDrag.node.style.top = top + "px";
+      emit(root, "opgraphnodechange", {
+        key: nodeDrag.node.dataset.opNode || nodeDrag.node.id,
+        x: left,
+        y: top,
+        node: nodeDrag.node
+      });
+      return;
+    }
+
+    if (graphPan && event.pointerId === graphPan.pointerId) {
+      const x = graphPan.panX + event.clientX - graphPan.startX;
+      const y = graphPan.panY + event.clientY - graphPan.startY;
+      applyGraphTransform(graphPan.canvas, x, y, Number(graphPan.canvas.dataset.opZoom || 1));
+    }
   };
 
   const onPointerUp = (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.splitter.releasePointerCapture) {
-      drag.splitter.releasePointerCapture(drag.pointerId);
+    if (drag && event.pointerId === drag.pointerId) {
+      if (drag.splitter.releasePointerCapture) {
+        drag.splitter.releasePointerCapture(drag.pointerId);
+      }
+      drag = null;
+      return;
     }
-    drag = null;
+    if (keyDrag && event.pointerId === keyDrag.pointerId) {
+      keyDrag.key.removeAttribute("aria-grabbed");
+      if (keyDrag.key.releasePointerCapture) keyDrag.key.releasePointerCapture(event.pointerId);
+      keyDrag = null;
+      return;
+    }
+    if (nodeDrag && event.pointerId === nodeDrag.pointerId) {
+      nodeDrag.node.removeAttribute("data-op-dragging");
+      nodeDrag = null;
+      return;
+    }
+    if (graphPan && event.pointerId === graphPan.pointerId) {
+      if (graphPan.canvas.releasePointerCapture) graphPan.canvas.releasePointerCapture(event.pointerId);
+      graphPan = null;
+    }
   };
 
   const onInput = (event) => {
@@ -449,6 +700,7 @@ export function mountOpenCodePersUI(root = document) {
   root.addEventListener("pointerdown", onPointerDown);
   root.addEventListener("pointermove", onPointerMove);
   root.addEventListener("pointerup", onPointerUp);
+  root.addEventListener("wheel", onWheel, { passive: false });
   root.addEventListener("pointercancel", onPointerUp);
 
   root.querySelectorAll("[data-op-command-palette]").forEach((palette) => {
@@ -479,11 +731,17 @@ export function mountOpenCodePersUI(root = document) {
     root.removeEventListener("pointerdown", onPointerDown);
     root.removeEventListener("pointermove", onPointerMove);
     root.removeEventListener("pointerup", onPointerUp);
+    root.removeEventListener("wheel", onWheel);
     root.removeEventListener("pointercancel", onPointerUp);
     if (drag && drag.splitter.releasePointerCapture) {
       drag.splitter.releasePointerCapture(drag.pointerId);
     }
     drag = null;
+    keyDrag?.key.removeAttribute("aria-grabbed");
+    nodeDrag?.node.removeAttribute("data-op-dragging");
+    graphPan = null;
+    keyDrag = null;
+    nodeDrag = null;
   };
 }
 
