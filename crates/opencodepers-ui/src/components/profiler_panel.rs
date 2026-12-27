@@ -20,7 +20,6 @@
 //!     .show(ui);
 
 use crate::fonts;
-use crate::primitives::state_fill;
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Badge, BadgeTone, ListRow, Splitter};
@@ -168,7 +167,7 @@ impl<'a> ProfilerPanel<'a> {
                             .color(ui.theme().palette.text_muted),
                     );
                     ui.separator();
-                    let mut response = None;
+                    let mut response: Option<Response> = None;
                     for metric in self.metrics {
                         let current = metric.current().map_or_else(
                             || "—".to_owned(),
@@ -183,7 +182,7 @@ impl<'a> ProfilerPanel<'a> {
                             *self.selected = Some(metric.key.to_owned());
                         }
                         response = Some(match response {
-                            Some(previous: Response) => previous.union(row),
+                            Some(previous) => previous.union(row),
                             None => row,
                         });
                     }
@@ -285,7 +284,7 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
 
     ui.add_space(6.0);
     let graph_height = (height - 104.0).max(88.0);
-    let (rect, response) =
+    let (rect, _) =
         ui.allocate_exact_size(vec2(ui.available_width().max(1.0), graph_height), Sense::hover());
     ui.painter().rect(
         rect,
@@ -376,7 +375,6 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
     if let Some(last) = points.last() {
         ui.painter().circle_filled(*last, 3.5, palette.accent_text);
     }
-    let _ = response;
 }
 
 fn stat(ui: &mut Ui, label: &str, value: f32, unit: &str, decimals: usize) {
