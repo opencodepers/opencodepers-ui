@@ -212,6 +212,7 @@
           <button class="op-tab" role="tab" aria-selected="true" tabindex="0" data-op-target="tab-transform" type="button">Transform</button>
           <button class="op-tab" role="tab" aria-selected="false" tabindex="-1" data-op-target="tab-geometry" type="button">Geometry</button>
           <button class="op-tab" role="tab" aria-selected="false" tabindex="-1" data-op-target="tab-material" type="button">Material</button>
+          <button class="op-tab" role="tab" aria-selected="false" tabindex="-1" data-op-target="tab-diagnostics" type="button">Diagnostics</button>
         </div>
         <div class="op-panel__body op-tab-panel" id="tab-transform">
           <div class="op-section">
@@ -230,8 +231,52 @@
           </div>
           <div class="op-panel__footer">Reset to defaults <span class="op-spacer"></span><span class="op-code">Object · Oak</span></div>
         </div>
-        <div class="op-panel__body op-tab-panel" id="tab-geometry" hidden><p class="op-muted">Geometry controls are app-owned.</p></div>
+        <div class="op-panel__body op-tab-panel" id="tab-geometry" hidden>
+          <div class="op-section">
+            <h3 class="op-panel__title">Wind response</h3>
+            <p class="op-muted">Double-click to add a point · Drag to shape · Delete to remove</p>
+            <div class="op-curve-editor" data-op-curve-editor data-op-curve-padding="16" style="height:170px">
+              <svg viewBox="0 0 400 180" role="group" aria-label="Wind response curve">
+                <path d="M16 16 V164 H384" stroke="var(--op-border)" fill="none" />
+                <path d="" data-op-curve-path />
+                <circle data-op-curve-point="1" data-op-x="0" data-op-y="0.12" cx="16" cy="145.76" r="5" tabindex="0" role="slider" aria-label="Curve point 1" />
+                <circle data-op-curve-point="2" data-op-x="0.32" data-op-y="0.76" cx="133.76" cy="51.52" r="5" tabindex="0" role="slider" aria-label="Curve point 2" aria-selected="true" />
+                <circle data-op-curve-point="3" data-op-x="0.68" data-op-y="0.58" cx="266.24" cy="78.08" r="5" tabindex="0" role="slider" aria-label="Curve point 3" />
+                <circle data-op-curve-point="4" data-op-x="1" data-op-y="0.92" cx="384" cy="27.84" r="5" tabindex="0" role="slider" aria-label="Curve point 4" />
+              </svg>
+            </div>
+            <div class="op-property-row">
+              <span class="op-property-row__label">Interpolation</span>
+              <span class="op-property-row__value"><select class="op-select"><option>Bezier</option><option>Linear</option><option>Step</option></select></span>
+            </div>
+          </div>
+        </div>
         <div class="op-panel__body op-tab-panel" id="tab-material" hidden><p class="op-muted">Material controls are app-owned.</p></div>
+        <div class="op-panel__body op-tab-panel" id="tab-diagnostics" hidden>
+          <div class="op-section">
+            <h3 class="op-panel__title">Performance samples</h3>
+            <label class="op-property-row">
+              <span class="op-property-row__label">Filter</span>
+              <span class="op-property-row__value"><input class="op-field" data-op-table-search placeholder="Search metrics"></span>
+            </label>
+            <div class="op-table-wrap" data-op-table>
+              <table class="op-table">
+                <thead><tr>
+                  <th><button type="button" data-op-sort="metric" data-op-sort-type="text">Metric</button></th>
+                  <th><button type="button" data-op-sort="current" data-op-sort-type="number" aria-sort="none">Current</button></th>
+                  <th><button type="button" data-op-sort="peak" data-op-sort-type="number" aria-sort="none">Peak</button></th>
+                </tr></thead>
+                <tbody>
+                  <tr data-op-row="frame-time"><td data-op-cell="metric" data-op-value="Frame time">Frame time</td><td class="is-numeric" data-op-cell="current" data-op-value="9.4">9.4 ms</td><td class="is-numeric" data-op-cell="peak" data-op-value="18.2">18.2 ms</td></tr>
+                  <tr data-op-row="gpu-time"><td data-op-cell="metric" data-op-value="GPU time">GPU time</td><td class="is-numeric" data-op-cell="current" data-op-value="8.8">8.8 ms</td><td class="is-numeric" data-op-cell="peak" data-op-value="14.2">14.2 ms</td></tr>
+                  <tr data-op-row="memory"><td data-op-cell="metric" data-op-value="Memory">Memory</td><td class="is-numeric" data-op-cell="current" data-op-value="4.9">4.9 GB</td><td class="is-numeric" data-op-cell="peak" data-op-value="5.1">5.1 GB</td></tr>
+                </tbody>
+              </table>
+              <div class="op-empty-state" data-op-table-empty hidden>No matching metrics</div>
+              <span class="op-muted"><span data-op-table-count>3</span> metrics</span>
+            </div>
+          </div>
+        </div>
       </aside>
     </section>
     <footer class="op-statusbar">
@@ -290,6 +335,15 @@
     });
     document.addEventListener("opgraphconnect", (event) => {
       status.textContent = "Connected " + event.detail.from.port + " to " + event.detail.to.port;
+    });
+    document.addEventListener("opcurvepointchange", (event) => {
+      status.textContent = "Curve point moved to " + event.detail.x.toFixed(2) + ", " + event.detail.y.toFixed(2);
+    });
+    document.addEventListener("opsortchange", (event) => {
+      status.textContent = "Sorted " + event.detail.key + " " + event.detail.direction;
+    });
+    document.addEventListener("optablerowselect", (event) => {
+      status.textContent = "Selected metric: " + event.detail.key;
     });
   </script>
 </body>
