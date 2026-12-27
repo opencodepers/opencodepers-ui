@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 31] = [
+const PAGES: [Page; 33] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -41,6 +41,31 @@ const PAGES: [Page; 31] = [
     ui.add(MenuItem::new("Rename").shortcut("F2"));
     ui.add(MenuItem::new("Delete").danger());
 });"#,
+    },
+    Page {
+        name: "Command palette",
+        icon: Icon::Search,
+        about: "A searchable launcher for actions, tools and workspace commands.",
+        keys: &[
+            ("Ctrl+P", "Open from the app"),
+            ("Type", "Filter commands"),
+            ("Up, Down", "Navigate results"),
+            ("Enter", "Run selected command"),
+            ("Esc", "Close"),
+        ],
+        code: r#"let commands = [
+    CommandItem::new("file.save", "Save project")
+        .category("File")
+        .shortcut("Ctrl+S"),
+    CommandItem::new("viewport.grid", "Toggle ground grid")
+        .category("Viewport")
+        .shortcut("Shift+H"),
+];
+if let Some(key) = CommandPalette::new(&commands, &mut query, &mut selected)
+    .show(ctx, &mut open)
+{
+    run_command(&key);
+}"#,
     },
     Page {
         name: "Popover",
@@ -260,6 +285,26 @@ DataTable::new(&columns, &rows, &mut selected).show(ui);"#,
     .show(ui, |ui| { /* left */ }, |ui| { /* right */ });"#,
     },
     Page {
+        name: "Timeline",
+        icon: Icon::Play,
+        about: "Frame transport, numeric scrubbing, key markers and a draggable ruler for animation and simulation.",
+        keys: &[
+            ("Click / drag", "Scrub the playhead"),
+            ("Previous / Next", "Step one frame"),
+            ("Play / Pause", "Toggle app playback"),
+        ],
+        code: r#"let markers = [
+    TimelineMarker::new(1, "Start"),
+    TimelineMarker::new(48, "Branch bend"),
+    TimelineMarker::new(120, "End"),
+];
+let out = Timeline::new(&mut frame, &mut playing, 1..=120)
+    .fps(24)
+    .markers(&markers)
+    .show(ui);
+if out.play_toggled { update_playback(); }"#,
+    },
+    Page {
         name: "Tooltip",
         icon: Icon::Alert,
         about: "Names a control, explains it and shows its shortcut.",
@@ -329,7 +374,7 @@ if out.should_close { open = false; }"#,
 
 /// Sidebar headings, each with how many of `PAGES` it covers.
 const GROUPS: [(&str, usize); 6] = [
-    ("Actions", 4),
+    ("Actions", 6),
     ("Inputs", 6),
     ("Selection", 5),
     ("Layout", 8),
@@ -370,6 +415,12 @@ pub struct Gallery {
     vector_mixed: [bool; 3],
     popover_grid: bool,
     popover_gizmo: bool,
+    palette_open: bool,
+    palette_query: String,
+    palette_selected: Option<String>,
+    last_command: String,
+    timeline_frame: i32,
+    timeline_playing: bool,
 }
 
 impl Default for Gallery {
@@ -406,6 +457,12 @@ impl Default for Gallery {
             vector_mixed: [true, true, false],
             popover_grid: true,
             popover_gizmo: true,
+            palette_open: false,
+            palette_query: String::new(),
+            palette_selected: None,
+            last_command: String::new(),
+            timeline_frame: 48,
+            timeline_playing: false,
         }
     }
 }
@@ -566,7 +623,9 @@ impl Gallery {
         });
 
         // A dialog and typography have nothing to compare side by side.
-        if !matches!(page.name, "Modal" | "Typography") {
+        if page.name == "Command palette" {
+            card(ui, "Live command palette", |ui| self.sample(ui));
+        } else if !matches!(page.name, "Modal" | "Typography") {
             card(ui, "Density", |ui| {
                 ui.columns(3, |columns| {
                     for (column, density) in columns.iter_mut().zip(Density::ALL) {
@@ -630,6 +689,63 @@ impl Gallery {
             "Button" => {
                 ui.add(Button::primary("Generate").full_width());
                 ui.add(Button::new("Cancel").full_width());
+            }
+            "Command palette" => {
+                let commands = [
+                    CommandItem::new("file.save", "Save project")
+                        .description("Write the current project to disk")
+                        .category("File")
+                        .shortcut("Ctrl+S")
+                        .icon(Icon::Check),
+                    CommandItem::new("file.export", "Export scene")
+                        .description("Export meshes and scene data")
+                        .category("File")
+                        .shortcut("Ctrl+Shift+E")
+                        .icon(Icon::Export),
+                    CommandItem::new("viewport.grid", "Toggle ground grid")
+                        .description("Show or hide the viewport grid")
+                        .category("Viewport")
+                        .shortcut("Shift+H")
+                        .icon(Icon::Grid),
+                    CommandItem::new("viewport.wireframe", "Toggle wireframe")
+                        .category("Viewport")
+                        .icon(Icon::Cube),
+                    CommandItem::new("object.rename", "Rename selected object")
+                        .description("Edit the active object's name")
+                        .category("Object")
+                        .shortcut("F2")
+                        .icon(Icon::Cursor),
+                    CommandItem::new("render.start", "Start render")
+                        .description("Render the current scene")
+                        .category("Render")
+                        .shortcut("F12")
+                        .icon(Icon::Play),
+                    CommandItem::new("render.cancel", "Cancel render")
+                        .category("Render")
+                        .enabled(false)
+                        .icon(Icon::Close),
+                ];
+                if ui
+                    .add(Button::primary("Open command palette").shortcut("Ctrl+P"))
+                    .clicked()
+                {
+                    self.palette_open = true;
+                }
+                if let Some(command) = CommandPalette::new(
+                    &commands,
+                    &mut self.palette_query,
+                    &mut self.palette_selected,
+                )
+                .show(ui.ctx(), &mut self.palette_open)
+                {
+                    self.last_command = command;
+                }
+                if !self.last_command.is_empty() {
+                    ui.label(
+                        egui::RichText::new(format!("Last command: {}", self.last_command))
+                            .color(ui.theme().palette.text_muted),
+                    );
+                }
             }
             "Popover" => {
                 let trigger = ui.add(Button::new("Viewport options").icon(Icon::Sliders));
@@ -724,6 +840,33 @@ impl Gallery {
                 SectionHeader::new("Trunk").show(ui, |ui| {
                     ui.label("Properties");
                 });
+            }
+            "Timeline" => {
+                let markers = [
+                    TimelineMarker::new(1, "Start"),
+                    TimelineMarker::new(48, "Branch bend"),
+                    TimelineMarker::new(120, "Leaf open"),
+                    TimelineMarker::new(240, "End"),
+                ];
+                let out = Timeline::new(
+                    &mut self.timeline_frame,
+                    &mut self.timeline_playing,
+                    1..=240,
+                )
+                .fps(24)
+                .markers(&markers)
+                .show(ui);
+                if out.frame_changed {
+                    self.last_command = format!("Frame {}", self.timeline_frame);
+                }
+                ui.label(
+                    egui::RichText::new(if self.timeline_playing {
+                        "Playback requested — timing is owned by the app."
+                    } else {
+                        "Playback paused."
+                    })
+                    .color(ui.theme().palette.text_muted),
+                );
             }
             "Tooltip" => {
                 ui.add(Button::new("Hover me").full_width())
@@ -1244,6 +1387,21 @@ impl Gallery {
                     });
                 SectionHeader::new("Fixed heading").fixed().show(ui, |_| {});
             }
+            "Timeline" => {
+                row(ui, "Transport state", |ui| {
+                    ui.add(Badge::new("Frame 048"));
+                    ui.add(
+                        Badge::new(if self.timeline_playing { "Playing" } else { "Paused" })
+                            .tone(if self.timeline_playing { BadgeTone::Success } else { BadgeTone::Neutral }),
+                    );
+                    ui.add(Badge::new("24 fps").tone(BadgeTone::Accent));
+                });
+                row(ui, "Markers", |ui| {
+                    ui.add(Badge::new("Start"));
+                    ui.add(Badge::new("Keyframe 048"));
+                    ui.add(Badge::new("End"));
+                });
+            }
             "Tooltip" => {
                 row(ui, "Title", |ui| {
                     ui.add(Button::new("Hover me")).tooltip("Bake");
@@ -1480,6 +1638,17 @@ impl Gallery {
                     self.modal_open = true;
                 }
                 self.modal(ui);
+            }
+            "Command palette" => {
+                row(ui, "Search targets", |ui| {
+                    ui.add(Badge::new("Actions"));
+                    ui.add(Badge::new("Tools"));
+                    ui.add(Badge::new("Panels"));
+                    ui.add(Badge::new("Files"));
+                });
+                row(ui, "Disabled action", |ui| {
+                    ui.add(ListRow::new("Cancel render").icon(Icon::Close).detail("Unavailable"));
+                });
             }
             "Popover" => {
                 row(ui, "Anchored settings", |ui| {
