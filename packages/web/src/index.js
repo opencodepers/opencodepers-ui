@@ -204,4 +204,31 @@ export function mountOpenCodePersUI(root = document) {
   };
 }
 
+
+/**
+ * Mirror an existing Primer-style data-color-mode attribute into OpenCodePers.
+ * Returns a cleanup function that disconnects the observer.
+ */
+export function syncOpenCodePersMode(uiRoot, sourceElement) {
+  if (!uiRoot || !uiRoot.setAttribute) {
+    throw new TypeError("syncOpenCodePersMode expects an element root");
+  }
+  const owner = uiRoot.nodeType === 9 ? uiRoot : uiRoot.ownerDocument;
+  const source = sourceElement || (owner && owner.documentElement);
+  if (!source || !source.getAttribute) return () => {};
+
+  const apply = () => {
+    const mode = source.getAttribute("data-color-mode");
+    if (mode === "dark" || mode === "light" || mode === "auto") {
+      uiRoot.setAttribute("data-op-mode", mode);
+    }
+  };
+  apply();
+
+  if (!globalThis.MutationObserver) return () => {};
+  const observer = new MutationObserver(apply);
+  observer.observe(source, { attributes: true, attributeFilter: ["data-color-mode"] });
+  return () => observer.disconnect();
+}
+
 export const version = "0.1.0";
