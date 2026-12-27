@@ -240,6 +240,8 @@ impl<'a> DataTable<'a> {
                 } else {
                     body.show_rows(ui, row_height, indices.len(), |ui, visible| {
                         ui.set_width(width);
+                        let visible_start = visible.start;
+                        let visible_end = visible.end;
                         for row_index in visible {
                             let row = &self.rows[indices[row_index]];
                             let row_id = table_id.with(("row", row.key));
@@ -260,11 +262,11 @@ impl<'a> DataTable<'a> {
                                 *self.selected = Some(row.key.to_owned());
                             }
                             if row_response.has_focus() {
-                                if key(ui, Key::ArrowDown) && row_index + 1 < indices.len() {
+                                if key(ui, Key::ArrowDown) && row_index + 1 < visible_end {
                                     let next_key = self.rows[indices[row_index + 1]].key;
                                     *self.selected = Some(next_key.to_owned());
                                     focus_target = Some(table_id.with(("row", next_key)));
-                                } else if key(ui, Key::ArrowUp) && row_index > 0 {
+                                } else if key(ui, Key::ArrowUp) && row_index > visible_start {
                                     let previous_key = self.rows[indices[row_index - 1]].key;
                                     *self.selected = Some(previous_key.to_owned());
                                     focus_target = Some(table_id.with(("row", previous_key)));
