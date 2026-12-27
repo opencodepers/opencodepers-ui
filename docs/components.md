@@ -2,7 +2,7 @@
 
 The library currently exposes **30 reusable components**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
-SectionHeader, Banner, Modal, ContextMenu, Splitter, Scroll, TreeView and
+SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
 
 All components read semantic theme tokens and follow Comfortable, Compact
