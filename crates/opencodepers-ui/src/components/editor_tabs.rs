@@ -294,13 +294,13 @@ impl<'a> EditorTabBar<'a> {
             }
         });
 
-        if let Some(index) = focus_target {
-            if let Some(tab) = self.tabs.get(index) {
-                *self.active = Some(tab.key.clone());
-                ui.memory_mut(|memory| {
-                    memory.request_focus(id.with(("editor-tab", tab.key.as_str())));
-                });
-            }
+        if let Some(index) = focus_target
+            && let Some(tab) = self.tabs.get(index)
+        {
+            *self.active = Some(tab.key.clone());
+            ui.memory_mut(|memory| {
+                memory.request_focus(id.with(("editor-tab", tab.key.as_str())));
+            });
         }
 
         let mut reordered = false;
@@ -309,28 +309,28 @@ impl<'a> EditorTabBar<'a> {
             if pointer_down {
                 ui.data_mut(|data| data.insert_temp(drag_id, source_key));
             } else {
-                if let Some(target) = drop_index {
-                    if let Some(from) = self.tabs.iter().position(|tab| tab.key == source_key) {
-                        let tab = self.tabs.remove(from);
-                        let to = target.saturating_sub(usize::from(from < target));
-                        let to = to.min(self.tabs.len());
-                        self.tabs.insert(to, tab);
-                        reordered = from != to;
-                    }
+                if let Some(target) = drop_index
+                    && let Some(from) = self.tabs.iter().position(|tab| tab.key == source_key)
+                {
+                    let tab = self.tabs.remove(from);
+                    let to = target.saturating_sub(usize::from(from < target));
+                    let to = to.min(self.tabs.len());
+                    self.tabs.insert(to, tab);
+                    reordered = from != to;
                 }
                 ui.data_mut(|data| data.remove::<String>(drag_id));
             }
         }
 
-        if let Some(closed_key) = close_key.as_deref() {
-            if let Some(index) = self.tabs.iter().position(|tab| tab.key == closed_key) {
-                self.tabs.remove(index);
-                if self.active.as_deref() == Some(closed_key) {
-                    *self.active = self
-                        .tabs
-                        .get(index.min(self.tabs.len().saturating_sub(1)))
-                        .map(|tab| tab.key.clone());
-                }
+        if let Some(closed_key) = close_key.as_deref()
+            && let Some(index) = self.tabs.iter().position(|tab| tab.key == closed_key)
+        {
+            self.tabs.remove(index);
+            if self.active.as_deref() == Some(closed_key) {
+                *self.active = self
+                    .tabs
+                    .get(index.min(self.tabs.len().saturating_sub(1)))
+                    .map(|tab| tab.key.clone());
             }
         }
 
