@@ -362,8 +362,7 @@ fn compare_cell_values(left: &str, right: &str) -> std::cmp::Ordering {
     let number = |value: &str| {
         value
             .trim()
-            .replace(',', "")
-            .replace('_', "")
+            .replace([',', '_'], "")
             .parse::<f64>()
             .ok()
             .filter(|value| value.is_finite())
