@@ -12,6 +12,7 @@ use opencodepers_ui::*;
 
 struct Node {
     key: String,
+    parent: Option<&'static str>,
     name: String,
     icon: Icon,
     visible: bool,
@@ -41,8 +42,9 @@ pub struct Workspace {
 
 impl Default for Workspace {
     fn default() -> Self {
-        let node = |key: &str, name: &str, icon| Node {
+        let node = |key: &str, parent: Option<&'static str>, name: &str, icon| Node {
             key: key.to_owned(),
+            parent,
             name: name.into(),
             icon,
             visible: true,
@@ -50,13 +52,13 @@ impl Default for Workspace {
         Self {
             tree: TreeParams::default(),
             nodes: vec![
-                node("oak", "English Oak", Icon::Leaf),
-                node("trunk", "Trunk", Icon::Cube),
-                node("branches", "Primary branches", Icon::Layers),
-                node("twigs", "Twigs", Icon::Layers),
-                node("leaf-cards", "Leaf cards", Icon::Leaf),
-                node("ground-scatter", "Ground scatter", Icon::Grid),
-                node("wind-field", "Wind field", Icon::Sliders),
+                node("oak", None, "English Oak", Icon::Leaf),
+                node("trunk", Some("oak"), "Trunk", Icon::Cube),
+                node("branches", Some("oak"), "Primary branches", Icon::Layers),
+                node("twigs", Some("branches"), "Twigs", Icon::Layers),
+                node("leaf-cards", Some("branches"), "Leaf cards", Icon::Leaf),
+                node("ground-scatter", Some("oak"), "Ground scatter", Icon::Grid),
+                node("wind-field", Some("oak"), "Wind field", Icon::Sliders),
             ],
             selected: 0,
             filter: String::new(),
@@ -318,6 +320,33 @@ impl Workspace {
         self.status = format!("Grew seed {}", self.tree.seed);
     }
 
+    fn matches_filter(nodes: &[Node], index: usize, query: &str) -> bool {
+        if query.is_empty() || nodes[index].name.to_lowercase().contains(query) {
+            return true;
+        }
+        nodes.iter().any(|candidate| {
+            if !candidate.name.to_lowercase().contains(query) {
+                return false;
+            }
+            let mut parent = candidate.parent;
+            let mut depth = 0;
+            while let Some(key) = parent {
+                if key == nodes[index].key {
+                    return true;
+                }
+                parent = nodes
+                    .iter()
+                    .find(|node| node.key == key)
+                    .and_then(|node| node.parent);
+                depth += 1;
+                if depth > nodes.len() {
+                    break;
+                }
+            }
+            false
+        })
+    }
+
     fn outliner(&mut self, ui: &mut egui::Ui) {
         let theme = ui.theme();
         let (p, m) = (theme.palette, theme.metrics);
@@ -333,17 +362,15 @@ impl Workspace {
                     .nodes
                     .iter()
                     .enumerate()
-                    .filter(|(index, node)| {
-                        *index == 0 || node.name.to_lowercase().contains(&query)
-                    })
+                    .filter(|(index, _)| Self::matches_filter(&self.nodes, *index, &query))
                     .map(|(index, node)| {
                         let item = TreeNode::new(&node.key, &node.name)
                             .icon(node.icon)
                             .detail(if index == 0 { "Species" } else { "Layer" });
-                        if index == 0 {
-                            item.expanded(true)
+                        if let Some(parent) = node.parent {
+                            item.parent(parent)
                         } else {
-                            item.parent("oak")
+                            item.expanded(true)
                         }
                     })
                     .collect();
@@ -374,6 +401,7 @@ impl Workspace {
             let key = format!("layer-{next:02}");
             self.nodes.push(Node {
                 key,
+                parent: Some("oak"),
                 name: format!("Layer {next}"),
                 icon: Icon::Layers,
                 visible: true,
