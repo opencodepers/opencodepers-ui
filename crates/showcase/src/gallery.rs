@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 34] = [
+const PAGES: [Page; 35] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -265,6 +265,28 @@ let rows = [
 DataTable::new(&columns, &rows, &mut selected).show(ui);"#,
     },
     Page {
+        name: "Asset browser",
+        icon: Icon::Cube,
+        about: "Searchable mesh, material, texture, node, fabric and cache browser with list and thumbnail-grid modes.",
+        keys: &[
+            ("Type", "Filter by name, type or metadata"),
+            ("List / Grid", "Change presentation"),
+            ("Click", "Select an asset"),
+        ],
+        code: r#"let items = [
+    AssetItem::new("oak_mesh", "English Oak", "Mesh")
+        .detail("12,480 vertices")
+        .icon(Icon::Cube),
+    AssetItem::new("oak_bark", "Oak Bark", "Material")
+        .detail("2K · PBR")
+        .icon(Icon::Leaf),
+];
+AssetBrowser::new(&items, &mut query, &mut selected, &mut view)
+    .sort_by(AssetSort::Name)
+    .columns(4)
+    .show(ui);"#,
+    },
+    Page {
         name: "Scroll area",
         icon: Icon::ChevronDown,
         about: "A scroll area with a slim bar and an optional frame.",
@@ -395,7 +417,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 6),
     ("Inputs", 6),
     ("Selection", 5),
-    ("Layout", 8),
+    ("Layout", 9),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -441,6 +463,9 @@ pub struct Gallery {
     timeline_playing: bool,
     toasts: Vec<ToastMessage>,
     next_toast_id: u64,
+    asset_query: String,
+    asset_selected: Option<String>,
+    asset_view: AssetView,
 }
 
 impl Default for Gallery {
@@ -485,6 +510,9 @@ impl Default for Gallery {
             timeline_playing: false,
             toasts: Vec::new(),
             next_toast_id: 1,
+            asset_query: String::new(),
+            asset_selected: Some("oak_mesh".into()),
+            asset_view: AssetView::Grid,
         }
     }
 }
@@ -918,6 +946,47 @@ impl Gallery {
             }
             "Context menu" => self.menu_row(ui),
             "List row" => self.list(ui),
+            "Asset browser" => {
+                let assets = [
+                    AssetItem::new("oak_mesh", "English Oak", "Mesh")
+                        .detail("12,480 vertices")
+                        .icon(Icon::Cube),
+                    AssetItem::new("oak_bark", "Oak Bark", "Material")
+                        .detail("2K · PBR")
+                        .icon(Icon::Leaf),
+                    AssetItem::new("pine_mesh", "Scots Pine", "Mesh")
+                        .detail("8,120 vertices")
+                        .icon(Icon::Cube),
+                    AssetItem::new("wind_field", "Wind Field", "Force")
+                        .detail("Simulation")
+                        .icon(Icon::Sliders),
+                    AssetItem::new("leaf_card", "Leaf Card", "Geometry")
+                        .detail("4 variants")
+                        .icon(Icon::Layers),
+                    AssetItem::new("meadow", "Meadow", "Collection")
+                        .detail("128 assets")
+                        .icon(Icon::Grid),
+                    AssetItem::new("bark_noise", "Bark Noise", "Texture")
+                        .detail("Procedural")
+                        .icon(Icon::Settings),
+                    AssetItem::new("branch_generator", "Branch Generator", "Node")
+                        .detail("Geometry")
+                        .icon(Icon::Move),
+                ];
+                let out = AssetBrowser::new(
+                    &assets,
+                    &mut self.asset_query,
+                    &mut self.asset_selected,
+                    &mut self.asset_view,
+                )
+                .sort_by(AssetSort::Name)
+                .columns(4)
+                .max_height(320.0)
+                .show(ui);
+                if out.selection_changed {
+                    self.last_command = out.selected_key.unwrap_or_default();
+                }
+            }
             "Tree view" => {
                 let nodes = [
                     TreeNode::new("scene", "Scene")
@@ -1582,6 +1651,25 @@ impl Gallery {
             "List row" => {
                 self.list(ui);
                 ui.add_enabled(false, ListRow::new("Hidden layer").detail("off"));
+            }
+
+            "Asset browser" => {
+                row(ui, "Presentation", |ui| {
+                    ui.add(
+                        Badge::new(if self.asset_view == AssetView::Grid {
+                            "Grid"
+                        } else {
+                            "List"
+                        })
+                        .tone(BadgeTone::Accent),
+                    );
+                    ui.add(Badge::new("Searchable"));
+                    ui.add(Badge::new("Selectable"));
+                });
+                row(ui, "Sorting", |ui| {
+                    ui.add(Badge::new("Name"));
+                    ui.add(Badge::new("Type"));
+                });
             }
             "Tree view" => {
                 let nodes = [
