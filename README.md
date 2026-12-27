@@ -75,6 +75,7 @@ use opencodepers_ui::*;
 
 // At start-up, and again whenever the user changes theme or density.
 install(&cc.egui_ctx, &Theme::new(GROVE, Mode::Dark, Density::Compact));
+// OpenEmber also has a built-in accent: Theme::new(OPENEMBER, mode, density).
 
 // In your UI code.
 ui.add(Button::primary("Grow tree").icon(Icon::Play));
