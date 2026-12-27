@@ -301,25 +301,21 @@ future extensions.
         TableColumn::new("Vertices").align(egui::Align::Max),
         TableColumn::new("State").sortable(false),
     ];
+    let oak_cells = [
+        TableCell::text("Oak mesh"),
+        TableCell::text("Mesh"),
+        TableCell::formatted_number(12_480.0, "12,480"),
+        TableCell::badge("Ready", BadgeTone::Success),
+    ];
+    let pine_cells = [
+        TableCell::text("Pine mesh"),
+        TableCell::text("Mesh"),
+        TableCell::number(8_120.0),
+        TableCell::boolean(true),
+    ];
     let rows = [
-        TableRow::typed(
-            "oak",
-            &[
-                TableCell::text("Oak mesh"),
-                TableCell::text("Mesh"),
-                TableCell::formatted_number(12_480.0, "12,480"),
-                TableCell::badge("Ready", BadgeTone::Success),
-            ],
-        ),
-        TableRow::typed(
-            "pine",
-            &[
-                TableCell::text("Pine mesh"),
-                TableCell::text("Mesh"),
-                TableCell::number(8_120.0),
-                TableCell::boolean(true),
-            ],
-        ),
+        TableRow::typed("oak", &oak_cells),
+        TableRow::typed("pine", &pine_cells),
     ];
     DataTable::new(&columns, &rows, &mut selected)
         .max_height(260.0)
