@@ -41,11 +41,15 @@ The label is required: it is the tooltip and accessible name.
             ui.add(IconButton::new(Icon::Grid, "Grid"));
             ui.add(IconButton::new(Icon::Cube, "Wireframe"));
         })
+        .overflow_after(1)
         .show(ui);
 
 A toolbar groups related editor commands and separates groups with a hairline.
 Use subtle icon buttons for frequent tools and reserve primary buttons for
 the most important operation. Tool labels must remain available as tooltips.
+overflow_after(n) keeps the first n groups inline and moves the rest to a More
+menu. The cutoff is explicit; width-aware adaptive overflow and drag-customised
+tool shelves are not included yet.
 
 ## Numeric and text inputs
 
@@ -275,8 +279,8 @@ right-clicked.
 
 ## Known limits
 
-- Toolbar grouping is implemented; adaptive overflow and drag-customisation
-  are not included yet.
+- Toolbar supports explicit group-count overflow; width-aware adaptive
+  overflow and drag-customisation are not included yet.
 - DataTable uses string cells and basic numeric/text sorting; typed cells,
   custom delegates and multi-column sorting are future work.
 - TreeView is a compact outliner, not a full virtualised scene graph.
