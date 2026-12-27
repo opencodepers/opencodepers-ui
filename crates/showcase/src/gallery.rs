@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 42] = [
+const PAGES: [Page; 43] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -409,6 +409,31 @@ AssetBrowser::new(&items, &mut query, &mut selected, &mut view)
     .show(ui, |ui| { /* left */ }, |ui| { /* right */ });"#,
     },
     Page {
+        name: "Timeline tracks",
+        icon: Icon::Play,
+        about: "Named property lanes with selectable, movable and removable keyframes.",
+        keys: &[
+            ("Double-click a lane", "Add a keyframe"),
+            ("Drag a key", "Move it to another frame"),
+            ("Click a key", "Select and move the playhead"),
+            ("Delete", "Remove the focused key"),
+        ],
+        code: r#"let result = TimelineTrackEditor::new(
+    &mut tracks,
+    &mut current_frame,
+    &mut selected_key,
+    1..=240,
+)
+.show(ui);
+
+if result.changed {
+    mark_animation_dirty();
+}
+for (track, key_id) in result.added_keys {
+    register_new_key(track, key_id);
+}"#,
+    },
+    Page {
         name: "Timeline",
         icon: Icon::Play,
         about: "Frame transport, numeric scrubbing, key markers and a draggable ruler for animation and simulation.",
@@ -570,7 +595,7 @@ const GROUPS: [(&str, usize); 7] = [
     ("Inputs", 6),
     ("Selection", 5),
     ("Appearance", 2),
-    ("Layout", 14),
+    ("Layout", 15),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -619,6 +644,8 @@ pub struct Gallery {
     range_max: f64,
     timeline_frame: i32,
     timeline_playing: bool,
+    timeline_tracks: Vec<TimelineTrack>,
+    timeline_key_selection: Option<TimelineKeySelection>,
     toasts: Vec<ToastMessage>,
     next_toast_id: u64,
     asset_query: String,
@@ -689,6 +716,30 @@ impl Default for Gallery {
             range_max: 0.85,
             timeline_frame: 48,
             timeline_playing: false,
+            timeline_tracks: vec![
+                TimelineTrack::new("wind", "Wind strength")
+                    .color(egui::Color32::from_rgb(0x6D, 0xA5, 0xD8))
+                    .keyframe(TimelineKeyframe::new(1, 1))
+                    .keyframe(
+                        TimelineKeyframe::new(2, 48)
+                            .interpolation(KeyframeInterpolation::Bezier),
+                    )
+                    .keyframe(TimelineKeyframe::new(3, 120)),
+                TimelineTrack::new("growth", "Growth")
+                    .color(egui::Color32::from_rgb(0x83, 0xB8, 0x72))
+                    .keyframe(TimelineKeyframe::new(1, 1))
+                    .keyframe(TimelineKeyframe::new(2, 80))
+                    .keyframe(TimelineKeyframe::new(3, 180)),
+                TimelineTrack::new("rotation", "Branch rotation")
+                    .color(egui::Color32::from_rgb(0xD6, 0xA7, 0x5F))
+                    .keyframe(TimelineKeyframe::new(1, 24))
+                    .keyframe(TimelineKeyframe::new(2, 96))
+                    .keyframe(TimelineKeyframe::new(3, 160)),
+            ],
+            timeline_key_selection: Some(TimelineKeySelection {
+                track_key: "wind".into(),
+                keyframe_id: 2,
+            }),
             toasts: Vec::new(),
             next_toast_id: 1,
             asset_query: String::new(),
@@ -962,6 +1013,7 @@ impl Gallery {
                 | "Node canvas"
                 | "Dock space"
                 | "Profiler panel"
+                | "Timeline tracks"
         ) {
             card(ui, "Live example", |ui| self.sample(ui));
         } else if !matches!(page.name, "Modal" | "Typography") {
@@ -1386,6 +1438,25 @@ impl Gallery {
                     .show(ui);
                 if out.points_changed {
                     self.last_command = format!("{} curve points", self.curve_points.len());
+                }
+            }
+            "Timeline tracks" => {
+                let out = TimelineTrackEditor::new(
+                    &mut self.timeline_tracks,
+                    &mut self.timeline_frame,
+                    &mut self.timeline_key_selection,
+                    1..=240,
+                )
+                .max_height(260.0)
+                .show(ui);
+                if out.changed {
+                    self.last_command = format!(
+                        "{} animated tracks",
+                        self.timeline_tracks.len(),
+                    );
+                }
+                if out.frame_changed {
+                    self.timeline_playing = false;
                 }
             }
             "Timeline" => {
@@ -2187,6 +2258,19 @@ impl Gallery {
                             .show(ui);
                     });
                 }
+            }
+            "Timeline tracks" => {
+                row(ui, "Key types", |ui| {
+                    ui.add(Badge::new("Constant"));
+                    ui.add(Badge::new("Linear").tone(BadgeTone::Accent));
+                    ui.add(Badge::new("Bezier").tone(BadgeTone::Success));
+                });
+                row(ui, "Track operations", |ui| {
+                    ui.add(Badge::new("Select"));
+                    ui.add(Badge::new("Move"));
+                    ui.add(Badge::new("Add"));
+                    ui.add(Badge::new("Delete"));
+                });
             }
             "Timeline" => {
                 row(ui, "Transport state", |ui| {
