@@ -129,8 +129,8 @@ output-to-input socket clicks. Timeline keys can be selected, dragged,
 nudged with arrow keys and removed with Delete. Curve points can be added by
 double-clicking the graph, dragged, nudged and deleted while at least two
 control points remain. Technical tables support typed text/number sorting,
-row selection and filtering. Colour ramps support RGB or constant interpolation,
-stop insertion, selection, dragging, keyboard nudging and deletion while
+row selection and filtering. Colour ramps expose RGB/constant interpolation, stop insertion, selection,
+dragging, keyboard nudging and deletion while
 preserving at least two stops. Dismiss buttons remove toast elements after
 emitting the dismissal event.
 
