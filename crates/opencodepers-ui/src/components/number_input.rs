@@ -35,7 +35,7 @@ pub struct NumberInput<'a> {
     pub(crate) unit: &'a str,
     pub(crate) steppers: bool,
     pub(crate) width: Option<f32>,
-    pub(crate) label: Option<&'a str>,
+    pub(crate) label: Option<String>,
     pub(crate) inline: Option<&'a str>,
     pub(crate) default_value: Option<f64>,
     pub(crate) mixed: bool,
@@ -100,8 +100,8 @@ impl<'a> NumberInput<'a> {
         self
     }
     /// Accessible name. Not needed with `inline` or inside a `property_row`.
-    pub fn label(mut self, label: &'a str) -> Self {
-        self.label = Some(label);
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
         self
     }
     /// Show a label inside the field, value on the right.
@@ -143,7 +143,7 @@ impl Widget for NumberInput<'_> {
         let before = *self.value;
         let mut v = before;
         let mut applied_mixed = false;
-        let name = accessible_name(ui, self.label.or(self.inline), "Value");
+        let name = accessible_name(ui, self.label.as_deref().or(self.inline), "Value");
         let (lo, hi) = (*self.range.start(), *self.range.end());
         let bounded = lo > f64::MIN && hi < f64::MAX && hi > lo;
 
