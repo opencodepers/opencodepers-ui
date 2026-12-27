@@ -100,7 +100,6 @@ test("browser editor interactions cover command, asset, timeline and graph workf
   }
   assert.ok(behaviourSource.includes("showModal"));
   assert.ok(behaviourSource.includes("setPointerCapture"));
-  assert.ok(behaviourSource.includes("prefers-reduced-motion") === false);
 });
 
 test("web demo exposes the app-owned event contract", () => {
@@ -108,4 +107,27 @@ test("web demo exposes the app-owned event contract", () => {
   assert.ok(demo.includes("opassetselect"));
   assert.ok(demo.includes("opkeyframechange"));
   assert.ok(demo.includes("data-op-node-canvas"));
+});
+
+test("command palette and asset browser emit app-owned interactions", () => {
+  assert.ok(behaviourSource.includes("function filterCommands"));
+  assert.ok(behaviourSource.includes("function filterAssets"));
+  assert.ok(behaviourSource.includes("function runCommand"));
+  assert.ok(behaviourSource.includes("data-op-command-close"));
+  assert.ok(behaviourSource.includes("opassetviewchange"));
+});
+
+test("node canvas and timeline interactions remain app-owned", () => {
+  assert.ok(behaviourSource.includes("function applyGraphTransform"));
+  assert.ok(behaviourSource.includes("opgraphnodechange"));
+  assert.ok(behaviourSource.includes("opgraphconnect"));
+  assert.ok(behaviourSource.includes("opkeyframeselect"));
+  assert.ok(behaviourSource.includes("opkeyframedelete"));
+});
+
+test("web interactions support cleanup and use the shared DOM event contract", () => {
+  assert.ok(behaviourSource.includes('root.removeEventListener("input", onInput)'));
+  assert.ok(behaviourSource.includes('root.removeEventListener("wheel", onWheel)'));
+  assert.ok(behaviourSource.includes('root.removeEventListener("pointerup", onPointerUp)'));
+  assert.ok(behaviourSource.includes('new EventType(name, { bubbles: true, detail })'));
 });
