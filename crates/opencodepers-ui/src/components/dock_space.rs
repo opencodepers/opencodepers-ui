@@ -28,7 +28,7 @@
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{EditorTab, EditorTabBar, Splitter, SplitterResponse};
-use egui::{Align, Layout, Rect, Response, Sense, Stroke, StrokeKind, Ui, UiBuilder, vec2};
+use egui::{Align, Layout, Response, Sense, Stroke, StrokeKind, Ui, UiBuilder, vec2};
 use std::cell::RefCell;
 
 /// Direction of a split between two dock regions.
@@ -294,8 +294,3 @@ fn render_stack(
     events
 }
 
-impl Default for DockSpace<'_> {
-    fn default() -> Self {
-        panic!("DockSpace requires a mutable DockNode; construct it with DockSpace::new")
-    }
-}
