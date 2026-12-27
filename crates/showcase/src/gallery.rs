@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 39] = [
+const PAGES: [Page; 40] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -234,6 +234,24 @@ Popover::new(&trigger)
     .show(ui);
 if out.stops_changed {
     update_material_ramp(&stops);
+}"#,
+    },
+    Page {
+        name: "Editor tabs",
+        icon: Icon::Layers,
+        about: "Closable, draggable editor tabs for multi-panel creative workspaces.",
+        keys: &[
+            ("Click", "Activate an editor"),
+            ("Drag", "Reorder tabs"),
+            ("Close icon", "Request the app to close a tab"),
+            ("Plus", "Request a new editor"),
+        ],
+        code: r#"let result = EditorTabBar::new(&mut editors, &mut active).show(ui);
+if result.add_clicked {
+    open_editor_picker();
+}
+if let Some(key) = result.closed {
+    close_editor(&key);
 }"#,
     },
     Page {
@@ -506,7 +524,7 @@ const GROUPS: [(&str, usize); 7] = [
     ("Inputs", 6),
     ("Selection", 5),
     ("Appearance", 2),
-    ("Layout", 11),
+    ("Layout", 12),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -560,6 +578,9 @@ pub struct Gallery {
     asset_query: String,
     asset_selected: Option<String>,
     asset_view: AssetView,
+    editor_tabs: Vec<EditorTab>,
+    editor_active: Option<String>,
+    next_editor_tab_id: u64,
     ramp_stops: Vec<ColorRampStop>,
     ramp_selected: Option<usize>,
     curve_points: Vec<CurvePoint>,
@@ -622,6 +643,13 @@ impl Default for Gallery {
             asset_query: String::new(),
             asset_selected: Some("oak_mesh".into()),
             asset_view: AssetView::Grid,
+            editor_tabs: vec![
+                EditorTab::new("viewport", "Viewport").icon(Icon::Cube),
+                EditorTab::new("outliner", "Outliner").icon(Icon::Layers),
+                EditorTab::new("shader", "Shader Editor").icon(Icon::Grid),
+            ],
+            editor_active: Some("viewport".into()),
+            next_editor_tab_id: 1,
             ramp_stops: vec![
                 ColorRampStop::new(0.0, egui::Color32::from_rgb(0x20, 0x35, 0x63)),
                 ColorRampStop::new(0.42, egui::Color32::from_rgb(0x3A, 0xB8, 0xA3)),
@@ -1058,6 +1086,35 @@ impl Gallery {
             }
             "Color input" => {
                 ui.add(ColorInput::new(&mut self.color).label("Base colour"));
+            }
+            "Editor tabs" => {
+                let result =
+                    EditorTabBar::new(&mut self.editor_tabs, &mut self.editor_active).show(ui);
+                if let Some(key) = result.closed {
+                    self.last_command = format!("Closed editor {key}");
+                }
+                if result.reordered {
+                    self.last_command = "Reordered editor tabs".into();
+                }
+                if result.add_clicked {
+                    let id = self.next_editor_tab_id;
+                    self.next_editor_tab_id = self.next_editor_tab_id.saturating_add(1);
+                    let key = format!("custom-{id}");
+                    self.editor_tabs.push(
+                        EditorTab::new(&key, format!("Editor {id}")).icon(Icon::Layers),
+                    );
+                    self.editor_active = Some(key);
+                }
+                let active_title = self
+                    .editor_tabs
+                    .iter()
+                    .find(|tab| Some(tab.key.as_str()) == self.editor_active.as_deref())
+                    .map_or("No editor open", |tab| tab.title.as_str());
+                ui.add_space(8.0);
+                ui.label(
+                    egui::RichText::new(format!("Active editor: {active_title}"))
+                        .color(ui.theme().palette.text_muted),
+                );
             }
             "Tabs" => {
                 ui.add(Tabs::new(
@@ -1809,6 +1866,16 @@ impl Gallery {
                         Dropdown::new("off", &mut self.choice.clone(), &options)
                             .label("Disabled noise"),
                     );
+                });
+            }
+            "Editor tabs" => {
+                row(ui, "Closable and pinned", |ui| {
+                    ui.add(
+                        Badge::new(format!("{} open", self.editor_tabs.len()))
+                            .tone(BadgeTone::Accent),
+                    );
+                    ui.add(Badge::new("Drag to reorder"));
+                    ui.add(Badge::new("App-owned content"));
                 });
             }
             "Tabs" => {
