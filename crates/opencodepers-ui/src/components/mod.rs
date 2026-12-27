@@ -51,7 +51,7 @@ pub use color_ramp::{ColorRampEditor, ColorRampInterpolation, ColorRampResponse,
 pub use command_palette::{CommandItem, CommandPalette};
 pub use context_menu::{ContextMenu, MenuItem};
 pub use curve_editor::{CurveEditor, CurveEditorResponse, CurveInterpolation, CurvePoint};
-pub use data_table::{DataTable, TableColumn, TableRow};
+pub use data_table::{DataTable, TableCell, TableColumn, TableRow};
 pub use dropdown::Dropdown;
 pub use icon_button::IconButton;
 pub use list_row::ListRow;
