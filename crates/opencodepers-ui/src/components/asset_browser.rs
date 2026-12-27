@@ -359,7 +359,7 @@ impl<'a> AssetBrowser<'a> {
         AssetBrowserResponse {
             response,
             selection_changed,
-            selected_key: self.selected.clone(),
+            selected_key: (*self.selected).clone(),
             visible_count: visible.len(),
         }
     }
