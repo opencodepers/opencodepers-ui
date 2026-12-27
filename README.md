@@ -35,15 +35,17 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 
 ## Components
 
-24 components and counting. The 0.2.0 kit has:
+29 components in the current design branch, including controls for
+high-density creative applications:
 
 | Group | Components |
 |---|---|
-| Actions | `Button`, `IconButton`, `Splitter` |
-| Text | `TextInput`, `NumberInput`, `Slider` |
-| Selection | `Checkbox`, `Toggle`, `Radio` / `RadioGroup`, `Segmented`, `Dropdown`, `Tabs`, `AccentPicker` |
-| Feedback | `Badge`, `ProgressBar`, `Spinner`, `Banner`, `Tooltip` |
-| Panels | `SectionHeader`, `Scroll`, `ListRow`, `TreeView`, `Modal`, `ContextMenu` |
+| Actions | Button, IconButton, Toolbar, Splitter |
+| Numeric and text | TextInput, NumberInput, VectorInput, Slider |
+| Selection | Checkbox, Toggle, Radio / RadioGroup, Segmented, Dropdown, Tabs, AccentPicker |
+| Data and panels | ListRow, TreeView, DataTable, SectionHeader, Scroll, Modal, ContextMenu |
+| Appearance | ColorInput |
+| Feedback and status | Badge, ProgressBar, Spinner, Banner, StatusBar, Tooltip |
 
 ## Use
 
