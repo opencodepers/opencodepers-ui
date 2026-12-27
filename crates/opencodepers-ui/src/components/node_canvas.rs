@@ -190,6 +190,7 @@ pub struct NodeCanvas<'a> {
     height: f32,
     zoom_range: (f32, f32),
     grid_size: f32,
+    minimap: bool,
 }
 
 impl<'a> NodeCanvas<'a> {
@@ -210,6 +211,7 @@ impl<'a> NodeCanvas<'a> {
             height: 520.0,
             zoom_range: (0.35, 2.5),
             grid_size: 32.0,
+            minimap: true,
         }
     }
 
@@ -231,6 +233,12 @@ impl<'a> NodeCanvas<'a> {
 
     pub fn grid_size(mut self, size: f32) -> Self {
         self.grid_size = size.max(8.0);
+        self
+    }
+
+    /// Show a clickable overview of the whole graph in the canvas corner.
+    pub fn minimap(mut self, visible: bool) -> Self {
+        self.minimap = visible;
         self
     }
 
@@ -397,6 +405,7 @@ impl<'a> NodeCanvas<'a> {
 
         let mut node_moved = false;
         let mut node_clicked = false;
+        let mut node_focused = false;
         let mut node_removed = None;
         let mut nodes_removed = Vec::new();
         let mut connection_added = None;
@@ -440,9 +449,12 @@ impl<'a> NodeCanvas<'a> {
                 node.position[1] += delta.y;
                 node_moved |= delta.length_sq() > 0.0;
             }
-            if node_response.has_focus() && key(ui, Key::Delete) {
-                node_removed = Some(node.key.clone());
-                break;
+            if node_response.has_focus() {
+                node_focused = true;
+                if key(ui, Key::Delete) {
+                    node_removed = Some(node.key.clone());
+                    break;
+                }
             }
 
             let selected = self.selected.as_deref() == Some(node.key.as_str())
@@ -633,7 +645,7 @@ impl<'a> NodeCanvas<'a> {
             ui.data_mut(|data| data.remove::<egui::Pos2>(marquee_id));
         }
 
-        if canvas_response.has_focus() {
+        if canvas_response.has_focus() || node_focused {
             if key(ui, Key::Home) {
                 if self.nodes.is_empty() {
                     self.view.pan = [0.0, 0.0];
@@ -718,6 +730,111 @@ impl<'a> NodeCanvas<'a> {
                         }
                     }
                 }
+            }
+        }
+
+        if self.minimap && !self.nodes.is_empty() {
+            let mini_width = 164.0_f32.min(canvas_rect.width() * 0.42);
+            let mini_height = 104.0_f32.min(canvas_rect.height() * 0.34);
+            let mini_rect = Rect::from_min_size(
+                pos2(
+                    canvas_rect.right() - mini_width - 12.0,
+                    canvas_rect.bottom() - mini_height - 12.0,
+                ),
+                vec2(mini_width, mini_height),
+            );
+            let mut min_x = f32::INFINITY;
+            let mut min_y = f32::INFINITY;
+            let mut max_x = f32::NEG_INFINITY;
+            let mut max_y = f32::NEG_INFINITY;
+            for node in self.nodes.iter() {
+                min_x = min_x.min(node.position[0]);
+                min_y = min_y.min(node.position[1]);
+                max_x = max_x.max(node.position[0] + 212.0);
+                max_y = max_y.max(
+                    node.position[1]
+                        + 42.0
+                        + node.inputs.len().max(node.outputs.len()) as f32 * 24.0
+                        + 10.0,
+                );
+            }
+            let padding = 8.0;
+            let graph_width = (max_x - min_x).max(1.0);
+            let graph_height = (max_y - min_y).max(1.0);
+            let mini_scale = ((mini_rect.width() - padding * 2.0) / graph_width)
+                .min((mini_rect.height() - padding * 2.0) / graph_height);
+            let world_to_mini = |position: [f32; 2]| {
+                pos2(
+                    mini_rect.left() + padding + (position[0] - min_x) * mini_scale,
+                    mini_rect.top() + padding + (position[1] - min_y) * mini_scale,
+                )
+            };
+            ui.painter().rect(
+                mini_rect,
+                radius::CONTROL,
+                palette.overlay,
+                Stroke::new(1.0, palette.border_strong),
+                StrokeKind::Inside,
+            );
+            for node in self.nodes.iter() {
+                let node_rect = Rect::from_min_size(
+                    world_to_mini(node.position),
+                    vec2(
+                        212.0 * mini_scale,
+                        (42.0
+                            + node.inputs.len().max(node.outputs.len()) as f32 * 24.0
+                            + 10.0)
+                            * mini_scale,
+                    ),
+                );
+                let selected = self.selected.as_deref() == Some(node.key.as_str())
+                    || self
+                        .multi_selected
+                        .as_deref()
+                        .is_some_and(|keys| keys.contains(&node.key));
+                ui.painter().rect_filled(
+                    node_rect,
+                    1.0,
+                    if selected {
+                        palette.accent_text
+                    } else {
+                        palette.text_faint
+                    },
+                );
+            }
+            let viewport = Rect::from_min_max(
+                world_to_mini([
+                    -self.view.pan[0] / zoom,
+                    -self.view.pan[1] / zoom,
+                ]),
+                world_to_mini([
+                    -self.view.pan[0] / zoom + canvas_rect.width() / zoom,
+                    -self.view.pan[1] / zoom + canvas_rect.height() / zoom,
+                ]),
+            );
+            ui.painter().rect_stroke(
+                viewport.intersect(mini_rect.shrink(2.0)),
+                1.0,
+                Stroke::new(1.0, palette.accent_text),
+                StrokeKind::Inside,
+            );
+            let minimap_response = ui.interact(
+                mini_rect,
+                canvas_response.id.with("graph-minimap"),
+                Sense::click_and_drag(),
+            );
+            minimap_response.on_hover_text("Click or drag to navigate the graph");
+            if (minimap_response.clicked() || minimap_response.dragged())
+                && let Some(pointer) = minimap_response.interact_pointer_pos()
+            {
+                let world = [
+                    min_x + (pointer.x - mini_rect.left() - padding) / mini_scale,
+                    min_y + (pointer.y - mini_rect.top() - padding) / mini_scale,
+                ];
+                self.view.pan = [
+                    canvas_rect.width() * 0.5 - world[0] * zoom,
+                    canvas_rect.height() * 0.5 - world[1] * zoom,
+                ];
             }
         }
 
