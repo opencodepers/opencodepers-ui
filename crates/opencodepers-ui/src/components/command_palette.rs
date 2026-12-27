@@ -91,6 +91,9 @@ fn next_enabled_index(
     from: Option<usize>,
     direction: isize,
 ) -> Option<usize> {
+    if direction == 0 {
+        return None;
+    }
     let mut index = from.map_or(
         if direction > 0 {
             -1
@@ -228,7 +231,14 @@ impl<'a> CommandPalette<'a> {
                     .iter()
                     .position(|(_, response)| response.has_focus());
                 let mut focus_target = None;
-                if search.has_focus() && key(ui, Key::ArrowDown) {
+                if search.has_focus() && key(ui, Key::Enter) {
+                    if let Some(item) = filtered
+                        .iter()
+                        .find(|item| item.enabled && Some(item.key) == selected.as_deref())
+                    {
+                        activated = Some(item.key.to_owned());
+                    }
+                } else if search.has_focus() && key(ui, Key::ArrowDown) {
                     if let Some(index) = next_enabled_index(&filtered, None, 1) {
                         focus_target = Some(row_responses[index].1.id);
                         *selected = Some(row_responses[index].0.key.to_owned());
