@@ -301,6 +301,7 @@ future extensions.
         TableColumn::new("Type").width(100.0),
         TableColumn::new("Vertices").align(egui::Align::Max),
         TableColumn::new("State").sortable(false),
+        TableColumn::new("Debug ID").visible(false),
     ];
     let oak_cells = [
         TableCell::text("Oak mesh"),
@@ -325,7 +326,9 @@ future extensions.
         .show(ui);
 
 A sortable, selectable table with row virtualisation. Fixed-width columns use
-.width(points); unspecified columns share remaining width. Click a header to set the primary sort; Shift-click additional headers to add
+.width(points); unspecified columns share remaining width. Mark a column
+.visible(false) to omit it from the current view without altering the row's
+cell data or the order of other cells. Click a header to set the primary sort; Shift-click additional headers to add
 or toggle secondary sort keys. Small rank numbers show sort priority. Typed
 numbers use their numeric values, booleans sort
 false before true, and text/badge labels sort case-insensitively. Use stable
