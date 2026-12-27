@@ -282,3 +282,31 @@ fn render_stack(
     events.add_response(body.response);
     events
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn split_ratios_are_clamped_to_usable_bounds() {
+        let node = DockNode::split(
+            DockAxis::Horizontal,
+            4.0,
+            DockNode::stack(vec![EditorTab::new("left", "Left")]),
+            DockNode::stack(vec![EditorTab::new("right", "Right")]),
+        );
+        match node {
+            DockNode::Split { ratio, .. } => assert_eq!(ratio, 0.9),
+            DockNode::Stack(_) => panic!("expected split node"),
+        }
+    }
+
+    #[test]
+    fn stack_defaults_to_its_first_tab() {
+        let stack = DockStack::new(vec![
+            EditorTab::new("viewport", "Viewport"),
+            EditorTab::new("timeline", "Timeline"),
+        ]);
+        assert_eq!(stack.active.as_deref(), Some("viewport"));
+    }
+}
