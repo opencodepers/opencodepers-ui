@@ -20,11 +20,11 @@
 //! ).show(ui);
 
 use crate::fonts;
-use crate::primitives::{focus_ring, key, own_arrows};
+use crate::primitives::{focus_ring, key};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use egui::{
-    Align2, Key, PointerButton, Pos2, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2,
+    Align2, Key, PointerButton, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2,
     vec2,
 };
 
