@@ -12,7 +12,7 @@
 //! );
 
 use crate::NumberInput;
-use crate::primitives::{focus_ring, property_row};
+use crate::primitives::{focus_ring, key, own_arrows, property_row, step_scale};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use egui::{Key, PointerButton, Response, Sense, Stroke, StrokeKind, Ui, Widget, pos2, vec2};
@@ -167,6 +167,49 @@ impl<'a> RangeInput<'a> {
                 *self.max = value.max(*self.min);
             }
         }
+        let active = ui.data(|data| data.get_temp::<usize>(active_id)).unwrap_or(0);
+        own_arrows(ui, &track, false);
+        if track.has_focus() {
+            let delta = self.step * step_scale(ui);
+            if key(ui, Key::ArrowLeft) {
+                if active == 0 {
+                    *self.min = tidy_range(
+                        *self.min - delta,
+                        domain_min,
+                        *self.max,
+                        self.step,
+                        self.decimals,
+                    );
+                } else {
+                    *self.max = tidy_range(
+                        *self.max - delta,
+                        *self.min,
+                        domain_max,
+                        self.step,
+                        self.decimals,
+                    );
+                }
+            }
+            if key(ui, Key::ArrowRight) {
+                if active == 0 {
+                    *self.min = tidy_range(
+                        *self.min + delta,
+                        domain_min,
+                        *self.max,
+                        self.step,
+                        self.decimals,
+                    );
+                } else {
+                    *self.max = tidy_range(
+                        *self.max + delta,
+                        *self.min,
+                        domain_max,
+                        self.step,
+                        self.decimals,
+                    );
+                }
+            }
+        }
         if track.drag_stopped() {
             ui.data_mut(|data| data.remove::<usize>(active_id));
         }
@@ -183,13 +226,13 @@ impl<'a> RangeInput<'a> {
         }
         focus_ring(ui, &track, rect.shrink(1.0));
         track.widget_info(|| {
-            egui::WidgetInfo::labeled(
-                egui::Role::Slider,
+            let value = if active == 0 { *self.min } else { *self.max };
+            egui::WidgetInfo::slider(
                 ui.is_enabled(),
+                value,
                 self.label.unwrap_or("Range"),
             )
         });
-        let _ = Key::ArrowLeft;
         let mut response = fields.response.union(track);
         if (*self.min, *self.max) != before {
             response.mark_changed();
