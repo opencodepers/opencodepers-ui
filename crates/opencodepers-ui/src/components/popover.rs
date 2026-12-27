@@ -13,7 +13,6 @@
 //!     });
 
 use crate::fonts;
-use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use egui::{Popup, PopupCloseBehavior, Response, Ui};
 
@@ -53,7 +52,7 @@ impl<'a> Popover<'a> {
 
     /// Show the anchored panel while open. Returns the closure value when visible.
     pub fn show<R>(self, add: impl FnOnce(&mut Ui) -> R) -> Option<R> {
-        let theme = self.anchor.ctx.theme();
+        let theme = crate::theme::ThemeExt::theme(&self.anchor.ctx);
         let (palette, metrics) = (theme.palette, theme.metrics);
         let frame = egui::Frame::new()
             .fill(palette.overlay)
