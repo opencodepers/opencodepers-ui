@@ -147,3 +147,9 @@ test("DOM technical tables and curve editor expose sortable editable controls", 
   assert.ok(demo.includes("opcurvepointchange"));
   assert.ok(demo.includes("opsortchange"));
 });
+
+test("curve point mapping accounts for responsive SVG letterboxing", () => {
+  assert.ok(behaviourSource.includes("function curvePointFromClient"));
+  assert.ok(behaviourSource.includes("Math.min(rect.width / width, rect.height / height)"));
+  assert.ok(behaviourSource.includes("opcurvepointchange"));
+});
