@@ -9,7 +9,7 @@
 //!     .title("Viewport options")
 //!     .width(260.0)
 //!     .show(ui, |ui| {
-//!         ui.add(Toggle::new(&mut overlays, "Overlays"));
+//!         ui.add(Toggle::new(&mut overlays).label("Overlays"));
 //!     });
 
 use crate::theme::ThemeExt;
