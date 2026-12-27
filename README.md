@@ -35,7 +35,7 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 
 ## Components
 
-23 components and counting. The 0.2.0 kit has:
+24 components and counting. The 0.2.0 kit has:
 
 | Group | Components |
 |---|---|
@@ -43,7 +43,7 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 | Text | `TextInput`, `NumberInput`, `Slider` |
 | Selection | `Checkbox`, `Toggle`, `Radio` / `RadioGroup`, `Segmented`, `Dropdown`, `Tabs`, `AccentPicker` |
 | Feedback | `Badge`, `ProgressBar`, `Spinner`, `Banner`, `Tooltip` |
-| Panels | `SectionHeader`, `Scroll`, `ListRow`, `Modal`, `ContextMenu` |
+| Panels | `SectionHeader`, `Scroll`, `ListRow`, `TreeView`, `Modal`, `ContextMenu` |
 
 ## Use
 
@@ -81,6 +81,7 @@ The only runtime dependency is `egui`.
 
 - [Adoption guide](docs/ADOPTION.md): move an app onto the kit by git tag, step by step
 - [Design language](docs/design-language.md): Spectrum 2 clarity + Blender workspace principles
+- [Workspace examples](docs/workspace-examples.md): suggested layouts for the creative apps
 - [UX guide](docs/ux.md): layout, interaction, wording, accessibility
 - [Typography](docs/typography.md)
 - [Components](docs/components.md): APIs, examples, keyboard behaviour
