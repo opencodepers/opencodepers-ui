@@ -157,17 +157,7 @@ impl<'a> CommandPalette<'a> {
                 let needle = query.trim().to_lowercase();
                 let filtered: Vec<&CommandItem<'_>> = items
                     .iter()
-                    .filter(|item| {
-                        needle.is_empty()
-                            || item.label.to_lowercase().contains(&needle)
-                            || item.key.to_lowercase().contains(&needle)
-                            || item
-                                .description
-                                .is_some_and(|value| value.to_lowercase().contains(&needle))
-                            || item
-                                .category
-                                .is_some_and(|value| value.to_lowercase().contains(&needle))
-                    })
+.filter(|item| matches_command(item, &needle))
                     .collect();
 
                 if !filtered.iter().any(|item| {
@@ -294,5 +284,38 @@ impl<'a> CommandPalette<'a> {
             *selected = None;
         }
         activated
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn command_search_matches_label_key_description_and_category() {
+        let item = CommandItem::new("viewport.toggle_grid", "Toggle ground grid")
+            .description("Show or hide the viewport grid")
+            .category("Viewport");
+        assert!(matches_command(&item, "ground"));
+        assert!(matches_command(&item, "toggle_grid"));
+        assert!(matches_command(&item, "hide the viewport"));
+        assert!(matches_command(&item, "view"));
+        assert!(matches_command(&item, ""));
+        assert!(!matches_command(&item, "render"));
+    }
+
+    #[test]
+    fn navigation_skips_disabled_items_and_stops_at_ends() {
+        let items = [
+            CommandItem::new("one", "One"),
+            CommandItem::new("two", "Two").enabled(false),
+            CommandItem::new("three", "Three"),
+        ];
+        let refs = items.iter().collect::<Vec<_>>();
+        assert_eq!(next_enabled_index(&refs, None, 1), Some(0));
+        assert_eq!(next_enabled_index(&refs, Some(0), 1), Some(2));
+        assert_eq!(next_enabled_index(&refs, Some(2), 1), None);
+        assert_eq!(next_enabled_index(&refs, Some(2), -1), Some(0));
+        assert_eq!(next_enabled_index(&refs, Some(0), -1), None);
     }
 }
