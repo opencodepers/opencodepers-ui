@@ -347,6 +347,7 @@ function paintRamp(ramp) {
   stops.forEach((stop, index) => {
     const position = Math.max(0, Math.min(1, Number(stop.dataset.opPosition || 0)));
     stop.style.left = (position * 100) + "%";
+    stop.style.setProperty("--op-stop-color", stop.dataset.opColor || "#ffffff");
     stop.setAttribute("aria-label", "Colour stop " + (index + 1) + " at " + Math.round(position * 100) + "%");
     stop.setAttribute("aria-valuenow", String(Math.round(position * 100)));
   });
