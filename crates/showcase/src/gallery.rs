@@ -285,9 +285,10 @@ TreeView::new(&nodes, &mut selected).show(ui);"#,
         icon: Icon::Grid,
         about: "Sortable columns, selectable rows and virtualised scrolling for large technical lists.",
         keys: &[
-            ("Click column", "Sort ascending / descending"),
-            ("Click row", "Select"),
-        ],
+                ("Click column", "Set primary sort"),
+                ("Shift-click", "Add a secondary sort column"),
+                ("Click row", "Select"),
+            ],
         code: r#"let columns = [
     TableColumn::new("Name").width(180.0),
     TableColumn::new("Vertices").align(egui::Align::Max),
