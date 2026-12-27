@@ -1329,43 +1329,35 @@ impl Gallery {
             TableColumn::new("Vertices").align(Align::Max),
             TableColumn::new("State").width(86.0).sortable(false),
         ];
+        let oak_cells = [
+            TableCell::text("English Oak"),
+            TableCell::text("Mesh"),
+            TableCell::formatted_number(12_480.0, "12,480"),
+            TableCell::badge("Ready", BadgeTone::Success),
+        ];
+        let pine_cells = [
+            TableCell::text("Scots Pine"),
+            TableCell::text("Mesh"),
+            TableCell::formatted_number(8_120.0, "8,120"),
+            TableCell::badge("Ready", BadgeTone::Success),
+        ];
+        let scatter_cells = [
+            TableCell::text("Ground Scatter"),
+            TableCell::text("Instances"),
+            TableCell::number(2_400.0),
+            TableCell::badge("Live", BadgeTone::Accent),
+        ];
+        let wind_cells = [
+            TableCell::text("Wind Field"),
+            TableCell::text("Force"),
+            TableCell::text("—"),
+            TableCell::boolean(true),
+        ];
         let rows = [
-            TableRow::typed(
-                "oak",
-                &[
-                    TableCell::text("English Oak"),
-                    TableCell::text("Mesh"),
-                    TableCell::formatted_number(12_480.0, "12,480"),
-                    TableCell::badge("Ready", BadgeTone::Success),
-                ],
-            ),
-            TableRow::typed(
-                "pine",
-                &[
-                    TableCell::text("Scots Pine"),
-                    TableCell::text("Mesh"),
-                    TableCell::formatted_number(8_120.0, "8,120"),
-                    TableCell::badge("Ready", BadgeTone::Success),
-                ],
-            ),
-            TableRow::typed(
-                "scatter",
-                &[
-                    TableCell::text("Ground Scatter"),
-                    TableCell::text("Instances"),
-                    TableCell::number(2_400.0),
-                    TableCell::badge("Live", BadgeTone::Accent),
-                ],
-            ),
-            TableRow::typed(
-                "wind",
-                &[
-                    TableCell::text("Wind Field"),
-                    TableCell::text("Force"),
-                    TableCell::text("—"),
-                    TableCell::boolean(true),
-                ],
-            ),
+            TableRow::typed("oak", &oak_cells),
+            TableRow::typed("pine", &pine_cells),
+            TableRow::typed("scatter", &scatter_cells),
+            TableRow::typed("wind", &wind_cells),
         ];
         DataTable::new(&columns, &rows, &mut self.table_selected)
             .max_height(150.0)
