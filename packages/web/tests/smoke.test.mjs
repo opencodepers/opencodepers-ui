@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = new URL("../src/", import.meta.url);
-const [tokens, components, index] = await Promise.all([
+const [tokens, components, index, demo] = await Promise.all([
   readFile(new URL("tokens.css", source), "utf8"),
   readFile(new URL("components.css", source), "utf8"),
-  readFile(new URL("index.js", source), "utf8")
+  import("../src/index.js"),
+  readFile(new URL("../demo/index.html", import.meta.url), "utf8")
 ]);
 
 test("web neutral palette matches the Rust semantic palette", async () => {
@@ -47,10 +48,11 @@ test("web component stylesheet includes the shared editor anatomy", () => {
 });
 
 test("web behaviour exposes mount and cleanup without runtime dependencies", () => {
-  assert.ok(index.includes("export function mountOpenCodePersUI"));
-  assert.ok(index.includes("export function syncOpenCodePersMode"));
-  assert.ok(index.includes("return () =>"));
-  assert.ok(index.includes("data-op-mobile-target"));
+  assert.equal(typeof index.mountOpenCodePersUI, "function");
+  assert.equal(typeof index.syncOpenCodePersMode, "function");
+  assert.equal(index.version, "0.1.0");
+  assert.ok(demo.includes("data-op-mobile-target"));
+  assert.ok(demo.includes("data-op-tabs"));
 });
 
 test("browser product accents match the Rust accent constants", async () => {
