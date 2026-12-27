@@ -13,7 +13,8 @@ The library now includes:
 - AssetBrowser with searchable list/grid modes, sorting, optional thumbnails
   and stable-key selection.
 - DataTable with sorting, selection, virtualised rows and empty states.
-- Timeline with transport, frame scrubbing and labelled markers.
+- Timeline with transport, frame scrubbing, clickable markers and keyboard controls.
+- CurveEditor with editable points and Linear, Smooth and Step interpolation.
 - ToastHost for timed and persistent background notifications.
 - StatusBar for contextual help, selection and performance state.
 - NumberInput mixed values and reset-to-default inspector helpers.
