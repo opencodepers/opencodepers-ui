@@ -110,6 +110,7 @@ pub struct ProfilerPanel<'a> {
     selected: &'a mut Option<String>,
     height: f32,
     list_width: f32,
+    persistent_list_width: Option<&'a mut f32>,
     decimals: usize,
 }
 
@@ -123,6 +124,7 @@ impl<'a> ProfilerPanel<'a> {
             selected,
             height: 320.0,
             list_width: 176.0,
+            persistent_list_width: None,
             decimals: 2,
         }
     }
@@ -134,6 +136,12 @@ impl<'a> ProfilerPanel<'a> {
 
     pub fn list_width(mut self, width: f32) -> Self {
         self.list_width = width.max(112.0);
+        self
+    }
+
+    /// Persist the user's splitter width in application-owned workspace state.
+    pub fn persistent_list_width(mut self, width: &'a mut f32) -> Self {
+        self.persistent_list_width = Some(width);
         self
     }
 
@@ -152,7 +160,11 @@ impl<'a> ProfilerPanel<'a> {
             *self.selected = self.metrics.first().map(|metric| metric.key.to_owned());
         }
 
-        let mut left_width = self.list_width;
+        let mut left_width = self
+            .persistent_list_width
+            .as_deref()
+            .copied()
+            .unwrap_or(self.list_width);
         let minimum = 112.0_f32;
         let maximum = (ui.available_width() - 180.0).max(minimum);
         let split = Splitter::horizontal(&mut left_width, minimum..=maximum)
@@ -209,6 +221,9 @@ impl<'a> ProfilerPanel<'a> {
         let mut response = split.response;
         if let Some(rows) = split.first {
             response = response.union(rows);
+        }
+        if let Some(width) = self.persistent_list_width {
+            *width = left_width;
         }
         let selection_changed = *self.selected != before;
         if selection_changed {
