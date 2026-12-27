@@ -10,7 +10,7 @@ Do not create a third visual language for the browser. Match semantic roles, pro
 
 ## DOM package
 
-The framework-free package lives in packages/web. It has no framework runtime dependency and can be used in vanilla JavaScript, React, Vue, Svelte or server-rendered HTML.
+The framework-free package lives in packages/web. It has no framework runtime dependency and can be used in vanilla JavaScript, React, Vue, Svelte or server-rendered HTML. It provides browser-native interactions for tabs, splitters, command palettes, asset browsers, node graphs, keyframe lanes and notification dismissal.
 
 ~~~sh
 npm install github:opencodepers/opencodepers-ui#main
