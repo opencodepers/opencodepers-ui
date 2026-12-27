@@ -110,6 +110,8 @@ domain operations.
 | Asset browser | `data-op-asset-browser`, `data-op-asset-search`, `data-op-asset-item`, `data-op-asset-view` | `opassetselect`, `opassetviewchange` |
 | Node canvas | `data-op-node-canvas`, `data-op-node`, `data-op-node-drag`, `data-op-port` | `opgraphnodeselect`, `opgraphnodechange`, `opgraphconnect`, `opgraphviewchange` |
 | Timeline | `data-op-timeline`, `data-op-timeline-lane`, `data-op-timeline-key`, `data-op-frame` | `opframechange`, `opkeyframeselect`, `opkeyframechange`, `opkeyframedelete` |
+| Technical table | `data-op-table`, `data-op-table-search`, `data-op-sort`, `data-op-cell` | `opsortchange`, `optablerowselect` |
+| Curve editor | `data-op-curve-editor`, `data-op-curve-point`, `data-op-curve-path` | `opcurvepointselect`, `opcurvepointchange`, `opcurvepointadd`, `opcurvepointdelete` |
 | Notifications | `data-op-toast`, `data-op-toast-dismiss` | `optoastdismiss` |
 
 Listen on the root element (or its owner document) and update your own project
@@ -123,8 +125,11 @@ Enter and Escape. Asset browsers filter by name, type and tags and can switch
 between grid and list layouts. Node canvases support Alt-drag or middle-drag
 to pan, wheel zoom around the pointer, dragging node headers, and compatible
 output-to-input socket clicks. Timeline keys can be selected, dragged,
-nudged with arrow keys and removed with Delete. Dismiss buttons remove toast
-elements after emitting the dismissal event.
+nudged with arrow keys and removed with Delete. Curve points can be added by
+double-clicking the graph, dragged, nudged and deleted while at least two
+control points remain. Technical tables support typed text/number sorting,
+row selection and filtering. Dismiss buttons remove toast elements after
+emitting the dismissal event.
 
 The behaviour module uses delegated event listeners. The cleanup function
 returned by `mountOpenCodePersUI` removes those listeners, so call it when
