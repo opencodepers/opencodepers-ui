@@ -383,8 +383,12 @@ impl<'a> NodeCanvas<'a> {
             ) else {
                 continue;
             };
-            let Some(end) = socket_position(to, GraphPortDirection::Input, &connection.to_port, self.view.pan)
-            else {
+            let Some(end) = socket_position(
+                to,
+                GraphPortDirection::Input,
+                &connection.to_port,
+                self.view.pan,
+            ) else {
                 continue;
             };
             let dx = ((end.x - start.x).abs() * 0.5).max(36.0 * zoom);
