@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 35] = [
+const PAGES: [Page; 36] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -147,6 +147,23 @@ Popover::new(&trigger)
             ("Backspace", "Reset"),
         ],
         code: "ui.add(Slider::new(&mut spread, 0.0..=90.0).inline(\"Spread\").unit(\"\u{b0}\"));",
+    },
+    Page {
+        name: "Range input",
+        icon: Icon::Sliders,
+        about: "A two-ended range with directly editable endpoints and a draggable shared track.",
+        keys: &[
+            ("Drag a handle", "Move one endpoint"),
+            ("Click a value", "Type a precise endpoint"),
+            ("Left / Right", "Step the focused endpoint"),
+            ("Shift", "Fine adjustment"),
+        ],
+        code: r#"ui.add(
+    RangeInput::new(&mut low, &mut high, 0.0..=1.0)
+        .label("Density")
+        .step(0.01)
+        .decimals(2),
+);"#,
     },
     Page {
         name: "Dropdown",
@@ -415,7 +432,7 @@ ToastHost::new()
 /// Sidebar headings, each with how many of `PAGES` it covers.
 const GROUPS: [(&str, usize); 6] = [
     ("Actions", 6),
-    ("Inputs", 6),
+    ("Inputs", 7),
     ("Selection", 5),
     ("Layout", 9),
     ("Feedback", 8),
@@ -459,6 +476,8 @@ pub struct Gallery {
     palette_query: String,
     palette_selected: Option<String>,
     last_command: String,
+    range_min: f64,
+    range_max: f64,
     timeline_frame: i32,
     timeline_playing: bool,
     toasts: Vec<ToastMessage>,
@@ -506,6 +525,8 @@ impl Default for Gallery {
             palette_query: String::new(),
             palette_selected: None,
             last_command: String::new(),
+            range_min: 0.2,
+            range_max: 0.85,
             timeline_frame: 48,
             timeline_playing: false,
             toasts: Vec::new(),
@@ -861,6 +882,21 @@ impl Gallery {
                 );
                 if response.changed() {
                     self.vector_mixed = [false; 3];
+                }
+            }
+            "Range input" => {
+                let response = ui.add(
+                    RangeInput::new(&mut self.range_min, &mut self.range_max, 0.0..=1.0)
+                        .label("Density")
+                        .step(0.01)
+                        .decimals(2),
+                );
+                if response.changed() {
+                    self.last_command = format!(
+                        "Range {:.2}–{:.2}",
+                        self.range_min,
+                        self.range_max,
+                    );
                 }
             }
             "Slider" => {
@@ -1429,6 +1465,25 @@ impl Gallery {
                             .label("Position")
                             .default_value([0.0, 0.0, 0.0])
                             .decimals(2),
+                    );
+                });
+            }
+
+            "Range input" => {
+                row(ui, "Density band", |ui| {
+                    ui.add(
+                        RangeInput::new(&mut self.range_min, &mut self.range_max, 0.0..=1.0)
+                            .label("Density")
+                            .step(0.01)
+                            .decimals(2),
+                    );
+                });
+                row(ui, "Frame range", |ui| {
+                    ui.add(
+                        RangeInput::new(&mut self.range_min, &mut self.range_max, 1.0..=240.0)
+                            .label("Frames")
+                            .step(1.0)
+                            .decimals(0),
                     );
                 });
             }
