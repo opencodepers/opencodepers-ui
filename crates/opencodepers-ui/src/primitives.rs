@@ -169,14 +169,28 @@ pub fn reset_to_default<T: Clone + PartialEq>(
     default: &T,
     label: &str,
 ) -> bool {
-    let modified = *value != *default;
+    reset_to_default_if(ui, value, default, label, *value != *default)
+}
+
+/// Reset a value when the caller knows it differs across a selection.
+///
+/// Pass true when any selected item is modified, even if the representative
+/// value happens to equal the default. The app should propagate the reset to
+/// every selected item when this returns true.
+pub fn reset_to_default_if<T: Clone>(
+    ui: &mut Ui,
+    value: &mut T,
+    default: &T,
+    label: &str,
+    needs_reset: bool,
+) -> bool {
     let response = ui
         .add_enabled(
-            modified,
+            needs_reset,
             crate::IconButton::new(crate::Icon::Undo, label)
                 .variant(crate::ButtonVariant::Subtle),
         )
-        .on_hover_text(if modified {
+        .on_hover_text(if needs_reset {
             "Reset to default"
         } else {
             "At default value"
