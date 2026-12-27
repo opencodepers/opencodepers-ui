@@ -136,7 +136,7 @@ use a table or outliner rather than a grid of cards:
 │ Scots Pine       │ Mesh     │     8,120 │ Pine bark  │ Ready            │
 │ Ground Scatter   │ Instances│     2,400 │ Meadow     │ Live             │
 └──────────────────┴──────────┴───────────┴────────────┴──────────────────┘
-│ 3 objects selected                              22,?00 vertices         │
+│ 3 objects selected                              20,600 geometry elements         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
