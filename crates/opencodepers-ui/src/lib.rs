@@ -22,4 +22,6 @@ pub mod tokens;
 pub use components::*;
 pub use icons::Icon;
 pub use theme::{Theme, ThemeExt, install, scope};
-pub use tokens::{Accent, CORE, Density, GROVE, MUSLIN, Metrics, Mode, Palette, STREAM, TextRole};
+pub use tokens::{
+    Accent, CORE, Density, GROVE, MUSLIN, Metrics, Mode, OPENEMBER, Palette, STREAM, TextRole,
+};
