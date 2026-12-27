@@ -189,6 +189,7 @@ impl<'a> TimelineTrackEditor<'a> {
         let mut added_keys = Vec::new();
         let mut removed_keys = Vec::new();
         let mut changed = false;
+        let mut inner_response: Option<Response> = None;
         let scroll = egui::ScrollArea::vertical()
             .id_salt(id.with("track-lanes"))
             .max_height(self.max_height)
@@ -243,6 +244,7 @@ impl<'a> TimelineTrackEditor<'a> {
                         id.with(("track-lane", track.key.as_str())),
                         Sense::click(),
                     );
+                    accumulate_response(&mut inner_response, lane.clone());
                     let mut key_hovered = false;
                     let mut delete_index = None;
 
@@ -322,10 +324,11 @@ impl<'a> TimelineTrackEditor<'a> {
                             fill,
                             Stroke::new(1.0, if selected { palette.accent_text } else { palette.border_strong }),
                         ));
-                        response.on_hover_text(format!(
+                        let response = response.on_hover_text(format!(
                             "{} · frame {} · {:?}",
                             track.label, keyframe.frame, keyframe.interpolation
                         ));
+                        accumulate_response(&mut inner_response, response.clone());
                         focus_ring(ui, &response, marker);
                     }
 
@@ -379,20 +382,36 @@ impl<'a> TimelineTrackEditor<'a> {
                 }
             });
 
+        let mut response = ui.interact(
+            scroll.inner_rect,
+            id.with("timeline-track-area"),
+            Sense::hover(),
+        );
+        if let Some(inner) = inner_response {
+            response = response.union(inner);
+        }
+        let frame_changed = *self.frame != before_frame;
         changed |= *self.tracks != before_tracks;
-        let mut response = scroll.inner;
-        if changed {
+        if changed || frame_changed {
             response.mark_changed();
         }
         TimelineTrackEditorResponse {
             response,
             changed,
-            frame_changed: *self.frame != before_frame,
+            frame_changed,
             added_keys,
             removed_keys,
             selected: (*self.selected).clone(),
         }
     }
+}
+
+
+fn accumulate_response(current: &mut Option<Response>, next: Response) {
+    *current = Some(match current.take() {
+        Some(previous) => previous.union(next),
+        None => next,
+    });
 }
 
 fn frame_from_fraction(start: i32, end: i32, fraction: f32) -> i32 {
