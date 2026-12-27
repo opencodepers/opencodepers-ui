@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **40 reusable component families**. Widgets are added
+The library currently exposes **41 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -606,6 +606,30 @@ Warning and Danger. State is expressed with both text and colour.
 A one-line editor footer with left and right slots. Use it for contextual
 shortcut help, selection counts, playback frame, warnings and performance
 readouts. Keep it informational; actions belong in the toolbar or inspector.
+
+### ProfilerPanel
+
+    let metrics = [
+        ProfileMetric::new("frame", "Frame time", "ms", &frame_ms)
+            .warning_at(16.7)
+            .critical_at(33.3),
+        ProfileMetric::new("gpu", "GPU time", "ms", &gpu_ms)
+            .warning_at(14.0)
+            .critical_at(25.0),
+        ProfileMetric::new("memory", "Memory", "GB", &memory_gb)
+            .warning_at(8.0)
+            .critical_at(12.0),
+    ];
+
+    let result = ProfilerPanel::new(&metrics, &mut selected_metric)
+        .height(320.0)
+        .show(ui);
+
+ProfileMetric wraps an app-owned sample buffer and optional warning/critical
+thresholds. The panel renders a selectable metric list, a history graph, and
+current/average/peak values. Non-finite samples are ignored when calculating
+statistics. The application remains responsible for collecting samples,
+choosing units and thresholds, and retaining history between frames.
 
 ### ToastHost
 
