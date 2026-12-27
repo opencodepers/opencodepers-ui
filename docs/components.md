@@ -320,14 +320,28 @@ future extensions.
         TableRow::typed("pine", &pine_cells),
     ];
     let mut query = String::new();
+    let mut row_menu = |key: &str, ui: &mut egui::Ui| {
+        if ui.add(MenuItem::new("Inspect")).clicked() {
+            inspect_row(key);
+        }
+        if ui.add(MenuItem::new("Delete").danger()).clicked() {
+            delete_row(key);
+        }
+    };
+
     DataTable::new(&columns, &rows, &mut selected)
+        .row_context_menu(&mut row_menu)
         .filter(&mut query)
         .max_height(260.0)
         .row_height(24.0)
         .empty_label("No scene objects")
         .show(ui);
 
-A sortable, selectable table with row virtualisation. Fixed-width columns use
+A sortable, selectable table with row virtualisation. An optional
+.row_context_menu(callback) opens an app-owned context menu on right-click and
+passes the row's stable key to the callback. Use it for Inspect, Reveal,
+Duplicate and Delete actions; the table does not execute domain operations.
+Fixed-width columns use
 .width(points); unspecified columns share remaining width. Mark a column
 .visible(false) to omit it from the current view without altering the row's
 cell data or the order of other cells. .filter(&mut query) adds a search field
