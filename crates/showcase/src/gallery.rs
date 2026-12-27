@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 33] = [
+const PAGES: [Page; 34] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -364,6 +364,24 @@ if out.should_close { open = false; }"#,
     .show(ui);"#,
     },
     Page {
+        name: "Toast host",
+        icon: Icon::Alert,
+        about: "Non-blocking notifications for exports, bakes, autosaves and background simulation jobs.",
+        keys: &[
+            ("Dismiss", "Remove a notification"),
+            ("Timeout", "Auto-dismiss timed messages"),
+            ("Persistent", "Stay until dismissed"),
+        ],
+        code: r#"toasts.push(
+    ToastMessage::new(1, "Export complete", "Oak.glb was written to exports/")
+        .tone(ToastTone::Success),
+);
+ToastHost::new()
+    .placement(ToastPlacement::BottomRight)
+    .max_visible(4)
+    .show(ctx, &mut toasts);"#,
+    },
+    Page {
         name: "Typography",
         icon: Icon::Cursor,
         about: "Inter for the interface, Source Code Pro for code. Pick a role, not a size.",
@@ -378,7 +396,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Inputs", 6),
     ("Selection", 5),
     ("Layout", 8),
-    ("Feedback", 7),
+    ("Feedback", 8),
     ("Foundations", 1),
 ];
 
@@ -421,6 +439,8 @@ pub struct Gallery {
     last_command: String,
     timeline_frame: i32,
     timeline_playing: bool,
+    toasts: Vec<ToastMessage>,
+    next_toast_id: u64,
 }
 
 impl Default for Gallery {
@@ -463,6 +483,8 @@ impl Default for Gallery {
             last_command: String::new(),
             timeline_frame: 48,
             timeline_playing: false,
+            toasts: Vec::new(),
+            next_toast_id: 1,
         }
     }
 }
@@ -623,8 +645,8 @@ impl Gallery {
         });
 
         // A dialog and typography have nothing to compare side by side.
-        if page.name == "Command palette" {
-            card(ui, "Live command palette", |ui| self.sample(ui));
+        if matches!(page.name, "Command palette" | "Toast host") {
+            card(ui, "Live example", |ui| self.sample(ui));
         } else if !matches!(page.name, "Modal" | "Typography") {
             card(ui, "Density", |ui| {
                 ui.columns(3, |columns| {
@@ -925,6 +947,57 @@ impl Gallery {
                     ui,
                     "Click a column heading to sort. Only visible rows are drawn.",
                     false,
+                );
+            }
+
+            "Toast host" => {
+                ui.horizontal_wrapped(|ui| {
+                    if ui.add(Button::new("Export complete").icon(Icon::Export)).clicked() {
+                        let id = self.next_toast_id;
+                        self.next_toast_id = self.next_toast_id.saturating_add(1);
+                        self.toasts.push(
+                            ToastMessage::new(
+                                id,
+                                "Export complete",
+                                "Oak.glb was written to exports/",
+                            )
+                            .tone(ToastTone::Success),
+                        );
+                    }
+                    if ui.add(Button::new("Bake warning").icon(Icon::Alert)).clicked() {
+                        let id = self.next_toast_id;
+                        self.next_toast_id = self.next_toast_id.saturating_add(1);
+                        self.toasts.push(
+                            ToastMessage::new(
+                                id,
+                                "Bake needs attention",
+                                "Two texture channels use a lower resolution.",
+                            )
+                            .tone(ToastTone::Warning)
+                            .duration(8.0),
+                        );
+                    }
+                    if ui.add(Button::new("Persistent error").icon(Icon::Close)).clicked() {
+                        let id = self.next_toast_id;
+                        self.next_toast_id = self.next_toast_id.saturating_add(1);
+                        self.toasts.push(
+                            ToastMessage::new(
+                                id,
+                                "Simulation failed",
+                                "The cache could not be written. Check disk permissions.",
+                            )
+                            .tone(ToastTone::Danger)
+                            .persistent(),
+                        );
+                    }
+                });
+                ToastHost::new()
+                    .placement(ToastPlacement::TopRight)
+                    .max_visible(3)
+                    .show(ui.ctx(), &mut self.toasts);
+                ui.label(
+                    egui::RichText::new(format!("{} notifications active", self.toasts.len()))
+                        .color(ui.theme().palette.text_muted),
                 );
             }
             "Status bar" => {
@@ -1680,6 +1753,18 @@ impl Gallery {
                     Popover::new(&trigger).width(220.0).show(ui, |ui| {
                         ui.add(Toggle::new(&mut self.popover_grid).label("Show overlays"));
                     });
+                });
+            }
+
+            "Toast host" => {
+                row(ui, "Semantic states", |ui| {
+                    ui.add(Badge::new("Exported").tone(BadgeTone::Success));
+                    ui.add(Badge::new("Needs attention").tone(BadgeTone::Warning));
+                    ui.add(Badge::new("Failed").tone(BadgeTone::Danger));
+                });
+                row(ui, "Lifetime", |ui| {
+                    ui.add(Badge::new("5 second timeout"));
+                    ui.add(Badge::new("Persistent"));
                 });
             }
             "Status bar" => {
