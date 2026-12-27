@@ -118,7 +118,7 @@ test("command palette and asset browser emit app-owned interactions", () => {
 });
 
 test("node canvas and timeline interactions remain app-owned", () => {
-  assert.ok(behaviourSource.includes("function applyGraphTransform"));
+  assert.ok(behaviourSource.includes("const applyGraphTransform"));
   assert.ok(behaviourSource.includes("opgraphnodechange"));
   assert.ok(behaviourSource.includes("opgraphconnect"));
   assert.ok(behaviourSource.includes("opkeyframeselect"));
