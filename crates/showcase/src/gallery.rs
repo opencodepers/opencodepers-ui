@@ -691,6 +691,10 @@ impl Gallery {
                 TreeView::new(&nodes, &mut self.tree_selected).show(ui);
             }
             "Data table" => self.table(ui),
+            "Data table" => {
+                self.table(ui);
+                primitives::field_message(ui, "Click a column heading to sort. Only visible rows are drawn.", false);
+            }
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
             "Badge" => {
@@ -863,6 +867,34 @@ impl Gallery {
                     ui.add_enabled(false, Button::destructive("Disabled"));
                 });
             }
+            "Toolbar" => {
+                row(ui, "Groups", |ui| {
+                    Toolbar::new()
+                        .group(|ui| {
+                            ui.add(IconButton::new(Icon::Cursor, "Select").selected(true));
+                            ui.add(IconButton::new(Icon::Move, "Move"));
+                            ui.add(IconButton::new(Icon::Rotate, "Rotate"));
+                        })
+                        .separator()
+                        .group(|ui| {
+                            ui.add(IconButton::new(Icon::Grid, "Grid"));
+                            ui.add(IconButton::new(Icon::Cube, "Wireframe"));
+                        })
+                        .show(ui);
+                });
+                row(ui, "Mixed actions", |ui| {
+                    Toolbar::new()
+                        .group(|ui| {
+                            ui.add(Button::new("Save").icon(Icon::Check));
+                            ui.add(IconButton::new(Icon::Undo, "Undo"));
+                        })
+                        .separator()
+                        .group(|ui| {
+                            ui.add(Badge::new("3 selected"));
+                        })
+                        .show(ui);
+                });
+            }
             "Icon button" => {
                 for (name, variant) in [
                     ("Primary", ButtonVariant::Primary),
@@ -938,6 +970,34 @@ impl Gallery {
                     );
                 });
             }
+            "Vector input" => {
+                row(ui, "Location", |ui| {
+                    ui.add(
+                        VectorInput::new(&mut self.vector)
+                            .label("Location")
+                            .unit("m")
+                            .step(0.01)
+                            .decimals(3),
+                    );
+                });
+                row(ui, "Rotation", |ui| {
+                    ui.add(
+                        VectorInput::new(&mut self.vector)
+                            .label("Rotation")
+                            .unit("°")
+                            .step(1.0)
+                            .decimals(1),
+                    );
+                });
+                row(ui, "Reset values", |ui| {
+                    ui.add(
+                        VectorInput::new(&mut self.vector)
+                            .label("Position")
+                            .default_value([0.0, 0.0, 0.0])
+                            .decimals(2),
+                    );
+                });
+            }
             "Slider" => {
                 row(ui, "Labelled", |ui| {
                     ui.add(
@@ -963,6 +1023,18 @@ impl Gallery {
                             .inline("Density")
                             .decimals(2),
                     );
+                });
+            }
+            "Color input" => {
+                row(ui, "Material", |ui| {
+                    ui.add(ColorInput::new(&mut self.color).label("Base colour"));
+                });
+                row(ui, "Unlabelled", |ui| {
+                    ui.add(ColorInput::new(&mut self.color));
+                });
+                row(ui, "Disabled", |ui| {
+                    let mut locked = self.color;
+                    ui.add_enabled(false, ColorInput::new(&mut locked).label("Locked colour"));
                 });
             }
             "Toggle" => {
@@ -1163,11 +1235,9 @@ impl Gallery {
                             .tone(BadgeTone::Accent)
                             .icon(Icon::Check),
                     );
-                    ui.add(
-                        Badge::new("2 errors")
-                            .tone(BadgeTone::Danger)
-                            .icon(Icon::Alert),
-                    );
+                    ui.add(Badge::new("Baked").tone(BadgeTone::Success).icon(Icon::Check));
+                    ui.add(Badge::new("Needs review").tone(BadgeTone::Warning).icon(Icon::Alert));
+                    ui.add(Badge::new("2 errors").tone(BadgeTone::Danger).icon(Icon::Alert));
                 });
                 row(ui, "Disabled", |ui| {
                     ui.add_enabled(false, Badge::new("Disabled"));
