@@ -68,7 +68,9 @@ pub use node_canvas::{
 };
 pub use number_input::NumberInput;
 pub use popover::Popover;
-pub use profiler_panel::{ProfileMetric, ProfileStats, ProfileStatus, ProfilerPanel, ProfilerPanelResponse};
+pub use profiler_panel::{
+    ProfileMetric, ProfileStats, ProfileStatus, ProfilerPanel, ProfilerPanelResponse,
+};
 pub use progress::ProgressBar;
 pub use radio::{Radio, RadioGroup};
 pub use range_input::RangeInput;
