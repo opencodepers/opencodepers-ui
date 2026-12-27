@@ -783,9 +783,7 @@ impl<'a> NodeCanvas<'a> {
                     world_to_mini(node.position),
                     vec2(
                         212.0 * mini_scale,
-                        (42.0
-                            + node.inputs.len().max(node.outputs.len()) as f32 * 24.0
-                            + 10.0)
+                        (42.0 + node.inputs.len().max(node.outputs.len()) as f32 * 24.0 + 10.0)
                             * mini_scale,
                     ),
                 );
@@ -805,10 +803,7 @@ impl<'a> NodeCanvas<'a> {
                 );
             }
             let viewport = Rect::from_min_max(
-                world_to_mini([
-                    -self.view.pan[0] / zoom,
-                    -self.view.pan[1] / zoom,
-                ]),
+                world_to_mini([-self.view.pan[0] / zoom, -self.view.pan[1] / zoom]),
                 world_to_mini([
                     -self.view.pan[0] / zoom + canvas_rect.width() / zoom,
                     -self.view.pan[1] / zoom + canvas_rect.height() / zoom,
