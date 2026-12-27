@@ -22,6 +22,7 @@ pub struct VectorInput<'a> {
     step: f64,
     decimals: usize,
     default: Option<[f64; 3]>,
+    mixed: [bool; 3],
     width: Option<f32>,
 }
 
@@ -35,6 +36,7 @@ impl<'a> VectorInput<'a> {
             step: 1.0,
             decimals: 2,
             default: None,
+            mixed: [false; 3],
             width: None,
         }
     }
@@ -69,6 +71,12 @@ impl<'a> VectorInput<'a> {
         self
     }
 
+    /// Mark individual axes as mixed across the current multi-selection.
+    pub fn mixed_value(mut self, axes: [bool; 3]) -> Self {
+        self.mixed = axes;
+        self
+    }
+
     pub fn width(mut self, width: f32) -> Self {
         self.width = Some(width);
         self
@@ -91,6 +99,7 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
         step,
         decimals,
         default,
+        mixed,
         width,
     } = options;
     let before = *value;
@@ -110,7 +119,8 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
                     .unit(unit)
                     .range(range.clone())
                     .step(step)
-                    .decimals(decimals);
+                    .decimals(decimals)
+                    .mixed_value(mixed[index]);
                 if let Some(default) = default {
                     field = field.default_value(default[index]);
                 }
@@ -134,6 +144,7 @@ impl Widget for VectorInput<'_> {
             step,
             decimals,
             default,
+            mixed,
             width,
         } = self;
         if let Some(label) = label {
@@ -146,6 +157,7 @@ impl Widget for VectorInput<'_> {
                         step,
                         decimals,
                         default,
+                        mixed,
                         width,
                     },
                     ui,
@@ -160,6 +172,7 @@ impl Widget for VectorInput<'_> {
                     step,
                     decimals,
                     default,
+                    mixed,
                     width,
                 },
                 ui,
