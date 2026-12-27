@@ -16,6 +16,7 @@ pub mod dropdown;
 pub mod icon_button;
 pub mod list_row;
 pub mod modal;
+pub mod node_canvas;
 pub mod number_input;
 pub mod popover;
 pub mod progress;
@@ -53,6 +54,10 @@ pub use dropdown::Dropdown;
 pub use icon_button::IconButton;
 pub use list_row::ListRow;
 pub use modal::{Modal, ModalResponse};
+pub use node_canvas::{
+    GraphConnection, GraphEndpoint, GraphNode, GraphPort, GraphPortDirection, GraphPortKind,
+    GraphCanvasView, NodeCanvas, NodeCanvasResponse,
+};
 pub use number_input::NumberInput;
 pub use popover::Popover;
 pub use progress::ProgressBar;
