@@ -540,6 +540,7 @@ pub struct Gallery {
     color: egui::Color32,
     table_selected: Option<String>,
     table_query: String,
+    table_show_state: bool,
     number_mixed: bool,
     vector_mixed: [bool; 3],
     popover_grid: bool,
@@ -600,6 +601,7 @@ impl Default for Gallery {
             color: egui::Color32::from_rgb(0x6F, 0x94, 0x55),
             table_selected: Some("oak".into()),
             table_query: String::new(),
+            table_show_state: true,
             number_mixed: true,
             vector_mixed: [true, true, false],
             popover_grid: true,
@@ -1326,11 +1328,15 @@ impl Gallery {
     }
 
     fn table(&mut self, ui: &mut egui::Ui) {
+        ui.checkbox(&mut self.table_show_state, "Show status column");
         let columns = [
             TableColumn::new("Object").width(150.0),
             TableColumn::new("Type").width(92.0),
             TableColumn::new("Vertices").align(Align::Max),
-            TableColumn::new("State").width(86.0).sortable(false),
+            TableColumn::new("State")
+                .width(86.0)
+                .sortable(false)
+                .visible(self.table_show_state),
         ];
         let oak_cells = [
             TableCell::text("English Oak"),
