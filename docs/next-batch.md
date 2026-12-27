@@ -15,6 +15,7 @@ The library now includes:
 - DataTable with sorting, selection, virtualised rows and empty states.
 - Timeline with transport, frame scrubbing, clickable markers and keyboard controls.
 - CurveEditor with editable points and Linear, Smooth and Step interpolation.
+- NodeCanvas with movable nodes, typed sockets, compatible wire creation, pan and zoom.
 - ToastHost for timed and persistent background notifications.
 - StatusBar for contextual help, selection and performance state.
 - NumberInput mixed values and reset-to-default inspector helpers.
@@ -37,8 +38,8 @@ Prioritised for information-heavy creative applications:
 5. Typed DataTable cells, multi-column sorting, column visibility, filtering
    and row context actions.
 6. Curve editor extensions: Bezier handles, tangent modes, channels and ranges.
-7. Node-editor canvas primitives: zoom/pan, selection, connections, sockets,
-   minimap and node search.
+7. Extend NodeCanvas with collapsed nodes, box selection, reroute nodes,
+   editable connections, minimap, node search and socket collections.
 8. Profiler/diagnostics panels for frame time, memory, GPU and cache activity.
 
 Then: richer timeline tracks, keyframe editing, curve interpolation modes,
