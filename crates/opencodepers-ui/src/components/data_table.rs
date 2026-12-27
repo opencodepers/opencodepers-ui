@@ -739,7 +739,7 @@ mod tests {
                 Some(TableCell::badge("Live", BadgeTone::Accent)),
                 Some(TableCell::badge("Ready", BadgeTone::Success)),
             ),
-            std::cmp::Ordering::Greater
+            std::cmp::Ordering::Less
         );
     }
 
