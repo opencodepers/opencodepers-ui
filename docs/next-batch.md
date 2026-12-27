@@ -35,8 +35,7 @@ Prioritised for information-heavy creative applications:
    reset indicators and multi-object editing patterns.
 4. AssetBrowser drag-to-viewport handoff, collection navigation, favourites,
    thumbnail loading/caching and metadata inspectors.
-5. Typed DataTable cells, multi-column sorting, column visibility, filtering
-   and row context actions.
+5. Multi-column DataTable sorting, column visibility, filtering and row context actions.
 6. Curve editor extensions: Bezier handles, tangent modes, channels and ranges.
 7. Extend NodeCanvas with collapsed nodes, reroute nodes, editable connections,
    node search and socket collections.
