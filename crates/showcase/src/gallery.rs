@@ -285,6 +285,7 @@ TreeView::new(&nodes, &mut selected).show(ui);"#,
         icon: Icon::Grid,
         about: "Sortable columns, selectable rows and virtualised scrolling for large technical lists.",
         keys: &[
+            ("Type", "Filter all cell values"),
             ("Click column", "Set primary sort"),
             ("Shift-click", "Add a secondary sort column"),
             ("Column config", "Hide optional columns"),
@@ -538,6 +539,7 @@ pub struct Gallery {
     vector: [f64; 3],
     color: egui::Color32,
     table_selected: Option<String>,
+    table_query: String,
     number_mixed: bool,
     vector_mixed: [bool; 3],
     popover_grid: bool,
@@ -597,6 +599,7 @@ impl Default for Gallery {
             vector: [1.25, 0.0, -2.5],
             color: egui::Color32::from_rgb(0x6F, 0x94, 0x55),
             table_selected: Some("oak".into()),
+            table_query: String::new(),
             number_mixed: true,
             vector_mixed: [true, true, false],
             popover_grid: true,
@@ -1360,6 +1363,7 @@ impl Gallery {
             TableRow::typed("wind", &wind_cells),
         ];
         DataTable::new(&columns, &rows, &mut self.table_selected)
+            .filter(&mut self.table_query)
             .max_height(150.0)
             .show(ui);
     }
