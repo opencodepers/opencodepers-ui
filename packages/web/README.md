@@ -47,6 +47,7 @@ import { mountOpenCodePersUI, syncOpenCodePersMode } from "@opencodepers/ui-web"
 
 const unmount = mountOpenCodePersUI(document);
 const unwatchTheme = syncOpenCodePersMode(document.body);
+// Call both cleanup functions when the app is unmounted.
 ~~~
 
 Call the returned function when removing the mounted application root.
