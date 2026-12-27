@@ -3,11 +3,11 @@
 //! Rows use stable keys for selection. Sortable headers preserve their state
 //! per table instance. The body uses egui row virtualisation for large lists.
 
-use crate::fonts;
+use crate::{BadgeTone, fonts};
 use crate::primitives::{focus_ring, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::{mix, radius};
-use egui::{Align, Align2, Id, Key, Rect, Response, Role, Sense, Ui, pos2, vec2};
+use egui::{Align, Align2, Id, Key, Rect, Response, Role, Sense, Stroke, Ui, pos2, vec2};
 
 #[derive(Clone, Copy, Debug)]
 pub struct TableColumn<'a> {
@@ -561,6 +561,35 @@ mod tests {
         );
         assert_eq!(
             compare_cell_values("1.25", "0.5"),
+            std::cmp::Ordering::Greater
+        );
+    }
+
+    #[test]
+    fn typed_number_and_boolean_cells_sort_by_their_values() {
+        assert_eq!(
+            compare_table_cells(
+                Some(TableCell::number(8_120.0)),
+                Some(TableCell::number(12_480.0)),
+            ),
+            std::cmp::Ordering::Less
+        );
+        assert_eq!(
+            compare_table_cells(
+                Some(TableCell::boolean(false)),
+                Some(TableCell::boolean(true)),
+            ),
+            std::cmp::Ordering::Less
+        );
+    }
+
+    #[test]
+    fn typed_badges_sort_by_label() {
+        assert_eq!(
+            compare_table_cells(
+                Some(TableCell::badge("Live", BadgeTone::Accent)),
+                Some(TableCell::badge("Ready", BadgeTone::Success)),
+            ),
             std::cmp::Ordering::Greater
         );
     }
