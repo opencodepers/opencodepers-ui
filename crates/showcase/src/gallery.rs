@@ -1270,7 +1270,7 @@ impl Gallery {
                     .show(ui, |panel, ui| match panel {
                         "outliner" => {
                             ui.label("SCENE");
-                            ui.add(ListRow::new("English Oak").icon(Icon::Tree).selected(true));
+                            ui.add(ListRow::new("English Oak").icon(Icon::Leaf).selected(true));
                             ui.add(ListRow::new("Ground").icon(Icon::Grid));
                             ui.add(ListRow::new("Wind").icon(Icon::Sliders));
                         }
@@ -1340,10 +1340,8 @@ impl Gallery {
                     self.last_command = "Choose an editor to add to this workspace".into();
                 }
                 ui.horizontal(|ui| {
-                    ui.add(Badge::new(format!(
-                        "{} active editors",
-                        result.active_panels.len()
-                    )));
+                    let active_label = format!("{} active editors", result.active_panels.len());
+                    ui.add(Badge::new(&active_label));
                     ui.add(Badge::new("Nested split layout").tone(BadgeTone::Accent));
                 });
             }
@@ -1406,12 +1404,12 @@ impl Gallery {
                     self.last_command = format!("Removed {removed}");
                 }
                 ui.horizontal(|ui| {
-                    ui.add(Badge::new(format!("{} nodes", self.graph_nodes.len())));
-                    ui.add(Badge::new(format!(
-                        "{} wires",
-                        self.graph_connections.len()
-                    )));
-                    ui.add(Badge::new(format!("{:.0}%", self.graph_view.zoom * 100.0)));
+                    let nodes_label = format!("{} nodes", self.graph_nodes.len());
+                    let wires_label = format!("{} wires", self.graph_connections.len());
+                    let zoom_label = format!("{:.0}%", self.graph_view.zoom * 100.0);
+                    ui.add(Badge::new(&nodes_label));
+                    ui.add(Badge::new(&wires_label));
+                    ui.add(Badge::new(&zoom_label));
                 });
             }
             "Curve editor" => {
@@ -2174,10 +2172,8 @@ impl Gallery {
             }
             "Editor tabs" => {
                 row(ui, "Closable and pinned", |ui| {
-                    ui.add(
-                        Badge::new(format!("{} open", self.editor_tabs.len()))
-                            .tone(BadgeTone::Accent),
-                    );
+                    let open_label = format!("{} open", self.editor_tabs.len());
+                    ui.add(Badge::new(&open_label).tone(BadgeTone::Accent));
                     ui.add(Badge::new("Drag to reorder"));
                     ui.add(Badge::new("App-owned content"));
                 });
@@ -2560,7 +2556,7 @@ impl Gallery {
                     Popover::new(&trigger)
                         .title("Viewport settings")
                         .width(280.0)
-                        .show(ui, |ui| {
+                        .show(|ui| {
                             ui.add(Toggle::new(&mut self.popover_grid).label("Ground grid"));
                             ui.add(Toggle::new(&mut self.popover_gizmo).label("Transform gizmo"));
                             ui.separator();
@@ -2569,7 +2565,7 @@ impl Gallery {
                 });
                 row(ui, "Compact trigger", |ui| {
                     let trigger = ui.add(Button::subtle("Overlay options"));
-                    Popover::new(&trigger).width(220.0).show(ui, |ui| {
+                    Popover::new(&trigger).width(220.0).show(|ui| {
                         ui.add(Toggle::new(&mut self.popover_grid).label("Show overlays"));
                     });
                 });
