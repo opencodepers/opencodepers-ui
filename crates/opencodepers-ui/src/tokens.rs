@@ -156,7 +156,7 @@ impl Palette {
                 text_muted: rgb(0x555555),
                 // Placeholder and quiet labels at WCAG AA body contrast
                 // (was 0x8E8E8E, 3.0:1 on surface).
-                text_faint: rgb(0x707070),
+                text_faint: rgb(0x6A6A6A),
                 accent: a,
                 accent_hover,
                 accent_active,
