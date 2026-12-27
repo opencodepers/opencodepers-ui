@@ -114,20 +114,21 @@ impl eframe::App for App {
         let p = before.palette;
         let m = before.metrics;
         let bar = egui::Frame::new()
-            .fill(p.canvas)
-            .inner_margin(egui::Margin::symmetric(8, 3));
+            .fill(p.surface)
+            .inner_margin(egui::Margin::symmetric(12, 4));
         Panel::top("app-bar")
             .show_separator_line(false)
             .frame(bar)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    Icon::Leaf.show(ui, m.icon + 2.0, p.accent_text);
+                    Icon::Layers.show(ui, m.icon + 2.0, p.accent_text);
                     ui.label(
-                        egui::RichText::new(APPS[self.app].name)
+                        egui::RichText::new("OpenCodePers")
                             .font(fonts::semibold(m.font))
                             .color(p.text),
                     );
-                    ui.add_space(m.gap);
+                    ui.add(Badge::new("UI library"));
+                    ui.separator();
                     self.menus(ui);
                     ui.add_space(m.gap * 3.0);
                     ui.add(Tabs::new(
