@@ -6,7 +6,7 @@
 use crate::primitives::{focus_ring, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::{mix, radius};
-use crate::{BadgeTone, TextInput, fonts};
+use crate::{BadgeTone, ContextMenu, TextInput, fonts};
 use egui::{Align, Align2, Id, Key, Rect, Response, Role, Sense, Stroke, Ui, pos2, vec2};
 
 #[derive(Clone, Copy, Debug)]
@@ -146,6 +146,7 @@ pub struct DataTable<'a> {
     row_height: Option<f32>,
     empty_label: &'a str,
     filter: Option<&'a mut String>,
+    row_context_menu: Option<&'a mut dyn FnMut(&str, &mut Ui)>,
 }
 
 impl<'a> DataTable<'a> {
@@ -162,6 +163,7 @@ impl<'a> DataTable<'a> {
             row_height: None,
             empty_label: "No rows to display",
             filter: None,
+            row_context_menu: None,
         }
     }
 
@@ -183,6 +185,15 @@ impl<'a> DataTable<'a> {
     /// Add a search field that filters across all row cell values.
     pub fn filter(mut self, query: &'a mut String) -> Self {
         self.filter = Some(query);
+        self
+    }
+
+    /// Attach an app-owned context menu to each row, receiving its stable key.
+    pub fn row_context_menu(
+        mut self,
+        menu: &'a mut dyn FnMut(&str, &mut Ui),
+    ) -> Self {
+        self.row_context_menu = Some(menu);
         self
     }
 
@@ -407,6 +418,9 @@ impl<'a> DataTable<'a> {
                             own_arrows(ui, &row_response, false);
                             if row_response.clicked() {
                                 *self.selected = Some(row.key.to_owned());
+                            }
+                            if let Some(menu) = self.row_context_menu.as_deref_mut() {
+                                ContextMenu::new(&row_response).show(|ui| menu(row.key, ui));
                             }
                             if row_response.has_focus() {
                                 if key(ui, Key::ArrowDown) && row_index + 1 < visible_end {
