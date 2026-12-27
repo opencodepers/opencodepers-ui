@@ -448,7 +448,11 @@ impl<'a> NodeCanvas<'a> {
                 points,
                 Stroke::new(
                     if is_selected { 3.0 } else { 2.0 },
-                    if is_selected { palette.accent_text } else { color },
+                    if is_selected {
+                        palette.accent_text
+                    } else {
+                        color
+                    },
                 ),
             ));
         }
@@ -750,7 +754,8 @@ impl<'a> NodeCanvas<'a> {
         }
 
         if let Some(removed_connection) = connection_removed.as_ref() {
-            self.connections.retain(|connection| connection != removed_connection);
+            self.connections
+                .retain(|connection| connection != removed_connection);
             ui.data_mut(|data| data.remove::<GraphConnection>(selected_wire_id));
             selected_wire = None;
         }
