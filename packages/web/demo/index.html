@@ -52,13 +52,18 @@
       <button class="op-menu-item" type="button">Wind</button>
       <button class="op-menu-item" type="button">Output</button>
     </nav>
-    <section class="op-workspace">
-      <nav class="op-rail" aria-label="Editor contexts">
+    <nav class="op-mobile-nav" data-op-mobile-nav aria-label="Workspace panels">
+      <button class="op-mobile-nav__tab" data-op-mobile-target="mobile-editor" aria-selected="true" type="button">Viewport</button>
+      <button class="op-mobile-nav__tab" data-op-mobile-target="mobile-scene" aria-selected="false" type="button">Scene</button>
+      <button class="op-mobile-nav__tab" data-op-mobile-target="mobile-inspector" aria-selected="false" type="button">Properties</button>
+    </nav>
+    <section class="op-workspace" data-op-mobile-workspace>
+      <nav class="op-rail" data-op-mobile-panel aria-label="Editor contexts">
         <button class="op-rail__button" aria-pressed="true" type="button"><span class="op-rail__icon">◈</span><span class="op-rail__label">Scene</span></button>
         <button class="op-rail__button" type="button"><span class="op-rail__icon">▦</span><span class="op-rail__label">Assets</span></button>
         <button class="op-rail__button" type="button"><span class="op-rail__icon">◉</span><span class="op-rail__label">World</span></button>
       </nav>
-      <aside class="op-panel op-panel--browser">
+      <aside class="op-panel op-panel--browser" id="mobile-scene" data-op-mobile-panel>
         <header class="op-panel__header">
           <h2 class="op-panel__title">Scene</h2>
           <div class="op-panel__tools"><button class="op-icon-button" type="button" aria-label="Add object">+</button></div>
@@ -89,7 +94,7 @@
           </div>
         </div>
       </aside>
-      <section class="op-editor-region">
+      <section class="op-editor-region" id="mobile-editor" data-op-mobile-panel data-op-mobile-active="true">
         <header class="op-editor__header">
           <h2 class="op-editor__title">3D Viewport</h2>
           <div class="op-editor__tools">
@@ -128,7 +133,7 @@
           <span class="op-code">Frame 024 / 240</span>
         </div>
       </section>
-      <aside class="op-panel op-panel--inspector">
+      <aside class="op-panel op-panel--inspector" id="mobile-inspector" data-op-mobile-panel>
         <header class="op-panel__header">
           <h2 class="op-panel__title">Object properties</h2>
           <div class="op-panel__tools"><button class="op-icon-button" type="button" aria-label="Reset properties">↶</button></div>
