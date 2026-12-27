@@ -96,7 +96,8 @@ test("browser editor interactions cover command, asset, timeline and graph workf
     "opkeyframechange", "opkeyframedelete", "opgraphnodechange",
     "opgraphconnect", "opgraphviewchange", "optoastdismiss",
     "opsortchange", "optablerowselect", "opcurvepointchange",
-    "opcurvepointadd", "opcurvepointdelete"
+    "opcurvepointadd", "opcurvepointdelete",
+    "oprampstopchange", "oprampstopadd", "oprampstopdelete"
   ]) {
     assert.ok(behaviourSource.includes(feature), "Missing web interaction: " + feature);
   }
@@ -152,4 +153,17 @@ test("curve point mapping accounts for responsive SVG letterboxing", () => {
   assert.ok(behaviourSource.includes("function curvePointFromClient"));
   assert.ok(behaviourSource.includes("Math.min(rect.width / width, rect.height / height)"));
   assert.ok(behaviourSource.includes("opcurvepointchange"));
+});
+
+test("web colour ramps support stop selection movement and editing contracts", () => {
+  for (const feature of [
+    "function rampStops", "function paintRamp", "function selectRampStop",
+    "function updateRampStop", "function addRampStop",
+    "data-op-color-ramp", "data-op-ramp-stop", "data-op-ramp-color",
+    "oprampstopselect", "oprampstopchange", "oprampstopadd", "oprampstopdelete"
+  ]) {
+    assert.ok(behaviourSource.includes(feature), "Missing colour ramp behaviour: " + feature);
+  }
+  assert.ok(demo.includes('data-op-ramp-stop="2"'));
+  assert.ok(demo.includes("Material colour ramp"));
 });
