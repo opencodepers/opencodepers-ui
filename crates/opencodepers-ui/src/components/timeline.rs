@@ -20,7 +20,7 @@ use crate::primitives::{focus_ring, key, own_arrows};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Icon, IconButton, NumberInput};
-use egui::{Align2, Response, Sense, Stroke, Ui, pos2, vec2};
+use egui::{Align2, Key, Response, Sense, Stroke, Ui, pos2, vec2};
 use std::ops::RangeInclusive;
 
 /// A labelled marker on the timeline.
