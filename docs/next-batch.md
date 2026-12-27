@@ -16,6 +16,7 @@ The library now includes:
   and stable-key selection.
 - DataTable with typed text/number/boolean/status cells, per-column visibility, all-cell filtering and ranked multi-column sorting.
 - Timeline with transport, frame scrubbing, clickable markers and keyboard controls.
+- TimelineTrackEditor with named lanes, draggable keyframes and interpolation metadata.
 - CurveEditor with editable points and Linear, Smooth and Step interpolation.
 - NodeCanvas with movable nodes, typed sockets, compatible wire creation, selectable/deletable wires, pan/zoom, Shift-click multi-selection, marquee selection and fit/focus navigation.
 - ToastHost for timed and persistent background notifications.
@@ -43,7 +44,7 @@ Prioritised for information-heavy creative applications:
 7. Extend NodeCanvas with collapsed nodes, reroute nodes, connection editing, node search and socket collections.
 8. Profiler extensions: GPU counters, memory breakdowns, capture/export and per-system diagnostics.
 
-Then: richer timeline tracks, keyframe editing, curve interpolation modes,
+Then: keyframe value editing, keyframe easing/interpolation previews,
 asset metadata inspectors and app-specific workspace templates.
 
 DataTable keeps the legacy string-row constructor alongside typed cell rows.
