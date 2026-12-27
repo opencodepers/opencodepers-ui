@@ -7,7 +7,7 @@ Every one follows the theme's density, has hover, pressed, focused and
 disabled states, and greys out inside `ui.add_enabled(false, ..)` or
 `ui.add_enabled_ui(false, ..)`. Tab moves between controls.
 
-23 components in 0.2.0: button, icon button, text input, number input,
+24 components in 0.2.0: button, icon button, text input, number input,
 slider, toggle, dropdown, tabs, section header, tooltip, checkbox, radio /
 radio group, segmented, badge, progress bar, spinner, banner, modal, context
 menu, list row, scroll area, splitter, accent picker.
@@ -215,6 +215,24 @@ A selectable row for outliners and simple tables: optional icon, label,
 right-aligned muted detail and left indent. Selected rows use the accent wash
 and accent icon. A click returns `clicked()`; Enter and Space select a
 focused row. There is no built-in expand/collapse or virtualisation.
+
+## Tree view
+```rust
+let mut nodes = [
+    TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true),
+    TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak")
+        .detail("6.2 m").visibility(&mut trunk_visible),
+    TreeNode::new("canopy", "Canopy").icon(Icon::Leaf).parent("oak"),
+];
+let mut selected = Some("oak".to_owned());
+TreeView::new(&mut nodes, &mut selected).show(ui);
+```
+
+Nodes are supplied in display order with stable unique keys. Use `.parent(key)`
+to nest a row. Disclosure state is remembered by egui. Up/Down moves keyboard
+focus; Left/Right collapses or expands a group. An optional `.visibility(&mut
+visible)` adds an eye control to the row. Selection is returned as the selected
+key. Missing parents and parent cycles are kept hidden rather than panicking.
 
 ## Scroll
 ```rust
