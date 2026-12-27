@@ -357,6 +357,7 @@ if out.play_toggled { update_playback(); }"#,
             ("Delete", "Remove selected nodes"),
             ("Home", "Fit all nodes"),
             ("F", "Focus the selected node"),
+            ("Minimap", "Click or drag to navigate"),
             ("Esc", "Cancel a pending wire"),
         ],
         code: r#"let out = NodeCanvas::new(
@@ -1032,6 +1033,7 @@ impl Gallery {
                     &mut self.graph_view,
                 )
                 .multi_selection(&mut self.graph_multi_selected)
+                .minimap(true)
                 .height(460.0)
                 .show(ui);
                 if out.connection_added.is_some() {
@@ -1732,6 +1734,7 @@ impl Gallery {
                     ui.add(Badge::new("Typed sockets"));
                     ui.add(Badge::new("Movable nodes"));
                     ui.add(Badge::new("Live wires"));
+                    ui.add(Badge::new("Minimap"));
                 });
                 row(ui, "Connection workflow", |ui| {
                     ui.label("Click an output socket, then a compatible input socket.");
