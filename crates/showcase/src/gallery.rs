@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 38] = [
+const PAGES: [Page; 39] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -183,6 +183,23 @@ Popover::new(&trigger)
         about: "A colour swatch and RGBA editor for material, light and simulation properties.",
         keys: &[("Click", "Open colour editor"), ("Esc", "Close popup")],
         code: "ui.add(ColorInput::new(&mut base_color).label(\"Base colour\"));",
+    },
+    Page {
+        name: "Colour ramp",
+        icon: Icon::Leaf,
+        about: "An editable colour ramp for procedural materials, textures, fields and simulation channels.",
+        keys: &[
+            ("Double-click", "Add a colour stop"),
+            ("Drag", "Move a stop"),
+            ("Arrow keys", "Nudge the selected stop"),
+            ("Delete", "Remove a stop"),
+        ],
+        code: r#"let out = ColorRampEditor::new(&mut stops, &mut selected)
+    .interpolation(ColorRampInterpolation::Rgb)
+    .show(ui);
+if out.stops_changed {
+    update_material_ramp(&stops);
+}"#,
     },
     Page {
         name: "Toggle",
@@ -481,7 +498,7 @@ ToastHost::new()
 /// Sidebar headings, each with how many of `PAGES` it covers.
 const GROUPS: [(&str, usize); 6] = [
     ("Actions", 6),
-    ("Inputs", 7),
+    ("Inputs", 8),
     ("Selection", 5),
     ("Layout", 11),
     ("Feedback", 8),
@@ -534,6 +551,8 @@ pub struct Gallery {
     asset_query: String,
     asset_selected: Option<String>,
     asset_view: AssetView,
+    ramp_stops: Vec<ColorRampStop>,
+    ramp_selected: Option<usize>,
     curve_points: Vec<CurvePoint>,
     curve_selected: Option<usize>,
     graph_nodes: Vec<GraphNode>,
@@ -591,6 +610,13 @@ impl Default for Gallery {
             asset_query: String::new(),
             asset_selected: Some("oak_mesh".into()),
             asset_view: AssetView::Grid,
+            ramp_stops: vec![
+                ColorRampStop::new(0.0, egui::Color32::from_rgb(0x20, 0x35, 0x63)),
+                ColorRampStop::new(0.42, egui::Color32::from_rgb(0x3A, 0xB8, 0xA3)),
+                ColorRampStop::new(0.76, egui::Color32::from_rgb(0xF1, 0xB8, 0x52)),
+                ColorRampStop::new(1.0, egui::Color32::from_rgb(0xD8, 0x64, 0x55)),
+            ],
+            ramp_selected: Some(1),
             curve_points: vec![
                 CurvePoint::new(0.0, 0.08),
                 CurvePoint::new(0.28, 0.72),
@@ -1009,6 +1035,17 @@ impl Gallery {
             }
             "Dropdown" => {
                 ui.add(Dropdown::new("sample", &mut self.choice, &options).label("Noise"));
+            }
+            "Colour ramp" => {
+                let out = ColorRampEditor::new(
+                    &mut self.ramp_stops,
+                    &mut self.ramp_selected,
+                )
+                .interpolation(ColorRampInterpolation::Rgb)
+                .show(ui);
+                if out.stops_changed {
+                    self.last_command = format!("{} colour stops", self.ramp_stops.len());
+                }
             }
             "Color input" => {
                 ui.add(ColorInput::new(&mut self.color).label("Base colour"));
@@ -1657,6 +1694,19 @@ impl Gallery {
                             .decimals(2),
                     );
                 });
+            }
+            "Colour ramp" => {
+                for (name, interpolation) in [
+                    ("RGB interpolation", ColorRampInterpolation::Rgb),
+                    ("Constant interpolation", ColorRampInterpolation::Constant),
+                ] {
+                    row(ui, name, |ui| {
+                        ColorRampEditor::new(&mut self.ramp_stops, &mut self.ramp_selected)
+                            .interpolation(interpolation)
+                            .height(64.0)
+                            .show(ui);
+                    });
+                }
             }
             "Color input" => {
                 row(ui, "Material", |ui| {
