@@ -122,8 +122,20 @@ Reset any value beside its inspector field with the shared helper:
 
     primitives::reset_to_default(ui, &mut height, &8.0, "Reset height");
 
-The helper keeps a disabled reset affordance in place when the value is already
-at its default and returns true after restoring the default value.
+For multi-selection, tell the helper when any selected object needs a reset,
+even when the representative value is already at its default:
+
+    primitives::reset_to_default_if(
+        ui,
+        &mut height,
+        &8.0,
+        "Reset selected heights",
+        any_selected_value_is_modified,
+    );
+
+The helpers keep a disabled reset affordance in place when no reset is needed
+and return true after restoring the representative value. The app should then
+propagate the reset to every selected object.
 
 ### Slider
 
