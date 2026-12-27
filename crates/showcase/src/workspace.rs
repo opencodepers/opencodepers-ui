@@ -357,18 +357,9 @@ impl Workspace {
                 }
 
                 if let Some(node) = self.nodes.get_mut(self.selected) {
-                    ui.horizontal(|ui| {
-                        let (icon, label) = if node.visible {
-                            (Icon::Eye, "Hide selected layer")
-                        } else {
-                            (Icon::Minus, "Show selected layer")
-                        };
-                        if ui.add(IconButton::new(icon, label)).clicked() {
-                            node.visible = !node.visible;
-                        }
-                        property_row(ui, "Name", |ui| {
-                            ui.add(TextInput::editable(&mut node.name))
-                        });
+                    ui.add(Toggle::new(&mut node.visible).label("Visible").checkbox());
+                    property_row(ui, "Name", |ui| {
+                        ui.add(TextInput::editable(&mut node.name))
                     });
                 }
                 ui.add_space(m.gap);
