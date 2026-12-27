@@ -24,6 +24,7 @@ pub mod tabs;
 pub mod text_input;
 pub mod toggle;
 pub mod tooltip;
+pub mod tree_view;
 
 pub use accent_picker::AccentPicker;
 pub use badge::{Badge, BadgeTone};
@@ -48,3 +49,4 @@ pub use tabs::{Tab, Tabs};
 pub use text_input::{TextInput, TextInputKind};
 pub use toggle::Toggle;
 pub use tooltip::{Tooltip, TooltipExt};
+pub use tree_view::{TreeNode, TreeView};
