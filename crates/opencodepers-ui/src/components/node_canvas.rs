@@ -52,7 +52,7 @@ impl GraphPortKind {
             Self::Scalar => palette.accent_text,
             Self::Vector => palette.success_text,
             Self::Color => palette.warning_text,
-            Self::Boolean => palette.danger_text(),
+            Self::Boolean => palette.danger_active,
             Self::Field => palette.text,
         }
     }
