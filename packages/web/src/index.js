@@ -7,8 +7,8 @@
 function byId(root, id) {
   if (!id) return null;
   if (typeof root.getElementById === "function") return root.getElementById(id);
-  const escaped = globalThis.CSS && CSS.escape
-    ? CSS.escape(id)
+  const escaped = globalThis.CSS && globalThis.CSS.escape
+    ? globalThis.CSS.escape(id)
     : id.replace(/[^a-zA-Z0-9_-]/g, "\\$&");
   return root.querySelector ? root.querySelector("#" + escaped) : null;
 }
