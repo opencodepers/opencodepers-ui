@@ -360,8 +360,7 @@ fn draw_metric(ui: &mut Ui, metric: ProfileMetric<'_>, height: f32, decimals: us
             .iter()
             .enumerate()
             .map(|(index, value)| {
-                let x = graph.left()
-                    + index as f32 / (finite.len() - 1) as f32 * graph.width();
+                let x = graph.left() + index as f32 / (finite.len() - 1) as f32 * graph.width();
                 pos2(x, to_y(*value))
             })
             .collect()
