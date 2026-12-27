@@ -3,10 +3,10 @@
 //! Rows use stable keys for selection. Sortable headers preserve their state
 //! per table instance. The body uses egui row virtualisation for large lists.
 
-use crate::{BadgeTone, fonts};
 use crate::primitives::{focus_ring, key, own_arrows, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::{mix, radius};
+use crate::{BadgeTone, fonts};
 use egui::{Align, Align2, Id, Key, Rect, Response, Role, Sense, Stroke, Ui, pos2, vec2};
 
 #[derive(Clone, Copy, Debug)]
@@ -388,15 +388,17 @@ impl<'a> DataTable<'a> {
                                     } else {
                                         let text = table_cell_text(cell);
                                         let (text_x, align) = match column.align {
-                                            Align::Min => {
-                                                (cell_rect.left() + metrics.pad, Align2::LEFT_CENTER)
-                                            }
+                                            Align::Min => (
+                                                cell_rect.left() + metrics.pad,
+                                                Align2::LEFT_CENTER,
+                                            ),
                                             Align::Center => {
                                                 (cell_rect.center().x, Align2::CENTER_CENTER)
                                             }
-                                            Align::Max => {
-                                                (cell_rect.right() - metrics.pad, Align2::RIGHT_CENTER)
-                                            }
+                                            Align::Max => (
+                                                cell_rect.right() - metrics.pad,
+                                                Align2::RIGHT_CENTER,
+                                            ),
                                         };
                                         ui.painter().with_clip_rect(cell_rect.shrink(2.0)).text(
                                             pos2(text_x, cell_rect.center().y),
@@ -456,9 +458,7 @@ fn table_cell_text(cell: Option<TableCell<'_>>) -> String {
             Some(display) => display.to_owned(),
             None => value.to_string(),
         },
-        Some(TableCell::Boolean(value)) => {
-            if value { "true" } else { "false" }.to_owned()
-        }
+        Some(TableCell::Boolean(value)) => if value { "true" } else { "false" }.to_owned(),
         Some(TableCell::Badge { label, .. }) => label.to_owned(),
         None => String::new(),
     }
@@ -489,9 +489,11 @@ fn paint_table_badge(
 ) {
     let (fill, foreground, border) = match tone {
         BadgeTone::Neutral => (palette.control, palette.text_muted, palette.border_strong),
-        BadgeTone::Accent | BadgeTone::Info => {
-            (palette.accent_soft, palette.accent_text, palette.accent_soft)
-        }
+        BadgeTone::Accent | BadgeTone::Info => (
+            palette.accent_soft,
+            palette.accent_text,
+            palette.accent_soft,
+        ),
         BadgeTone::Success => (
             palette.success_soft,
             palette.success_text,
@@ -504,9 +506,9 @@ fn paint_table_badge(
         ),
         BadgeTone::Danger => (palette.danger, palette.on_danger, palette.danger),
     };
-    let text = ui
-        .painter()
-        .layout_no_wrap(label.to_owned(), fonts::medium(font_size - 0.5), foreground);
+    let text =
+        ui.painter()
+            .layout_no_wrap(label.to_owned(), fonts::medium(font_size - 0.5), foreground);
     let height = (font_size + 8.0).min(rect.height() - 4.0).max(14.0);
     let pad = 6.0;
     let width = (text.size().x + pad * 2.0).min((rect.width() - 4.0).max(12.0));
