@@ -680,6 +680,16 @@ impl Gallery {
             }
             "Context menu" => self.menu_row(ui),
             "List row" => self.list(ui),
+            "Tree view" => {
+                let nodes = [
+                    TreeNode::new("scene", "Scene").icon(Icon::Cube).expanded(true),
+                    TreeNode::new("oak", "English oak").icon(Icon::Leaf).parent("scene").expanded(true),
+                    TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak").detail("6.2 m"),
+                    TreeNode::new("branches", "Branches").icon(Icon::Layers).parent("oak").detail("48"),
+                    TreeNode::new("leaves", "Leaves").icon(Icon::Leaf).parent("oak"),
+                ];
+                TreeView::new(&nodes, &mut self.tree_selected).show(ui);
+            }
             "Data table" => self.table(ui),
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
@@ -702,6 +712,24 @@ impl Gallery {
             }
             _ => {}
         }
+    }
+
+    fn table(&mut self, ui: &mut egui::Ui) {
+        let columns = [
+            TableColumn::new("Object").width(150.0),
+            TableColumn::new("Type").width(92.0),
+            TableColumn::new("Vertices").align(Align::Max),
+            TableColumn::new("State").width(86.0).sortable(false),
+        ];
+        let rows = [
+            TableRow::new("oak", &["English Oak", "Mesh", "12,480", "Ready"]),
+            TableRow::new("pine", &["Scots Pine", "Mesh", "8,120", "Ready"]),
+            TableRow::new("scatter", &["Ground Scatter", "Instances", "2,400", "Live"]),
+            TableRow::new("wind", &["Wind Field", "Force", "—", "Live"]),
+        ];
+        DataTable::new(&columns, &rows, &mut self.table_selected)
+            .max_height(150.0)
+            .show(ui);
     }
 
     fn menu_row(&mut self, ui: &mut egui::Ui) {
