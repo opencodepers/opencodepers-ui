@@ -9,15 +9,17 @@ palette, product accents, density scale, typography roles and editor anatomy.
 ## Try it
 
 ```sh
-cargo run --release -p showcase      # native playground
-python3 web/build.py                 # one-file browser build in web/dist/
+cargo run --release -p showcase      # native egui playground
+python3 web/build.py                 # same egui UI in a WASM canvas
+npm test                             # DOM web package tests
 ```
 
-The browser build uses the same Rust components compiled to WebAssembly. It
-needs `rustup target add wasm32-unknown-unknown` and a `wasm-bindgen-cli`
-version matching Cargo.lock. See [the web build guide](docs/WEB.md) for using
-the same component set in browser versions of Grove, Stream, Muslin and
-OpenEmber.
+There are two browser renderers. The WASM build runs the same egui editor UI
+inside a canvas. The DOM package, `@opencodepers/ui-web`, provides native HTML
+controls and responsive panels for web-first pages and React/Next.js apps.
+They share design tokens and layout language, not the same rendering widgets.
+See [the web build guide](docs/WEB.md) and
+[the DOM package guide](packages/web/README.md).
 
 ## Web UI
 
@@ -45,8 +47,9 @@ opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag
 
 Or track a branch: `git = "https://github.com/opencodepers/opencodepers-ui", branch = "main"`.
 
-Your app must use **egui 0.38**. Two egui versions cannot share widgets.
-Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
+The Rust crate requires **egui 0.38**. Two egui versions cannot share widgets.
+DOM-only apps can use `@opencodepers/ui-web` without Rust or egui.
+Moving an existing Rust app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
 
 ## Components
 
@@ -101,7 +104,8 @@ The only runtime dependency is `egui`.
 
 - [Adoption guide](docs/ADOPTION.md): move a Rust app onto the kit by git tag, step by step
 - [Web adoption](docs/web-adoption.md): use the matching browser renderer in DOM apps
-- [Web build guide](docs/WEB.md): compile the same egui component system for browsers
+- [Web build guide](docs/WEB.md): choose the WASM canvas or native DOM renderer
+- [DOM package](packages/web/README.md): install and use the HTML/CSS web layer
 - [Design language](docs/design-language.md): Spectrum 2 clarity + Blender workspace principles
 - [Workspace examples](docs/workspace-examples.md): suggested layouts for the creative apps
 - [UX guide](docs/ux.md): layout, interaction, wording, accessibility
