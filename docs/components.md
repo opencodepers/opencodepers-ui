@@ -235,7 +235,7 @@ and an app-owned add action. Drag tabs to reorder them; close returns the
 stable editor key so the app can dispose of the correct editor instance. The
 plus button only signals the request to add an editor; the app owns the picker,
 panel content, editor lifecycle and workspace persistence. Tabs without
-.closeable(false) can be kept pinned.
+.closable(false) can be kept pinned.
 
 ### Tabs
 
