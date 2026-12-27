@@ -251,7 +251,29 @@
             </div>
           </div>
         </div>
-        <div class="op-panel__body op-tab-panel" id="tab-material" hidden><p class="op-muted">Material controls are app-owned.</p></div>
+        <div class="op-panel__body op-tab-panel" id="tab-material" hidden>
+          <div class="op-section">
+            <h3 class="op-panel__title">Material colour ramp</h3>
+            <p class="op-muted">Double-click to add a stop · Drag to reposition · Delete to remove</p>
+            <div data-op-color-ramp data-op-ramp-interpolation="rgb">
+              <div class="op-color-ramp__track" data-op-ramp-track>
+                <button class="op-color-ramp__stop" data-op-ramp-stop="1" data-op-position="0" data-op-color="#1b2735" type="button" aria-label="Colour stop 1" aria-selected="true" style="left:0%"></button>
+                <button class="op-color-ramp__stop" data-op-ramp-stop="2" data-op-position="0.48" data-op-color="#6b8f58" type="button" aria-label="Colour stop 2" aria-selected="false" style="left:48%"></button>
+                <button class="op-color-ramp__stop" data-op-ramp-stop="3" data-op-position="1" data-op-color="#d8c28a" type="button" aria-label="Colour stop 3" aria-selected="false" style="left:100%"></button>
+              </div>
+              <div class="op-color-ramp__fields">
+                <label class="op-property-row">
+                  <span class="op-property-row__label">Colour</span>
+                  <span class="op-property-row__value"><input class="op-field" type="color" data-op-ramp-color value="#1b2735"></span>
+                </label>
+                <label class="op-property-row">
+                  <span class="op-property-row__label">Position</span>
+                  <span class="op-property-row__value"><input class="op-field op-field--number" type="number" data-op-ramp-position min="0" max="1" step="0.001" value="0"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="op-panel__body op-tab-panel" id="tab-diagnostics" hidden>
           <div class="op-section" data-op-table>
             <h3 class="op-panel__title">Performance samples</h3>
@@ -341,6 +363,15 @@
     });
     document.addEventListener("opsortchange", (event) => {
       status.textContent = "Sorted " + event.detail.key + " " + event.detail.direction;
+    });
+    document.addEventListener("oprampstopchange", (event) => {
+      status.textContent = "Material ramp stop updated at " + Math.round(event.detail.position * 100) + "%";
+    });
+    document.addEventListener("oprampstopadd", (event) => {
+      status.textContent = "Added material ramp stop at " + Math.round(event.detail.position * 100) + "%";
+    });
+    document.addEventListener("oprampstopdelete", (event) => {
+      status.textContent = "Removed material ramp stop " + event.detail.key;
     });
     document.addEventListener("optablerowselect", (event) => {
       status.textContent = "Selected metric: " + event.detail.key;
