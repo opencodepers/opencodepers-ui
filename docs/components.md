@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **38 reusable component families**. Widgets are added
+The library currently exposes **39 reusable component families**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Popover, Scroll, TreeView and
 DataTable use .show(...) where documented.
@@ -429,6 +429,30 @@ changes the play flag and reports frame/play changes. Use it in animation,
 simulation, compositing and procedural preview editors.
 
 ## Appearance
+
+### ColorRampEditor
+
+    let mut stops = vec![
+        ColorRampStop::new(0.0, egui::Color32::BLACK),
+        ColorRampStop::new(0.5, egui::Color32::from_rgb(40, 160, 130)),
+        ColorRampStop::new(1.0, egui::Color32::WHITE),
+    ];
+    let mut selected = Some(1);
+
+    let out = ColorRampEditor::new(&mut stops, &mut selected)
+        .interpolation(ColorRampInterpolation::Rgb)
+        .show(ui);
+
+    if out.stops_changed {
+        update_material_ramp(&stops);
+    }
+
+ColorRampEditor draws a ramp with an alpha checkerboard, draggable stop
+markers, a selected-stop colour editor and an optional numeric position field.
+Double-click the strip to add a stop; drag a marker or use the arrow keys to
+move it; Delete removes the selected stop while retaining at least two stops.
+The editor supports RGB interpolation and constant segments, and caps the ramp
+at 64 stops. Stop data and the rendering/evaluation of the ramp stay app-owned.
 
 ### ColorInput
 
