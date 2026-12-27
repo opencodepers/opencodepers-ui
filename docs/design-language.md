@@ -1,6 +1,6 @@
 # OpenCodePers design language
 
-A shared visual and interaction system for native Rust/egui creative tools.
+A shared visual and interaction system for native Rust/egui tools and DOM-based browser frontends.
 
 The design language combines two complementary references:
 
@@ -155,8 +155,10 @@ semantics.
 - Keep colours, spacing, radii, type and motion in the token/theme layer.
 - Components consume semantic tokens and never know which app uses them.
 - App identity belongs in `Accent`, not in bespoke component overrides.
-- Keep the native egui crate authoritative; the browser showcase demonstrates
-  the same Rust implementation compiled for WebAssembly.
+- Treat Rust/egui and DOM/CSS as two renderers of the same design language.
+  egui apps compiled to WebAssembly keep the Rust renderer; DOM-based apps use
+  the companion web package. Keep palette roles, accents, density, type roles,
+  radii and component anatomy in parity.
 - Preserve the public API unless a migration is explicitly documented.
 - Add contrast and behaviour tests for new token or component states.
 - Capture showcase screenshots for meaningful visual changes.
