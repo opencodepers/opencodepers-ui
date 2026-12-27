@@ -29,7 +29,9 @@ resize and save editors as their workflows mature.
 
 The viewport should own the majority of the space. Panel boundaries use
 subtle surface changes and thin separators, not floating card decoration.
-A workspace can hide or resize any region.
+Use DockSpace for nested horizontal/vertical splits and tabbed editor regions;
+persist its DockNode tree in workspace preferences. A workspace can hide or
+resize any region, while each application draws the actual panel content.
 
 ## Grove — vegetation workspace
 
@@ -50,8 +52,10 @@ A workspace can hide or resize any region.
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-Use the shared TreeView, Toolbar, VectorInput, ColorInput, NumberInput, Slider,
-RangeInput, CurveEditor, Toggle, SectionHeader, Splitter and Timeline. Keep transform triplets aligned,
+Use DockSpace to arrange Outliner, Viewport, Inspector and Timeline regions.
+Inside those regions use the shared TreeView, Toolbar, VectorInput, ColorInput,
+NumberInput, Slider, RangeInput, CurveEditor, Toggle, SectionHeader, Splitter
+and Timeline. Keep transform triplets aligned,
 allow material colour edits in-place, and use ColorRampEditor for bark/leaf
 colour transitions, seasonal palettes and procedural material masks. Use
 labelled timeline markers for growth milestones or seasonal states. ToastHost
@@ -105,8 +109,8 @@ palette entries invoke the same app action.
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-Muslin benefits from paired 2D and 3D editors, linked selections and
-properties that respond to the active pattern piece or fabric. Use
+Muslin benefits from paired 2D and 3D editors inside DockSpace, linked
+selections and properties that respond to the active pattern piece or fabric. Use
 AssetBrowser grid mode for fabric swatches, trim, patterns and garment presets,
 and list mode for technical fabric libraries. CurveEditor can expose fabric
 stretch response and pressure profiles. Timeline
@@ -130,8 +134,9 @@ the application remains responsible for advancing the simulation clock.
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-OpenEmber's simulation controls and cache timeline matter more than a large
-outliner. AssetBrowser can switch to list mode for cache files and grid mode
+OpenEmber should use DockSpace for the simulation viewport, cache timeline
+and parameter inspector. Its simulation controls and cache timeline matter
+more than a large outliner. AssetBrowser can switch to list mode for cache files and grid mode
 for emitter presets or material libraries. Keep resolution, playback, bake state and memory usage visible
 without covering the simulation. Use Timeline for frame scrubbing and cache
 markers, CurveEditor for buoyancy and dissipation profiles, and ColorRampEditor
