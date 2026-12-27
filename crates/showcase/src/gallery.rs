@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 24] = [
+const PAGES: [Page; 25] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -153,6 +153,22 @@ const PAGES: [Page; 24] = [
         code: r#"ui.add(ListRow::new("Trunk").icon(Icon::Cube).detail("12 branches").selected(on));"#,
     },
     Page {
+        name: "Tree view",
+        icon: Icon::ChevronRight,
+        about: "A hierarchical outliner with remembered disclosure and keyboard navigation.",
+        keys: &[
+            ("Click", "Select a row"),
+            ("Left, Right", "Collapse or expand"),
+            ("Up, Down", "Move focus"),
+        ],
+        code: r#"let nodes = [
+    TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true),
+    TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak"),
+    TreeNode::new("canopy", "Canopy").icon(Icon::Leaf).parent("oak"),
+];
+TreeView::new(&nodes, &mut selected).show(ui);"#,
+    },
+    Page {
         name: "Scroll area",
         icon: Icon::ChevronDown,
         about: "A scroll area with a slim bar and an optional frame.",
@@ -235,7 +251,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 3),
     ("Inputs", 4),
     ("Selection", 5),
-    ("Layout", 5),
+    ("Layout", 6),
     ("Feedback", 6),
     ("Foundations", 1),
 ];
@@ -265,6 +281,7 @@ pub struct Gallery {
     banner_open: bool,
     /// Jump the page to this scroll offset, for screenshots and deep links.
     pub scroll: Option<egui::Vec2>,
+    tree_selected: Option<String>,
 }
 
 impl Default for Gallery {
@@ -293,6 +310,7 @@ impl Default for Gallery {
             layer: "Primary branches".into(),
             banner_open: true,
             scroll: None,
+            tree_selected: Some("oak".into()),
         }
     }
 }
@@ -998,6 +1016,23 @@ impl Gallery {
             "List row" => {
                 self.list(ui);
                 ui.add_enabled(false, ListRow::new("Hidden layer").detail("off"));
+            }
+            "Tree view" => {
+                let nodes = [
+                    TreeNode::new("oak", "English oak").icon(Icon::Leaf).expanded(true),
+                    TreeNode::new("trunk", "Trunk").icon(Icon::Cube).parent("oak").detail("6.2 m"),
+                    TreeNode::new("branches", "Primary branches").icon(Icon::Layers).parent("oak").detail("48"),
+                    TreeNode::new("twigs", "Twigs").icon(Icon::Layers).parent("branches").detail("310"),
+                    TreeNode::new("canopy", "Canopy").icon(Icon::Leaf).parent("oak"),
+                ];
+                TreeView::new(&nodes, &mut self.tree_selected).show(ui);
+                ui.add_space(6.0);
+                if let Some(selected) = self.tree_selected.as_deref() {
+                    ui.label(
+                        egui::RichText::new(format!("Selected: {selected}"))
+                            .color(ui.theme().palette.text_muted),
+                    );
+                }
             }
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
