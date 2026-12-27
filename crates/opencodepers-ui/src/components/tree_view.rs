@@ -79,13 +79,16 @@ impl<'a> TreeNode<'a> {
 
 /// An outliner. Selection is returned as the selected node key; disclosure
 /// state is stored by egui per tree and survives rebuilds of the node slice.
-pub struct TreeView<'a> {
-    nodes: &'a mut [TreeNode<'a>],
-    selected: &'a mut Option<String>,
+pub struct TreeView<'nodes, 'data> {
+    nodes: &'nodes mut [TreeNode<'data>],
+    selected: &'nodes mut Option<String>,
 }
 
-impl<'a> TreeView<'a> {
-    pub fn new(nodes: &'a mut [TreeNode<'a>], selected: &'a mut Option<String>) -> Self {
+impl<'nodes, 'data> TreeView<'nodes, 'data> {
+    pub fn new(
+        nodes: &'nodes mut [TreeNode<'data>],
+        selected: &'nodes mut Option<String>,
+    ) -> Self {
         Self { nodes, selected }
     }
 
@@ -358,7 +361,7 @@ impl<'a> TreeView<'a> {
     }
 }
 
-impl Widget for TreeView<'_> {
+impl Widget for TreeView<'_, '_> {
     fn ui(self, ui: &mut Ui) -> Response {
         self.show(ui)
     }
