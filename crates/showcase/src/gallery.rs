@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 41] = [
+const PAGES: [Page; 42] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -235,6 +235,27 @@ Popover::new(&trigger)
 if out.stops_changed {
     update_material_ramp(&stops);
 }"#,
+    },
+    Page {
+        name: "Profiler panel",
+        icon: Icon::Gauge,
+        about: "A selectable performance dashboard with live metric histories, averages, peaks and warning thresholds.",
+        keys: &[
+            ("Click a metric", "Inspect its sample history"),
+            ("Drag the divider", "Resize the metric list"),
+            ("Thresholds", "Show warning and critical states"),
+        ],
+        code: r#"let metrics = [
+    ProfileMetric::new("frame", "Frame time", "ms", &frame_ms)
+        .warning_at(16.7)
+        .critical_at(33.3),
+    ProfileMetric::new("gpu", "GPU time", "ms", &gpu_ms)
+        .warning_at(14.0)
+        .critical_at(25.0),
+];
+ProfilerPanel::new(&metrics, &mut selected)
+    .height(320.0)
+    .show(ui);"#,
     },
     Page {
         name: "Dock space",
@@ -549,7 +570,7 @@ const GROUPS: [(&str, usize); 7] = [
     ("Inputs", 6),
     ("Selection", 5),
     ("Appearance", 2),
-    ("Layout", 13),
+    ("Layout", 14),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -617,6 +638,10 @@ pub struct Gallery {
     graph_pending: Option<GraphEndpoint>,
     graph_view: GraphCanvasView,
     dock_layout: DockNode,
+    profiler_selected: Option<String>,
+    profiler_frame_ms: Vec<f32>,
+    profiler_gpu_ms: Vec<f32>,
+    profiler_memory_gb: Vec<f32>,
 }
 
 impl Default for Gallery {
@@ -726,6 +751,22 @@ impl Default for Gallery {
             graph_multi_selected: vec!["subdivide".into()],
             graph_pending: None,
             graph_view: GraphCanvasView::default(),
+            profiler_selected: Some("frame".into()),
+            profiler_frame_ms: vec![
+                8.4, 8.2, 8.7, 9.1, 8.9, 9.4, 10.2, 9.5, 8.8, 9.0, 9.3, 10.1,
+                11.2, 9.8, 10.4, 12.6, 10.8, 9.4, 8.9, 9.6, 10.1, 18.2, 12.4, 9.7,
+                8.8, 9.2, 10.0, 9.1, 8.7, 9.4, 10.2, 11.0,
+            ],
+            profiler_gpu_ms: vec![
+                7.2, 7.4, 7.6, 7.5, 7.9, 8.2, 8.1, 8.4, 8.0, 8.7, 9.1, 8.6,
+                10.2, 9.8, 10.4, 14.2, 11.1, 9.5, 8.7, 8.5, 9.0, 12.2, 10.5, 8.8,
+                8.4, 8.9, 9.1, 8.6, 8.2, 8.8, 9.3, 9.0,
+            ],
+            profiler_memory_gb: vec![
+                3.1, 3.1, 3.2, 3.2, 3.3, 3.4, 3.4, 3.5, 3.5, 3.6, 3.6, 3.7,
+                3.8, 3.8, 3.9, 4.0, 4.0, 4.1, 4.1, 4.2, 4.2, 4.3, 4.4, 4.4,
+                4.5, 4.5, 4.6, 4.6, 4.7, 4.8, 4.8, 4.9,
+            ],
             dock_layout: DockNode::split(
                 DockAxis::Horizontal,
                 0.2,
@@ -916,7 +957,11 @@ impl Gallery {
         // A dialog and typography have nothing to compare side by side.
         if matches!(
             page.name,
-            "Command palette" | "Toast host" | "Node canvas" | "Dock space"
+            "Command palette"
+                | "Toast host"
+                | "Node canvas"
+                | "Dock space"
+                | "Profiler panel"
         ) {
             card(ui, "Live example", |ui| self.sample(ui));
         } else if !matches!(page.name, "Modal" | "Typography") {
@@ -1143,6 +1188,43 @@ impl Gallery {
             }
             "Color input" => {
                 ui.add(ColorInput::new(&mut self.color).label("Base colour"));
+            }
+            "Profiler panel" => {
+                let metrics = [
+                    ProfileMetric::new(
+                        "frame",
+                        "Frame time",
+                        "ms",
+                        &self.profiler_frame_ms,
+                    )
+                    .warning_at(16.7)
+                    .critical_at(33.3),
+                    ProfileMetric::new(
+                        "gpu",
+                        "GPU time",
+                        "ms",
+                        &self.profiler_gpu_ms,
+                    )
+                    .warning_at(14.0)
+                    .critical_at(25.0),
+                    ProfileMetric::new(
+                        "memory",
+                        "Memory",
+                        "GB",
+                        &self.profiler_memory_gb,
+                    )
+                    .warning_at(8.0)
+                    .critical_at(12.0),
+                ];
+                let result = ProfilerPanel::new(&metrics, &mut self.profiler_selected)
+                    .height(340.0)
+                    .show(ui);
+                if result.selection_changed {
+                    self.last_command = format!(
+                        "Inspecting {}",
+                        result.selected_metric.as_deref().unwrap_or("no metric"),
+                    );
+                }
             }
             "Dock space" => {
                 let result = DockSpace::new(&mut self.dock_layout)
@@ -2003,6 +2085,19 @@ impl Gallery {
                         Dropdown::new("off", &mut self.choice.clone(), &options)
                             .label("Disabled noise"),
                     );
+                });
+            }
+            "Profiler panel" => {
+                row(ui, "Metric states", |ui| {
+                    ui.add(Badge::new("Normal").tone(BadgeTone::Success));
+                    ui.add(Badge::new("Warning").tone(BadgeTone::Warning));
+                    ui.add(Badge::new("Critical").tone(BadgeTone::Danger));
+                });
+                row(ui, "Readouts", |ui| {
+                    ui.add(Badge::new("Current"));
+                    ui.add(Badge::new("Average"));
+                    ui.add(Badge::new("Peak"));
+                    ui.add(Badge::new("History"));
                 });
             }
             "Dock space" => {
