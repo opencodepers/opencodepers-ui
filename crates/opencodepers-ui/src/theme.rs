@@ -174,11 +174,11 @@ impl ThemeExt for Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tokens::{CORE, GROVE, MUSLIN, STREAM, contrast};
+    use crate::tokens::{CORE, GROVE, MUSLIN, OPENEMBER, STREAM, contrast};
 
     #[test]
     fn text_contrast_meets_wcag_aa_in_every_theme() {
-        for accent in [CORE, GROVE, STREAM, MUSLIN] {
+        for accent in [CORE, GROVE, STREAM, MUSLIN, OPENEMBER] {
             for mode in [Mode::Dark, Mode::Light] {
                 let p = Theme::new(accent, mode, Density::Compact).palette;
                 let danger_text = p.danger_text();
