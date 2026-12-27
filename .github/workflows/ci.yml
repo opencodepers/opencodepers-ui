@@ -36,6 +36,10 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test
         run: cargo test --locked -p opencodepers-ui
+      - name: Test DOM web package
+        run: npm test
+      - name: Check browser behaviour module syntax
+        run: node --check packages/web/src/index.js
       - name: Build showcase
         run: cargo build --locked -p showcase
 
