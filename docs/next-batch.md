@@ -8,6 +8,7 @@ The library now includes:
 - CommandPalette with category/description search, disabled entries,
   keyboard navigation and app-owned command execution.
 - Popover for anchored secondary settings.
+- EditorTabBar with app-owned add/close events, active tabs and drag reordering.
 - VectorInput with independently mixed X/Y/Z values.
 - ColorInput and ColorRampEditor for material colours, alpha-aware ramps and simulation transfer colours.
 - AssetBrowser with searchable list/grid modes, sorting, optional thumbnails
@@ -30,7 +31,7 @@ colour field and seed reset helper.
 Prioritised for information-heavy creative applications:
 
 1. Width-aware toolbar overflow and drag-customisable tool shelves.
-2. Dockable/floating panel management, split/tab workspaces and save/restore.
+2. Dockable/floating panel management, split layouts, panel drag/drop and workspace save/restore.
 3. Inspector helpers for axis locks, linked scale, mixed-value summaries,
    reset indicators and multi-object editing patterns.
 4. AssetBrowser drag-to-viewport handoff, collection navigation, favourites,
