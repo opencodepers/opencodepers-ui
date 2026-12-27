@@ -19,7 +19,6 @@
 use crate::fonts;
 use crate::primitives::{focus_ring, state_fill};
 use crate::theme::ThemeExt;
-use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Icon, IconButton, ListRow, TextInput};
 use egui::{Align2, Color32, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
