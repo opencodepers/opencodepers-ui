@@ -619,6 +619,7 @@ impl Gallery {
                         ui.add(IconButton::new(Icon::Grid, "Grid").selected(self.on));
                         ui.add(IconButton::new(Icon::Cube, "Wireframe"));
                     })
+                    .overflow_after(1)
                     .show(ui);
             }
             "Icon button" => {
@@ -928,6 +929,7 @@ impl Gallery {
                             ui.add(IconButton::new(Icon::Grid, "Grid"));
                             ui.add(IconButton::new(Icon::Cube, "Wireframe"));
                         })
+                        .overflow_after(1)
                         .show(ui);
                 });
                 row(ui, "Mixed actions", |ui| {
