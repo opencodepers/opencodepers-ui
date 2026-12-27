@@ -323,10 +323,9 @@ impl<'a> ColorRampEditor<'a> {
         {
             let position = ((pointer.x - gradient.left()) / gradient.width()).clamp(0.0, 1.0);
             let color = sample_ramp(self.stops, position, self.interpolation);
-            let index = self
-                .stops
-                .partition_point(|stop| stop.position < position);
-            self.stops.insert(index, ColorRampStop::new(position, color));
+            let index = self.stops.partition_point(|stop| stop.position < position);
+            self.stops
+                .insert(index, ColorRampStop::new(position, color));
             *self.selected = Some(index);
             stop_added = true;
         }
@@ -360,9 +359,7 @@ impl<'a> ColorRampEditor<'a> {
                         self.stops[index].position = position as f32;
                     }
                 }
-                let color = ui.add(
-                    ColorInput::new(&mut self.stops[index].color).label("Colour"),
-                );
+                let color = ui.add(ColorInput::new(&mut self.stops[index].color).label("Colour"));
                 response = response.union(color);
             });
         } else {
