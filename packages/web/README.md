@@ -45,8 +45,9 @@ With a bundler, use the package exports:
 import "@opencodepers/ui-web/styles.css";
 import { mountOpenCodePersUI, syncOpenCodePersMode } from "@opencodepers/ui-web";
 
-const unmount = mountOpenCodePersUI(document);
-const unwatchTheme = syncOpenCodePersMode(document.body);
+const uiRoot = document.querySelector("[data-op-ui]");
+const unmount = mountOpenCodePersUI(uiRoot);
+const unwatchTheme = syncOpenCodePersMode(uiRoot);
 // Call both cleanup functions when the app is unmounted.
 ~~~
 
