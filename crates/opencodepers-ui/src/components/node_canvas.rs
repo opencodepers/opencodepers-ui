@@ -24,8 +24,7 @@ use crate::primitives::{focus_ring, key};
 use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use egui::{
-    Align2, Key, PointerButton, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2,
-    vec2,
+    Align2, Key, PointerButton, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
 };
 
 /// Socket data types. Any can connect to every type.
@@ -423,8 +422,9 @@ impl<'a> NodeCanvas<'a> {
                 if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
                     let shift = ui.input(|input| input.modifiers.shift);
                     if shift {
-                        if let Some(index) =
-                            selected_nodes.iter().position(|selected| selected == &node.key)
+                        if let Some(index) = selected_nodes
+                            .iter()
+                            .position(|selected| selected == &node.key)
                         {
                             selected_nodes.remove(index);
                         } else {
@@ -613,11 +613,8 @@ impl<'a> NodeCanvas<'a> {
             )
         {
             let marquee = Rect::from_two_pos(start, pointer);
-            ui.painter().rect_filled(
-                marquee,
-                2.0,
-                palette.accent_soft.gamma_multiply(0.45),
-            );
+            ui.painter()
+                .rect_filled(marquee, 2.0, palette.accent_soft.gamma_multiply(0.45));
             ui.painter().rect_stroke(
                 marquee,
                 2.0,
@@ -628,8 +625,10 @@ impl<'a> NodeCanvas<'a> {
                 .nodes
                 .iter()
                 .filter(|node| {
-                    let node_rect =
-                        Rect::from_min_size(world_to_screen(node.position), vec2(node_width, node_height(node)));
+                    let node_rect = Rect::from_min_size(
+                        world_to_screen(node.position),
+                        vec2(node_width, node_height(node)),
+                    );
                     marquee.intersects(node_rect)
                 })
                 .map(|node| node.key.clone())
@@ -702,13 +701,16 @@ impl<'a> NodeCanvas<'a> {
                 .multi_selected
                 .as_deref()
                 .filter(|selected_nodes| selected_nodes.iter().any(|key| key == removed))
-                .map_or_else(|| vec![removed.to_owned()], |selected_nodes| selected_nodes.clone());
+                .map_or_else(
+                    || vec![removed.to_owned()],
+                    |selected_nodes| selected_nodes.clone(),
+                );
             self.nodes
                 .retain(|node| !nodes_removed.iter().any(|key| key == &node.key));
             self.connections.retain(|connection| {
-                !nodes_removed.iter().any(|key| {
-                    connection.from_node == *key || connection.to_node == *key
-                })
+                !nodes_removed
+                    .iter()
+                    .any(|key| connection.from_node == *key || connection.to_node == *key)
             });
             *self.selected = None;
             if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
@@ -840,10 +842,10 @@ impl<'a> NodeCanvas<'a> {
         }
 
         focus_ring(ui, &canvas_response, canvas_rect.shrink(1.0));
-        let selected_nodes = self
-            .multi_selected
-            .as_deref()
-            .map_or_else(|| self.selected.iter().cloned().collect(), |selected| selected.clone());
+        let selected_nodes = self.multi_selected.as_deref().map_or_else(
+            || self.selected.iter().cloned().collect(),
+            |selected| selected.clone(),
+        );
         let selection_changed = *self.selected != before_selected;
         let multi_selection_changed =
             self.multi_selected.as_deref().cloned() != before_multi_selected;
