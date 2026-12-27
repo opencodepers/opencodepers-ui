@@ -23,7 +23,6 @@ pub struct VectorInput<'a> {
     decimals: usize,
     default: Option<[f64; 3]>,
     mixed: [bool; 3],
-    name: Option<&'a str>,
     width: Option<f32>,
 }
 
@@ -38,7 +37,6 @@ impl<'a> VectorInput<'a> {
             decimals: 2,
             default: None,
             mixed: [false; 3],
-            name: None,
             width: None,
         }
     }
@@ -156,7 +154,6 @@ impl Widget for VectorInput<'_> {
             decimals,
             default,
             mixed,
-            name: label,
             width,
         } = self;
         if let Some(label) = label {
