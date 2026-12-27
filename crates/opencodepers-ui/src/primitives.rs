@@ -159,6 +159,36 @@ pub fn field_message(ui: &mut Ui, message: &str, error: bool) {
     });
 }
 
+/// Reset a value to its default when it differs.
+///
+/// Returns true when the reset button was clicked. Keep the button in the
+/// same inspector row as the property so the layout does not jump.
+pub fn reset_to_default<T: Clone + PartialEq>(
+    ui: &mut Ui,
+    value: &mut T,
+    default: &T,
+    label: &str,
+) -> bool {
+    let modified = *value != *default;
+    let response = ui
+        .add_enabled(
+            modified,
+            crate::IconButton::new(crate::Icon::Undo, label)
+                .variant(crate::ButtonVariant::Subtle),
+        )
+        .on_hover_text(if modified {
+            "Reset to default"
+        } else {
+            "At default value"
+        });
+    if response.clicked() {
+        *value = default.clone();
+        true
+    } else {
+        false
+    }
+}
+
 /// Where a field sits in a stack of joined fields (Blender's stacked values).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Join {
