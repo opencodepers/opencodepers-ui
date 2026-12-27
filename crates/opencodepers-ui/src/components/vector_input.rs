@@ -75,16 +75,24 @@ impl<'a> VectorInput<'a> {
     }
 }
 
-fn add_fields(
-    value: &mut [f64; 3],
-    unit: &str,
-    range: &RangeInclusive<f64>,
+struct VectorOptions<'a> {
+    unit: &'a str,
+    range: &'a RangeInclusive<f64>,
     step: f64,
     decimals: usize,
     default: Option<[f64; 3]>,
     width: Option<f32>,
-    ui: &mut Ui,
-) -> Response {
+}
+
+fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> Response {
+    let VectorOptions {
+        unit,
+        range,
+        step,
+        decimals,
+        default,
+        width,
+    } = options;
     let before = *value;
     let m = ui.theme().metrics;
     let width = width
@@ -130,10 +138,10 @@ impl Widget for VectorInput<'_> {
         } = self;
         if let Some(label) = label {
             property_row(ui, label, |ui| {
-                add_fields(value, unit, &range, step, decimals, default, width, ui)
+                add_fields(value, VectorOptions { unit, range: &range, step, decimals, default, width }, ui)
             })
         } else {
-            add_fields(value, unit, &range, step, decimals, default, width, ui)
+            add_fields(value, VectorOptions { unit, range: &range, step, decimals, default, width }, ui)
         }
     }
 }
