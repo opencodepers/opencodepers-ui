@@ -89,14 +89,14 @@ impl<'a> Timeline<'a> {
         let end = (*self.range.end()).max(start.saturating_add(1));
         let before_frame = *self.frame;
         let before_playing = *self.playing;
-        *self.frame = self.frame.clamp(start, end);
+        *self.frame = (*self.frame).clamp(start, end);
 
         let controls = ui.horizontal(|ui| {
             if ui
                 .add(IconButton::new(Icon::ChevronLeft, "Previous frame"))
                 .clicked()
             {
-                *self.frame = self.frame.saturating_sub(1).max(start);
+                *self.frame = (*self.frame).saturating_sub(1).max(start);
             }
             if ui
                 .add(IconButton::new(
@@ -111,7 +111,7 @@ impl<'a> Timeline<'a> {
                 .add(IconButton::new(Icon::ChevronRight, "Next frame"))
                 .clicked()
             {
-                *self.frame = self.frame.saturating_add(1).min(end);
+                *self.frame = (*self.frame).saturating_add(1).min(end);
             }
             let mut value = f64::from(*self.frame);
             let field_width = (ui.available_width() * 0.24).clamp(82.0, 116.0);
@@ -162,9 +162,12 @@ impl<'a> Timeline<'a> {
             egui::StrokeKind::Inside,
         );
 
-        let range = (end - start).max(1) as f32;
+        let span = (i64::from(end) - i64::from(start)).max(1);
+        let range = span as f32;
         let frame_x = |frame: i32| {
-            rect.left() + ((frame - start) as f32 / range).clamp(0.0, 1.0) * rect.width()
+            rect.left()
+                + ((i64::from(frame) - i64::from(start)) as f32 / range).clamp(0.0, 1.0)
+                    * rect.width()
         };
         let baseline = rect.bottom() - m.font_small - 8.0;
         ui.painter().hline(
@@ -176,7 +179,7 @@ impl<'a> Timeline<'a> {
         const TICKS: usize = 8;
         for tick in 0..=TICKS {
             let fraction = tick as f32 / TICKS as f32;
-            let frame = start + ((end - start) as f32 * fraction).round() as i32;
+            let frame = frame_from_fraction(start, end, fraction);
             let x = frame_x(frame);
             let major = tick % 2 == 0;
             ui.painter().vline(
@@ -232,8 +235,7 @@ impl<'a> Timeline<'a> {
         if ruler.clicked() || ruler.dragged() {
             if let Some(pointer) = ruler.interact_pointer_pos() {
                 let fraction = ((pointer.x - rect.left()) / rect.width()).clamp(0.0, 1.0);
-                *self.frame = (start as f32 + range * fraction).round() as i32;
-                *self.frame = self.frame.clamp(start, end);
+                *self.frame = frame_from_fraction(start, end, fraction);
             }
         }
         if ruler.hovered() || ruler.dragged() {
@@ -262,14 +264,29 @@ impl<'a> Timeline<'a> {
     }
 }
 
+fn frame_from_fraction(start: i32, end: i32, fraction: f32) -> i32 {
+    let low = i64::from(start);
+    let high = i64::from(end).max(low);
+    let span = high - low;
+    let offset = (span as f64 * f64::from(fraction.clamp(0.0, 1.0))).round() as i64;
+    (low + offset).clamp(low, high) as i32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn frame_position_is_clamped_to_range() {
-        assert_eq!(10.clamp(1, 240), 10);
-        assert_eq!((-5).clamp(1, 240), 1);
-        assert_eq!(250.clamp(1, 240), 240);
+    fn frame_fraction_maps_to_clamped_range() {
+        assert_eq!(frame_from_fraction(1, 240, 0.0), 1);
+        assert_eq!(frame_from_fraction(1, 240, 0.5), 121);
+        assert_eq!(frame_from_fraction(1, 240, 1.0), 240);
+        assert_eq!(frame_from_fraction(1, 240, -1.0), 1);
+        assert_eq!(frame_from_fraction(1, 240, 2.0), 240);
+    }
+
+    #[test]
+    fn full_integer_frame_range_does_not_overflow() {
+        assert_eq!(frame_from_fraction(i32::MIN, i32::MAX, 0.5), 0);
     }
 }
