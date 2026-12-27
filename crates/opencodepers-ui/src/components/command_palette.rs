@@ -19,6 +19,7 @@
 //! }
 
 use crate::primitives::{key, own_arrows};
+use crate::theme::ThemeExt;
 use crate::{Icon, ListRow, Modal, TextInput};
 use egui::{Context, Key};
 
@@ -70,6 +71,35 @@ impl<'a> CommandItem<'a> {
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
+    }
+}
+
+fn matches_command(item: &CommandItem<'_>, needle: &str) -> bool {
+    needle.is_empty()
+        || item.label.to_lowercase().contains(needle)
+        || item.key.to_lowercase().contains(needle)
+        || item
+            .description
+            .is_some_and(|value| value.to_lowercase().contains(needle))
+        || item
+            .category
+            .is_some_and(|value| value.to_lowercase().contains(needle))
+}
+
+fn next_enabled_index(
+    items: &[&CommandItem<'_>],
+    from: Option<usize>,
+    direction: isize,
+) -> Option<usize> {
+    let mut index = from.map_or(if direction > 0 { -1 } else { items.len() as isize }, |i| i as isize);
+    loop {
+        index += direction;
+        if index < 0 || index >= items.len() as isize {
+            return None;
+        }
+        if items[index as usize].enabled {
+            return Some(index as usize);
+        }
     }
 }
 
@@ -201,15 +231,21 @@ impl<'a> CommandPalette<'a> {
                     .position(|(_, response)| response.has_focus());
                 let mut focus_target = None;
                 if search.has_focus() && key(ui, Key::ArrowDown) {
-                    focus_target = row_responses.first().map(|(_, response)| response.id);
+                    if let Some(index) = next_enabled_index(&filtered, None, 1) {
+                        focus_target = Some(row_responses[index].1.id);
+                        *selected = Some(row_responses[index].0.key.to_owned());
+                    }
                 } else if let Some(index) = focused {
-                    if key(ui, Key::ArrowDown) && index + 1 < row_responses.len() {
-                        focus_target = Some(row_responses[index + 1].1.id);
-                        *selected = Some(row_responses[index + 1].0.key.to_owned());
+                    *selected = Some(row_responses[index].0.key.to_owned());
+                    if key(ui, Key::ArrowDown) {
+                        if let Some(next) = next_enabled_index(&filtered, Some(index), 1) {
+                            focus_target = Some(row_responses[next].1.id);
+                            *selected = Some(row_responses[next].0.key.to_owned());
+                        }
                     } else if key(ui, Key::ArrowUp) {
-                        if index > 0 {
-                            focus_target = Some(row_responses[index - 1].1.id);
-                            *selected = Some(row_responses[index - 1].0.key.to_owned());
+                        if let Some(previous) = next_enabled_index(&filtered, Some(index), -1) {
+                            focus_target = Some(row_responses[previous].1.id);
+                            *selected = Some(row_responses[previous].0.key.to_owned());
                         } else {
                             focus_target = Some(search.id);
                         }
