@@ -8,7 +8,7 @@
 //! Popover::new(&trigger)
 //!     .title("Viewport options")
 //!     .width(260.0)
-//!     .show(ui, |ui| {
+//!     .show(|ui| {
 //!         ui.add(Toggle::new(&mut overlays).label("Overlays"));
 //!     });
 
