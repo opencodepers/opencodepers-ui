@@ -63,6 +63,7 @@ function filterCommands(palette) {
     .trim()
     .toLocaleLowerCase();
   let first = null;
+  let matchCount = 0;
   for (const item of palette.querySelectorAll("[data-op-command]")) {
     const haystack = [
       item.textContent,
@@ -71,13 +72,15 @@ function filterCommands(palette) {
       item.dataset.opCategory
     ].filter(Boolean).join(" ").toLocaleLowerCase();
     const match = !query || haystack.includes(query);
-    item.hidden = !match || item.disabled;
-    item.setAttribute("aria-hidden", String(item.hidden));
+    item.hidden = !match;
+    item.setAttribute("aria-hidden", String(!match));
+    item.setAttribute("aria-disabled", String(Boolean(item.disabled)));
+    if (match) matchCount += 1;
     if (match && !item.disabled && !first) first = item;
   }
   setActiveCommand(palette, first);
   const empty = palette.querySelector("[data-op-command-empty]");
-  if (empty) empty.hidden = Boolean(first);
+  if (empty) empty.hidden = matchCount > 0;
   return first;
 }
 
@@ -392,7 +395,7 @@ export function mountOpenCodePersUI(root = document) {
     }
 
     const graphNode = target.closest("[data-op-node], .op-node");
-    if (graphNode && root.contains(graphNode)) {
+    if (graphNode && root.contains(graphNode) && !target.closest("[data-op-port]")) {
       const canvas = graphNode.closest("[data-op-node-canvas]");
       if (canvas) {
         canvas.querySelectorAll("[data-op-node], .op-node").forEach((item) => {
