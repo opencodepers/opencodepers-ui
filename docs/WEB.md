@@ -183,8 +183,11 @@ export function GroveShell() {
 
 The package includes the responsive workspace shell, panels, rails, controls,
 property rows, tabs, tables, badges, dialogs, splitters, status bars and
-mobile panel switching. Project-specific view content and data wiring remain
-inside the app. See [packages/web/README.md](../packages/web/README.md) and
+mobile panel switching. Its optional DOM behaviour layer also supports command
+palettes, searchable asset browsers, node-canvas pan/zoom and socket events,
+keyframe manipulation and dismissible toasts. These interactions emit
+app-owned custom events rather than assuming a project model or execution
+engine. See [packages/web/README.md](../packages/web/README.md) and
 [the live DOM demo](../packages/web/demo/index.html).
 
 ## Keep platform services outside the UI crate
