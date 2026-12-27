@@ -669,6 +669,7 @@ pub struct Gallery {
     profiler_frame_ms: Vec<f32>,
     profiler_gpu_ms: Vec<f32>,
     profiler_memory_gb: Vec<f32>,
+    profiler_list_width: f32,
 }
 
 impl Default for Gallery {
@@ -815,6 +816,7 @@ impl Default for Gallery {
                 3.1, 3.1, 3.2, 3.2, 3.3, 3.4, 3.4, 3.5, 3.5, 3.6, 3.6, 3.7, 3.8, 3.8, 3.9, 4.0,
                 4.0, 4.1, 4.1, 4.2, 4.2, 4.3, 4.4, 4.4, 4.5, 4.5, 4.6, 4.6, 4.7, 4.8, 4.8, 4.9,
             ],
+            profiler_list_width: 176.0,
             dock_layout: DockNode::split(
                 DockAxis::Horizontal,
                 0.2,
@@ -1251,6 +1253,7 @@ impl Gallery {
                         .critical_at(12.0),
                 ];
                 let result = ProfilerPanel::new(&metrics, &mut self.profiler_selected)
+                    .persistent_list_width(&mut self.profiler_list_width)
                     .height(340.0)
                     .show(ui);
                 if result.selection_changed {
