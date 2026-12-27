@@ -1,4 +1,4 @@
-//! Hierarchical outliner rows with selection, disclosure and optional visibility controls.
+//! Hierarchical outliner rows with selection and disclosure.
 //!
 //! Nodes are supplied in display order. Set `.parent("key")` to nest a node;
 //! its parent must also exist in the slice. Keys must be unique within a tree.
@@ -33,7 +33,6 @@ pub struct TreeNode<'a> {
     icon: Option<Icon>,
     detail: Option<&'a str>,
     initially_expanded: bool,
-    visible: Option<&'a mut bool>,
 }
 
 impl<'a> TreeNode<'a> {
@@ -45,7 +44,6 @@ impl<'a> TreeNode<'a> {
             icon: None,
             detail: None,
             initially_expanded: false,
-            visible: None,
         }
     }
 
@@ -70,23 +68,18 @@ impl<'a> TreeNode<'a> {
         self
     }
 
-    /// Add a visibility toggle at the right edge of this row.
-    pub fn visibility(mut self, visible: &'a mut bool) -> Self {
-        self.visible = Some(visible);
-        self
-    }
 }
 
 /// An outliner. Selection is returned as the selected node key; disclosure
 /// state is stored by egui per tree and survives rebuilds of the node slice.
 pub struct TreeView<'nodes, 'data> {
-    nodes: &'nodes mut [TreeNode<'data>],
+    nodes: &'nodes [TreeNode<'data>],
     selected: &'nodes mut Option<String>,
 }
 
 impl<'nodes, 'data> TreeView<'nodes, 'data> {
     pub fn new(
-        nodes: &'nodes mut [TreeNode<'data>],
+        nodes: &'nodes [TreeNode<'data>],
         selected: &'nodes mut Option<String>,
     ) -> Self {
         Self { nodes, selected }
@@ -270,11 +263,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                         x += m.icon + m.gap.max(4.0);
                     }
 
-                    let visibility_width = if self.nodes[index].visible.is_some() {
-                        m.control
-                    } else {
-                        0.0
-                    };
+                    let visibility_width = 0.0;
                     if let Some(detail) = detail {
                         ui.painter().text(
                             pos2(
@@ -308,26 +297,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     focus_ring(ui, &response, rect.shrink(1.0));
                 }
 
-                if let Some(visible) = self.nodes[index].visible.as_deref_mut() {
-                    let visibility_rect = Rect::from_min_max(
-                        pos2(rect.right() - m.control, rect.top()),
-                        rect.max,
-                    );
-                    let (visibility_icon, visibility_label) = if *visible {
-                        (Icon::Eye, "Hide layer")
-                    } else {
-                        (Icon::Minus, "Show layer")
-                    };
-                    if ui
-                        .put(
-                            visibility_rect,
-                            IconButton::new(visibility_icon, visibility_label),
-                        )
-                        .clicked()
-                    {
-                        *visible = !*visible;
-                    }
-                }
+
 
                 if response.has_focus() {
                     if key(ui, Key::ArrowDown) && !visible_rows.is_empty() {
