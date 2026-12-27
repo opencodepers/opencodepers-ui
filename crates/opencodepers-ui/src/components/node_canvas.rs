@@ -224,7 +224,7 @@ impl<'a> NodeCanvas<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> NodeCanvasResponse {
-        let before_selected = self.selected.clone();
+        let before_selected = (*self.selected).clone();
         let before_view = *self.view;
         let theme = ui.theme();
         let (palette, metrics) = (theme.palette, theme.metrics);
@@ -272,7 +272,7 @@ impl<'a> NodeCanvas<'a> {
             }
         }
 
-        if canvas_response.has_focus() && key(ui, Key::Escape) {
+        if self.pending.is_some() && key(ui, Key::Escape) {
             *self.pending = None;
         }
         let zoom = self.view.zoom.clamp(self.zoom_range.0, self.zoom_range.1);
