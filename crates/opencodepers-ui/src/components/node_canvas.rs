@@ -338,24 +338,24 @@ impl<'a> NodeCanvas<'a> {
         };
         let socket_position =
             |node: &GraphNode, direction: GraphPortDirection, key: &str, pan: [f32; 2]| {
-            let rect = Rect::from_min_size(
-                world_to_screen(node.position, pan),
-                vec2(node_width, node_height(node)),
-            );
-            let ports = match direction {
-                GraphPortDirection::Input => &node.inputs,
-                GraphPortDirection::Output => &node.outputs,
+                let rect = Rect::from_min_size(
+                    world_to_screen(node.position, pan),
+                    vec2(node_width, node_height(node)),
+                );
+                let ports = match direction {
+                    GraphPortDirection::Input => &node.inputs,
+                    GraphPortDirection::Output => &node.outputs,
+                };
+                let index = ports.iter().position(|port| port.key == key)?;
+                Some(pos2(
+                    if direction == GraphPortDirection::Input {
+                        rect.left()
+                    } else {
+                        rect.right()
+                    },
+                    port_y(rect, index),
+                ))
             };
-            let index = ports.iter().position(|port| port.key == key)?;
-            Some(pos2(
-                if direction == GraphPortDirection::Input {
-                    rect.left()
-                } else {
-                    rect.right()
-                },
-                port_y(rect, index),
-            ))
-        };
 
         let selected_wire_id = canvas_response.id.with("selected-wire");
         let mut selected_wire = ui.data(|data| data.get_temp::<GraphConnection>(selected_wire_id));
