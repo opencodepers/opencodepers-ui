@@ -35,7 +35,7 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 
 ## Components
 
-40 components in the current design branch, including controls for
+41 components in the current design branch, including controls for
 high-density creative applications:
 
 | Group | Components |
@@ -48,6 +48,7 @@ high-density creative applications:
 | Animation and curves | Timeline, CurveEditor |
 | Appearance | ColorInput, ColorRamp |
 | Feedback and status | Badge, ProgressBar, Spinner, Banner, StatusBar, ToastHost, Tooltip |
+| Diagnostics | ProfilerPanel |
 
 ## Use
 
