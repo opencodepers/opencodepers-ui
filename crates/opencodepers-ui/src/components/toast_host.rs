@@ -172,6 +172,7 @@ impl ToastHost {
             ToastPlacement::BottomRight => (Align2::RIGHT_BOTTOM, vec2(-16.0, -16.0)),
         };
         let mut dismissed_ids = Vec::new();
+        let mut clear_all = false;
 
         Area::new(Id::new(("opencodepers-toast-host", self.placement)))
             .order(Order::Foreground)
@@ -182,10 +183,20 @@ impl ToastHost {
                     ui.spacing_mut().item_spacing.y = self.gap;
                     if first_visible > 0 {
                         let palette = ui.theme().palette;
-                        ui.label(
-                            egui::RichText::new(format!("{first_visible} older notifications"))
-                                .color(palette.text_muted),
-                        );
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(format!("{first_visible} older notifications"))
+                                    .color(palette.text_muted),
+                            );
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui.button("Clear all").clicked() {
+                                        clear_all = true;
+                                    }
+                                },
+                            );
+                        });
                     }
                     for message in messages.iter().skip(first_visible) {
                         let outcome = Banner::new(&message.message)
@@ -200,7 +211,12 @@ impl ToastHost {
                 });
             });
 
-        messages.retain(|message| !dismissed_ids.contains(&message.id));
+        if clear_all {
+            dismissed_ids.extend(messages.iter().map(|message| message.id));
+            messages.clear();
+        } else {
+            messages.retain(|message| !dismissed_ids.contains(&message.id));
+        }
         let visible_count = messages.len().saturating_sub(first_visible);
         ToastHostResponse {
             dismissed_ids,
