@@ -64,7 +64,8 @@ test("browser product accents match the Rust accent constants", async () => {
     ["core", "1473e6", "94c8ff", "1473E6", "94C8FF"],
     ["grove", "12805c", "7cddb4", "12805C", "7CDDB4"],
     ["stream", "5c5ce0", "c0c0ff", "5C5CE0", "C0C0FF"],
-    ["muslin", "b8307a", "ffb0d4", "B8307A", "FFB0D4"]
+    ["muslin", "b8307a", "ffb0d4", "B8307A", "FFB0D4"],
+    ["openember", "bc4c00", "ffb38a", "BC4C00", "FFB38A"]
   ];
   for (const [name, fill, text, rustFill, rustText] of accents) {
     const start = tokens.indexOf('data-op-accent="' + name + '"');
