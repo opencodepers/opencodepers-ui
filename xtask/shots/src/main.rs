@@ -8,8 +8,7 @@
 //!
 //! The renderer is egui_kittest's wgpu backend, which picks a CPU adapter
 //! (Mesa lavapipe on Linux). It needs `libvulkan` and `mesa-vulkan-drivers`.
-//! When a scroll option is set, the gallery is drawn at that offset first,
-//! so the tool controls what each shot shows.
+//! Each gallery shot opens one component page by name.
 
 use eframe::egui::{self, pos2, vec2};
 use egui_kittest::Harness;
@@ -21,8 +20,8 @@ struct Shot {
     width: f32,
     height: f32,
     page: usize,
-    /// Gallery scroll offset (points). None = the top.
-    scroll: Option<f32>,
+    /// Gallery page to open, by its sidebar name.
+    component: Option<&'static str>,
 }
 
 const SHOTS: &[Shot] = &[
@@ -31,35 +30,35 @@ const SHOTS: &[Shot] = &[
         width: 1440.0,
         height: 900.0,
         page: 0,
-        scroll: None,
+        component: None,
     },
     Shot {
         name: "workspace-1280x800",
         width: 1280.0,
         height: 800.0,
         page: 0,
-        scroll: None,
+        component: None,
     },
     Shot {
         name: "gallery-1440x900",
         width: 1440.0,
         height: 900.0,
         page: 1,
-        scroll: Some(520.0),
+        component: Some("Button"),
     },
     Shot {
         name: "gallery-1280x800",
         width: 1280.0,
         height: 800.0,
         page: 1,
-        scroll: Some(520.0),
+        component: Some("Number input"),
     },
     Shot {
-        name: "gallery-1440x900-lower",
+        name: "gallery-1440x900-banner",
         width: 1440.0,
         height: 900.0,
         page: 1,
-        scroll: Some(1090.0),
+        component: Some("Banner"),
     },
 ];
 
@@ -71,8 +70,8 @@ fn render(shot: &Shot, out: &PathBuf) -> Result<(), String> {
         .build_eframe(|cc| {
             let mut app = App::new(&cc.egui_ctx);
             app.set_page(shot.page);
-            if let Some(y) = shot.scroll {
-                app.gallery_mut().scroll = Some(vec2(0.0, y));
+            if let Some(name) = shot.component {
+                app.gallery_mut().select(name);
             }
             app
         });
