@@ -21,7 +21,7 @@ use crate::theme::ThemeExt;
 use crate::tokens::radius;
 use crate::{Icon, fonts};
 use egui::{
-    Align2, Key, Rect, Response, Role, Sense, Ui, Widget, WidgetInfo, pos2, vec2,
+    Align2, Id, Key, Rect, Response, Role, Sense, Ui, Widget, WidgetInfo, pos2, vec2,
 };
 
 /// One row in a tree. Nodes are kept in display order and reference their
@@ -70,7 +70,7 @@ impl<'a> TreeNode<'a> {
 }
 
 /// An outliner. Selection is returned as the selected node key; disclosure
-/// state is stored by egui per tree and survives rebuilds of the node slice.
+/// state is stored independently per widget and survives node-slice rebuilds.
 pub struct TreeView<'nodes, 'data> {
     nodes: &'nodes [TreeNode<'data>],
     selected: &'nodes mut Option<String>,
@@ -84,14 +84,14 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
         Self { nodes, selected }
     }
 
-    fn expanded(ui: &Ui, node: &TreeNode<'_>) -> bool {
-        let id = ui.make_persistent_id(("ocp-tree-expanded", node.key));
+    fn expanded(ui: &Ui, tree_id: Id, node: &TreeNode<'_>) -> bool {
+        let id = tree_id.with(("ocp-tree-expanded", node.key));
         ui.data(|data| data.get_temp::<bool>(id))
             .unwrap_or(node.initially_expanded)
     }
 
-    fn set_expanded(ui: &Ui, key: &str, expanded: bool) {
-        let id = ui.make_persistent_id(("ocp-tree-expanded", key));
+    fn set_expanded(ui: &Ui, tree_id: Id, key: &str, expanded: bool) {
+        let id = tree_id.with(("ocp-tree-expanded", key));
         ui.data_mut(|data| data.insert_temp(id, expanded));
     }
 
@@ -111,14 +111,14 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
         depth
     }
 
-    fn is_visible(ui: &Ui, nodes: &[TreeNode<'_>], index: usize) -> bool {
+    fn is_visible(ui: &Ui, tree_id: Id, nodes: &[TreeNode<'_>], index: usize) -> bool {
         let mut parent = nodes[index].parent;
         let mut walked = 0;
         while let Some(key) = parent {
             let Some(parent_node) = nodes.iter().find(|node| node.key == key) else {
                 return false;
             };
-            if !Self::expanded(ui, parent_node) {
+            if !Self::expanded(ui, tree_id, parent_node) {
                 return false;
             }
             parent = parent_node.parent;
@@ -134,12 +134,13 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
         let theme = ui.theme();
         let (p, m) = (theme.palette, theme.metrics);
         let before = (*self.selected).clone();
+        let tree_id = ui.next_auto_id();
         let mut last_response = None;
         let mut focus_target = None;
 
         ui.scope(|ui| {
             let visible_rows: Vec<usize> = (0..self.nodes.len())
-                .filter(|&index| Self::is_visible(ui, self.nodes, index))
+                .filter(|&index| Self::is_visible(ui, tree_id, self.nodes, index))
                 .collect();
             ui.spacing_mut().item_spacing.y = 1.0;
             for (position, &index) in visible_rows.iter().enumerate() {
@@ -149,7 +150,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 let detail = self.nodes[index].detail;
                 let parent = self.nodes[index].parent;
                 let has_children = self.nodes.iter().any(|node| node.parent == Some(node_key));
-                let expanded = Self::expanded(ui, &self.nodes[index]);
+                let expanded = Self::expanded(ui, tree_id, &self.nodes[index]);
                 let depth = Self::depth(self.nodes, index);
                 let was_selected = self.selected.as_deref() == Some(node_key);
 
@@ -157,7 +158,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                     vec2(ui.available_width(), m.control),
                     Sense::hover(),
                 );
-                let row_id = ui.make_persistent_id(("ocp-tree-row", node_key));
+                let row_id = tree_id.with(("ocp-tree-row", node_key));
                 let response = ui.interact(rect, row_id, Sense::click());
                 response.widget_info(|| {
                     WidgetInfo::selected(Role::ListBoxOption, ui.is_enabled(), was_selected, label)
@@ -177,21 +178,18 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 if has_children {
                     let arrow_response = ui.interact(arrow_rect, arrow_id, Sense::click());
                     if arrow_response.clicked() {
-                        Self::set_expanded(ui, node_key, !expanded);
+                        Self::set_expanded(ui, tree_id, node_key, !expanded);
                     }
                     if response.has_focus() {
                         if key(ui, Key::ArrowRight) && !expanded {
-                            Self::set_expanded(ui, node_key, true);
+                            Self::set_expanded(ui, tree_id, node_key, true);
                         } else if key(ui, Key::ArrowLeft) && expanded {
-                            Self::set_expanded(ui, node_key, false);
+                            Self::set_expanded(ui, tree_id, node_key, false);
                         }
                     }
                 } else if response.has_focus() && key(ui, Key::ArrowLeft) {
                     if let Some(parent_key) = parent {
-                        focus_target = Some(ui.make_persistent_id((
-                            "ocp-tree-row",
-                            parent_key,
-                        )));
+                        focus_target = Some(tree_id.with(("ocp-tree-row", parent_key)));
                     }
                 }
 
@@ -254,10 +252,7 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
 
                     if let Some(detail) = detail {
                         ui.painter().text(
-                            pos2(
-                                rect.right() - m.pad,
-                                rect.center().y,
-                            ),
+                            pos2(rect.right() - m.pad, rect.center().y),
                             Align2::RIGHT_CENTER,
                             detail,
                             fonts::regular(m.font_small),
@@ -288,14 +283,14 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
 
                 if response.has_focus() {
                     if key(ui, Key::ArrowDown) && !visible_rows.is_empty() {
-                        focus_target = Some(ui.make_persistent_id((
+                        focus_target = Some(tree_id.with((
                             "ocp-tree-row",
                             self.nodes[visible_rows[(position + 1) % visible_rows.len()]].key,
                         )));
                     } else if key(ui, Key::ArrowUp) && !visible_rows.is_empty() {
                         let previous =
                             (position + visible_rows.len() - 1) % visible_rows.len();
-                        focus_target = Some(ui.make_persistent_id((
+                        focus_target = Some(tree_id.with((
                             "ocp-tree-row",
                             self.nodes[visible_rows[previous]].key,
                         )));
@@ -321,5 +316,28 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
 impl Widget for TreeView<'_, '_> {
     fn ui(self, ui: &mut Ui) -> Response {
         self.show(ui)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn depth_follows_parent_keys_and_stops_on_cycles() {
+        let nodes = [
+            TreeNode::new("root", "Root"),
+            TreeNode::new("child", "Child").parent("root"),
+            TreeNode::new("leaf", "Leaf").parent("child"),
+        ];
+        assert_eq!(TreeView::depth(&nodes, 0), 0);
+        assert_eq!(TreeView::depth(&nodes, 1), 1);
+        assert_eq!(TreeView::depth(&nodes, 2), 2);
+
+        let cyclic = [
+            TreeNode::new("a", "A").parent("b"),
+            TreeNode::new("b", "B").parent("a"),
+        ];
+        assert!(TreeView::depth(&cyclic, 0) <= cyclic.len() + 1);
     }
 }
