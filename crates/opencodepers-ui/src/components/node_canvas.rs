@@ -264,10 +264,8 @@ impl<'a> NodeCanvas<'a> {
                     let factor = (scroll * 0.0015).exp();
                     self.view.zoom =
                         (self.view.zoom * factor).clamp(self.zoom_range.0, self.zoom_range.1);
-                    self.view.pan[0] =
-                        pointer.x - canvas_rect.left() - world[0] * self.view.zoom;
-                    self.view.pan[1] =
-                        pointer.y - canvas_rect.top() - world[1] * self.view.zoom;
+                    self.view.pan[0] = pointer.x - canvas_rect.left() - world[0] * self.view.zoom;
+                    self.view.pan[1] = pointer.y - canvas_rect.top() - world[1] * self.view.zoom;
                 }
             }
         }
@@ -339,8 +337,14 @@ impl<'a> NodeCanvas<'a> {
 
         // Draw wires before nodes so nodes and sockets sit above their ends.
         for connection in self.connections.iter() {
-            let from = self.nodes.iter().find(|node| node.key == connection.from_node);
-            let to = self.nodes.iter().find(|node| node.key == connection.to_node);
+            let from = self
+                .nodes
+                .iter()
+                .find(|node| node.key == connection.from_node);
+            let to = self
+                .nodes
+                .iter()
+                .find(|node| node.key == connection.to_node);
             let (Some(from), Some(to)) = (from, to) else {
                 continue;
             };
@@ -375,7 +379,8 @@ impl<'a> NodeCanvas<'a> {
                 );
                 points.push(position);
             }
-            ui.painter().add(egui::Shape::line(points, Stroke::new(2.0, color)));
+            ui.painter()
+                .add(egui::Shape::line(points, Stroke::new(2.0, color)));
         }
 
         let mut node_moved = false;
@@ -398,9 +403,7 @@ impl<'a> NodeCanvas<'a> {
                 node.position[1] += delta.y;
                 node_moved |= delta.length_sq() > 0.0;
             }
-            if node_response.has_focus()
-                && key(ui, Key::Delete)
-            {
+            if node_response.has_focus() && key(ui, Key::Delete) {
                 node_removed = Some(node.key.clone());
                 break;
             }
@@ -420,14 +423,16 @@ impl<'a> NodeCanvas<'a> {
                 ),
                 StrokeKind::Inside,
             );
-            let title_rect = Rect::from_min_max(
-                rect.min,
-                pos2(rect.right(), rect.top() + 42.0 * zoom),
-            );
+            let title_rect =
+                Rect::from_min_max(rect.min, pos2(rect.right(), rect.top() + 42.0 * zoom));
             ui.painter().rect_filled(
                 title_rect,
                 radius::CONTROL,
-                if selected { palette.control_hover } else { palette.control },
+                if selected {
+                    palette.control_hover
+                } else {
+                    palette.control
+                },
             );
             ui.painter().text(
                 pos2(title_rect.left() + 10.0 * zoom, title_rect.center().y),
@@ -541,8 +546,7 @@ impl<'a> NodeCanvas<'a> {
 
         if let Some(pending) = self.pending.as_ref() {
             if let Some(node) = self.nodes.iter().find(|node| node.key == pending.node) {
-                if let Some(start) =
-                    socket_position(node, pending.direction, pending.port.as_str())
+                if let Some(start) = socket_position(node, pending.direction, pending.port.as_str())
                 {
                     if let Some(pointer) = ui.ctx().pointer_hover_pos() {
                         if canvas_rect.contains(pointer) {

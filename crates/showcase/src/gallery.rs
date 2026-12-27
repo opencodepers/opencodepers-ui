@@ -1028,23 +1028,27 @@ impl Gallery {
                 .height(460.0)
                 .show(ui);
                 if out.connection_added.is_some() {
-                    self.last_command = format!("{} graph connections", self.graph_connections.len());
+                    self.last_command =
+                        format!("{} graph connections", self.graph_connections.len());
                 } else if let Some(removed) = out.node_removed {
                     self.last_command = format!("Removed {removed}");
                 }
                 ui.horizontal(|ui| {
                     ui.add(Badge::new(format!("{} nodes", self.graph_nodes.len())));
-                    ui.add(Badge::new(format!("{} wires", self.graph_connections.len())));
+                    ui.add(Badge::new(format!(
+                        "{} wires",
+                        self.graph_connections.len()
+                    )));
                     ui.add(Badge::new(format!("{:.0}%", self.graph_view.zoom * 100.0)));
                 });
             }
             "Curve editor" => {
                 let out = CurveEditor::new(&mut self.curve_points, &mut self.curve_selected)
-                .x_range(0.0..=1.0)
-                .y_range(0.0..=1.0)
-                .interpolation(CurveInterpolation::Smooth)
-                .height(190.0)
-                .show(ui);
+                    .x_range(0.0..=1.0)
+                    .y_range(0.0..=1.0)
+                    .interpolation(CurveInterpolation::Smooth)
+                    .height(190.0)
+                    .show(ui);
                 if out.points_changed {
                     self.last_command = format!("{} curve points", self.curve_points.len());
                 }
@@ -1734,9 +1738,9 @@ impl Gallery {
                 ] {
                     row(ui, name, |ui| {
                         CurveEditor::new(&mut self.curve_points, &mut self.curve_selected)
-                        .interpolation(interpolation)
-                        .height(112.0)
-                        .show(ui);
+                            .interpolation(interpolation)
+                            .height(112.0)
+                            .show(ui);
                     });
                 }
             }

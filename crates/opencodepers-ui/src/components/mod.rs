@@ -55,8 +55,8 @@ pub use icon_button::IconButton;
 pub use list_row::ListRow;
 pub use modal::{Modal, ModalResponse};
 pub use node_canvas::{
-    GraphConnection, GraphEndpoint, GraphNode, GraphPort, GraphPortDirection, GraphPortKind,
-    GraphCanvasView, NodeCanvas, NodeCanvasResponse,
+    GraphCanvasView, GraphConnection, GraphEndpoint, GraphNode, GraphPort, GraphPortDirection,
+    GraphPortKind, NodeCanvas, NodeCanvasResponse,
 };
 pub use number_input::NumberInput;
 pub use popover::Popover;

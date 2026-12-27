@@ -102,7 +102,8 @@ impl<'a> CurveEditor<'a> {
         let mut point_removed = false;
 
         let original_len = self.points.len();
-        self.points.retain(|point| point.x.is_finite() && point.y.is_finite());
+        self.points
+            .retain(|point| point.x.is_finite() && point.y.is_finite());
         let was_ordered = self.points.windows(2).all(|pair| pair[0].x <= pair[1].x);
         if self.points.len() != original_len || !was_ordered {
             *self.selected = None;
@@ -112,18 +113,19 @@ impl<'a> CurveEditor<'a> {
             point.x = point.x.clamp(x_min, x_max);
             point.y = point.y.clamp(y_min, y_max);
         }
-        if self.selected.is_some_and(|index| index >= self.points.len()) {
+        if self
+            .selected
+            .is_some_and(|index| index >= self.points.len())
+        {
             *self.selected = None;
         }
 
         let theme = ui.theme();
         let (palette, metrics) = (theme.palette, theme.metrics);
         let width = ui.available_width().max(120.0);
-        let (outer, background) =
-            ui.allocate_exact_size(vec2(width, self.height), Sense::click());
-        background.widget_info(|| {
-            egui::WidgetInfo::labeled(Role::Slider, ui.is_enabled(), self.label)
-        });
+        let (outer, background) = ui.allocate_exact_size(vec2(width, self.height), Sense::click());
+        background
+            .widget_info(|| egui::WidgetInfo::labeled(Role::Slider, ui.is_enabled(), self.label));
         let graph = outer.shrink2(vec2(14.0, 12.0));
         let to_screen = |point: CurvePoint| {
             let x = graph.left() + (point.x - x_min) / (x_max - x_min) * graph.width();
@@ -132,10 +134,12 @@ impl<'a> CurveEditor<'a> {
         };
         let from_screen = |position: egui::Pos2| {
             CurvePoint::new(
-                x_min + ((position.x - graph.left()) / graph.width()).clamp(0.0, 1.0)
-                    * (x_max - x_min),
-                y_min + ((graph.bottom() - position.y) / graph.height()).clamp(0.0, 1.0)
-                    * (y_max - y_min),
+                x_min
+                    + ((position.x - graph.left()) / graph.width()).clamp(0.0, 1.0)
+                        * (x_max - x_min),
+                y_min
+                    + ((graph.bottom() - position.y) / graph.height()).clamp(0.0, 1.0)
+                        * (y_max - y_min),
             )
         };
 
@@ -275,7 +279,11 @@ impl<'a> CurveEditor<'a> {
             }
 
             let selected = Some(index) == *self.selected;
-            let fill = if selected { palette.accent } else { palette.surface };
+            let fill = if selected {
+                palette.accent
+            } else {
+                palette.surface
+            };
             ui.painter().circle(
                 center,
                 point_radius,
@@ -298,9 +306,7 @@ impl<'a> CurveEditor<'a> {
             && self.points.len() < 256
         {
             let point = from_screen(pointer);
-            let index = self
-                .points
-                .partition_point(|existing| existing.x < point.x);
+            let index = self.points.partition_point(|existing| existing.x < point.x);
             self.points.insert(index, point);
             *self.selected = Some(index);
             point_added = true;
@@ -337,7 +343,11 @@ fn evaluate_segment(
         CurveInterpolation::Linear => t,
         CurveInterpolation::Smooth => t * t * (3.0 - 2.0 * t),
         CurveInterpolation::Step => {
-            if t >= 1.0 { 1.0 } else { 0.0 }
+            if t >= 1.0 {
+                1.0
+            } else {
+                0.0
+            }
         }
     };
     a.y + (b.y - a.y) * shaped
