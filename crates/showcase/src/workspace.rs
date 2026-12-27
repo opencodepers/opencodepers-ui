@@ -266,18 +266,17 @@ impl Workspace {
                 ui.add(TextInput::search(&mut self.filter).hint("Filter layers"));
                 let query = self.filter.to_lowercase();
                 let mut selected_key = self.nodes.get(self.selected).map(|node| node.key.to_owned());
-                let mut tree_nodes: Vec<TreeNode<'_>> = self
+                let tree_nodes: Vec<TreeNode<'_>> = self
                     .nodes
-                    .iter_mut()
+                    .iter()
                     .enumerate()
                     .filter(|(index, node)| {
                         *index == 0 || node.name.to_lowercase().contains(&query)
                     })
                     .map(|(index, node)| {
-                        let item = TreeNode::new(node.key, &node.name)
+                        let item = TreeNode::new(&node.key, &node.name)
                             .icon(node.icon)
-                            .detail(if index == 0 { "Species" } else { "Layer" })
-                            .visibility(&mut node.visible);
+                            .detail(if index == 0 { "Species" } else { "Layer" });
                         if index == 0 {
                             item.expanded(true)
                         } else {
@@ -285,8 +284,7 @@ impl Workspace {
                         }
                     })
                     .collect();
-                TreeView::new(&mut tree_nodes, &mut selected_key).show(ui);
-                drop(tree_nodes);
+                TreeView::new(&tree_nodes, &mut selected_key).show(ui);
 
                 if let Some(key) = selected_key {
                     if let Some(index) = self.nodes.iter().position(|node| node.key == key) {
@@ -295,8 +293,18 @@ impl Workspace {
                 }
 
                 if let Some(node) = self.nodes.get_mut(self.selected) {
-                    property_row(ui, "Name", |ui| {
-                        ui.add(TextInput::editable(&mut node.name))
+                    ui.horizontal(|ui| {
+                        let (icon, label) = if node.visible {
+                            (Icon::Eye, "Hide selected layer")
+                        } else {
+                            (Icon::Minus, "Show selected layer")
+                        };
+                        if ui.add(IconButton::new(icon, label)).clicked() {
+                            node.visible = !node.visible;
+                        }
+                        property_row(ui, "Name", |ui| {
+                            ui.add(TextInput::editable(&mut node.name))
+                        });
                     });
                 }
                 ui.add_space(m.gap);
