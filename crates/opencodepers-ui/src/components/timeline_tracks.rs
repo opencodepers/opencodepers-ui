@@ -270,10 +270,8 @@ impl<'a> TimelineTrackEditor<'a> {
                             continue;
                         }
                         let x = to_x(plot, keyframe.frame);
-                        let marker = Rect::from_center_size(
-                            pos2(x, row.center().y),
-                            vec2(15.0, 15.0),
-                        );
+                        let marker =
+                            Rect::from_center_size(pos2(x, row.center().y), vec2(15.0, 15.0));
                         let response = ui.interact(
                             marker,
                             id.with(("timeline-key", track.key.as_str(), keyframe.id)),
@@ -302,11 +300,14 @@ impl<'a> TimelineTrackEditor<'a> {
                             && let Some(pointer) = response.interact_pointer_pos()
                         {
                             let target = from_x(plot, pointer.x);
-                            let occupied = track
-                                .keyframes
-                                .iter()
-                                .enumerate()
-                                .any(|(other, candidate)| other != index && candidate.frame == target);
+                            let occupied =
+                                track
+                                    .keyframes
+                                    .iter()
+                                    .enumerate()
+                                    .any(|(other, candidate)| {
+                                        other != index && candidate.frame == target
+                                    });
                             if !occupied {
                                 track.keyframes[index].frame = target;
                                 *self.frame = target;
@@ -338,7 +339,14 @@ impl<'a> TimelineTrackEditor<'a> {
                                 pos2(center.x - 6.0, center.y),
                             ],
                             fill,
-                            Stroke::new(1.0, if selected { palette.accent_text } else { palette.border_strong }),
+                            Stroke::new(
+                                1.0,
+                                if selected {
+                                    palette.accent_text
+                                } else {
+                                    palette.border_strong
+                                },
+                            ),
                         ));
                         let response = response.on_hover_text(format!(
                             "{} · frame {} · {:?}",
@@ -360,7 +368,11 @@ impl<'a> TimelineTrackEditor<'a> {
                         && let Some(pointer) = lane.interact_pointer_pos()
                     {
                         let frame = from_x(plot, pointer.x);
-                        if !track.keyframes.iter().any(|keyframe| keyframe.frame == frame) {
+                        if !track
+                            .keyframes
+                            .iter()
+                            .any(|keyframe| keyframe.frame == frame)
+                        {
                             let id = track
                                 .keyframes
                                 .iter()
@@ -424,7 +436,6 @@ impl<'a> TimelineTrackEditor<'a> {
     }
 }
 
-
 fn accumulate_response(current: &mut Option<Response>, next: Response) {
     *current = Some(match current.take() {
         Some(previous) => previous.union(next),
@@ -446,8 +457,8 @@ mod tests {
 
     #[test]
     fn keyframe_builders_keep_interpolation_metadata() {
-        let keyframe = TimelineKeyframe::new(10, 48)
-            .interpolation(KeyframeInterpolation::Bezier);
+        let keyframe =
+            TimelineKeyframe::new(10, 48).interpolation(KeyframeInterpolation::Bezier);
         assert_eq!(keyframe.id, 10);
         assert_eq!(keyframe.frame, 48);
         assert_eq!(keyframe.interpolation, KeyframeInterpolation::Bezier);
