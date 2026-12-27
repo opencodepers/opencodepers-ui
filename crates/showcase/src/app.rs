@@ -163,28 +163,29 @@ impl eframe::App for App {
                     });
                 });
             });
-        // Status bar: what the mouse and keys do here, then the last result.
+        // Contextual editor help and current operation state.
         Panel::bottom("status")
             .show_separator_line(false)
-            .frame(bar)
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    let hint = primitives::current_hint(ui.ctx())
-                        .unwrap_or("Tab: next control   Hover a control to see what it does");
-                    let font = before.font(TextRole::Detail);
-                    ui.label(
-                        egui::RichText::new(hint)
-                            .font(font.clone())
-                            .color(p.text_muted),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let hint = primitives::current_hint(ui.ctx())
+                    .unwrap_or("Tab: next control   Hover a control to see what it does");
+                let font = before.font(TextRole::Detail);
+                StatusBar::new()
+                    .left(|ui| {
+                        ui.label(
+                            egui::RichText::new(hint)
+                                .font(font.clone())
+                                .color(p.text_muted),
+                        );
+                    })
+                    .right(|ui| {
                         ui.label(
                             egui::RichText::new(&self.workspace.status)
                                 .font(font)
                                 .color(p.text_muted),
                         );
-                    });
-                });
+                    })
+                    .show(ui);
             });
         let after = self.theme();
         if after != before {
