@@ -178,30 +178,6 @@ Popover::new(&trigger)
         code: "ui.add(Dropdown::new(\"noise\", &mut index, &options).searchable());",
     },
     Page {
-        name: "Color input",
-        icon: Icon::Leaf,
-        about: "A colour swatch and RGBA editor for material, light and simulation properties.",
-        keys: &[("Click", "Open colour editor"), ("Esc", "Close popup")],
-        code: "ui.add(ColorInput::new(&mut base_color).label(\"Base colour\"));",
-    },
-    Page {
-        name: "Colour ramp",
-        icon: Icon::Leaf,
-        about: "An editable colour ramp for procedural materials, textures, fields and simulation channels.",
-        keys: &[
-            ("Double-click", "Add a colour stop"),
-            ("Drag", "Move a stop"),
-            ("Arrow keys", "Nudge the selected stop"),
-            ("Delete", "Remove a stop"),
-        ],
-        code: r#"let out = ColorRampEditor::new(&mut stops, &mut selected)
-    .interpolation(ColorRampInterpolation::Rgb)
-    .show(ui);
-if out.stops_changed {
-    update_material_ramp(&stops);
-}"#,
-    },
-    Page {
         name: "Toggle",
         icon: Icon::Check,
         about: "On or off. Use the checkbox form inside property panels.",
@@ -235,6 +211,30 @@ if out.stops_changed {
         about: "Swatches for the accent presets of each app.",
         keys: &[("Arrows", "Move"), ("Home, End", "First, last")],
         code: r#"ui.add(AccentPicker::new(&mut index, &[CORE, GROVE, STREAM, MUSLIN]).names(true));"#,
+    },
+    Page {
+        name: "Color input",
+        icon: Icon::Leaf,
+        about: "A colour swatch and RGBA editor for material, light and simulation properties.",
+        keys: &[("Click", "Open colour editor"), ("Esc", "Close popup")],
+        code: "ui.add(ColorInput::new(&mut base_color).label(\"Base colour\"));",
+    },
+    Page {
+        name: "Colour ramp",
+        icon: Icon::Leaf,
+        about: "An editable colour ramp for procedural materials, textures, fields and simulation channels.",
+        keys: &[
+            ("Double-click", "Add a colour stop"),
+            ("Drag", "Move a stop"),
+            ("Arrow keys", "Nudge the selected stop"),
+            ("Delete", "Remove a stop"),
+        ],
+        code: r#"let out = ColorRampEditor::new(&mut stops, &mut selected)
+    .interpolation(ColorRampInterpolation::Rgb)
+    .show(ui);
+if out.stops_changed {
+    update_material_ramp(&stops);
+}"#,
     },
     Page {
         name: "Tabs",
@@ -496,10 +496,11 @@ ToastHost::new()
 ];
 
 /// Sidebar headings, each with how many of `PAGES` it covers.
-const GROUPS: [(&str, usize); 6] = [
+const GROUPS: [(&str, usize); 7] = [
     ("Actions", 6),
-    ("Inputs", 8),
+    ("Inputs", 6),
     ("Selection", 5),
+    ("Appearance", 2),
     ("Layout", 11),
     ("Feedback", 8),
     ("Foundations", 1),
