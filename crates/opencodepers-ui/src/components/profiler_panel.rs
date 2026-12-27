@@ -412,4 +412,37 @@ mod tests {
     fn empty_profile_has_no_statistics() {
         assert!(profile_stats(&[]).is_none());
     }
+
+    #[test]
+    fn thresholds_map_current_values_to_semantic_states() {
+        let normal = [2.0, 2.5];
+        let warning = [2.0, 4.0];
+        let critical = [2.0, 6.0];
+        let empty = [f32::NAN, f32::INFINITY];
+        assert_eq!(
+            ProfileMetric::new("n", "Normal", "ms", &normal)
+                .warning_at(3.0)
+                .critical_at(5.0)
+                .status(),
+            ProfileStatus::Normal,
+        );
+        assert_eq!(
+            ProfileMetric::new("w", "Warning", "ms", &warning)
+                .warning_at(3.0)
+                .critical_at(5.0)
+                .status(),
+            ProfileStatus::Warning,
+        );
+        assert_eq!(
+            ProfileMetric::new("c", "Critical", "ms", &critical)
+                .warning_at(3.0)
+                .critical_at(5.0)
+                .status(),
+            ProfileStatus::Critical,
+        );
+        assert_eq!(
+            ProfileMetric::new("e", "Empty", "ms", &empty).status(),
+            ProfileStatus::Unavailable,
+        );
+    }
 }
