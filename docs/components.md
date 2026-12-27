@@ -1,6 +1,6 @@
 # Components
 
-The library currently exposes **29 reusable components**. Widgets are added
+The library currently exposes **30 reusable components**. Widgets are added
 with ui.add(...); composite components such as Toolbar, StatusBar,
 SectionHeader, Banner, Modal, ContextMenu, Splitter, Scroll, TreeView and
 DataTable use .show(...) where documented.
