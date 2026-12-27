@@ -163,7 +163,7 @@ impl<'a> DockSpace<'a> {
         );
         let draw_panel = RefCell::new(draw_panel);
         let mut events = render_node(self.layout, &mut child, &draw_panel, self.min_panel_size);
-        events.add_response(background);
+        events.add_response(background.clone());
         DockSpaceResponse {
             response: events.response.unwrap_or(background),
             active_panels: events.active_panels,
