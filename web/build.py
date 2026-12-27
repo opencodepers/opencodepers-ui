@@ -17,7 +17,7 @@ def run(*args: str) -> str:
 # wasm-bindgen's CLI and Rust crate versions must match exactly.
 lockfile = (root / "Cargo.lock").read_text()
 match = re.search(
-    r'\\[\\[package\\]\\]\\s+name = "wasm-bindgen"\\s+version = "([^"]+)"',
+    r'\[\[package\]\]\s+name = "wasm-bindgen"\s+version = "([^"]+)"',
     lockfile,
 )
 if not match:
@@ -60,7 +60,7 @@ run(
 )
 
 glue = (out / "showcase.js").read_text()
-glue = re.sub(r"^export \\{[^}]*\\};?\\s*$", "", glue, flags=re.M)
+glue = re.sub(r"^export \{[^}]*\};?\s*$", "", glue, flags=re.M)
 glue = re.sub(r"^export (default )?", "", glue, flags=re.M)
 glue = glue.replace("new URL('showcase_bg.wasm', import.meta.url)", "undefined")
 packed = gzip.compress((out / "showcase_bg.wasm").read_bytes(), compresslevel=9, mtime=0)
