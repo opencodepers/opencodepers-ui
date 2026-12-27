@@ -286,6 +286,7 @@ TreeView::new(&nodes, &mut selected).show(ui);"#,
         about: "Sortable columns, selectable rows and virtualised scrolling for large technical lists.",
         keys: &[
             ("Type", "Filter all cell values"),
+            ("Right-click row", "Open row actions"),
             ("Click column", "Set primary sort"),
             ("Shift-click", "Add a secondary sort column"),
             ("Column config", "Hide optional columns"),
@@ -541,6 +542,7 @@ pub struct Gallery {
     table_selected: Option<String>,
     table_query: String,
     table_show_state: bool,
+    table_action: String,
     number_mixed: bool,
     vector_mixed: [bool; 3],
     popover_grid: bool,
@@ -602,6 +604,7 @@ impl Default for Gallery {
             table_selected: Some("oak".into()),
             table_query: String::new(),
             table_show_state: true,
+            table_action: String::new(),
             number_mixed: true,
             vector_mixed: [true, true, false],
             popover_grid: true,
@@ -1368,10 +1371,38 @@ impl Gallery {
             TableRow::typed("scatter", &scatter_cells),
             TableRow::typed("wind", &wind_cells),
         ];
+        let mut row_action = None;
+        let mut row_menu = |key: &str, ui: &mut egui::Ui| {
+            if ui.add(MenuItem::new("Inspect").icon(Icon::Search)).clicked() {
+                row_action = Some(format!("Inspect {key}"));
+            }
+            if ui
+                .add(MenuItem::new("Duplicate").shortcut("Ctrl+D"))
+                .clicked()
+            {
+                row_action = Some(format!("Duplicate {key}"));
+            }
+            if ui
+                .add(MenuItem::new("Delete").icon(Icon::Trash).danger())
+                .clicked()
+            {
+                row_action = Some(format!("Delete {key}"));
+            }
+        };
         DataTable::new(&columns, &rows, &mut self.table_selected)
+            .row_context_menu(&mut row_menu)
             .filter(&mut self.table_query)
             .max_height(150.0)
             .show(ui);
+        if let Some(action) = row_action {
+            self.table_action = action;
+        }
+        if !self.table_action.is_empty() {
+            ui.label(
+                egui::RichText::new(format!("Last row action: {}", self.table_action))
+                    .color(ui.theme().palette.text_muted),
+            );
+        }
     }
 
     fn menu_row(&mut self, ui: &mut egui::Ui) {
