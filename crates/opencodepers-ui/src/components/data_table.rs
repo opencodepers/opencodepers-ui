@@ -244,6 +244,7 @@ impl<'a> DataTable<'a> {
         let mut sort_changed = false;
         let mut focus_target: Option<Id> = None;
         let mut filter_response = None;
+        let mut filter_changed = false;
 
         let response = egui::Frame::new()
             .fill(palette.surface)
@@ -252,12 +253,14 @@ impl<'a> DataTable<'a> {
             .show(ui, |ui| {
                 ui.set_width(width);
                 let filter_query = if let Some(query) = self.filter.as_deref_mut() {
-                    filter_response = Some(ui.add(
+                    let response = ui.add(
                         TextInput::search(query)
                             .label("Filter rows")
                             .hint("Filter by any cell value")
                             .width(width),
-                    ));
+                    );
+                    filter_changed = response.changed();
+                    filter_response = Some(response);
                     query.trim().to_lowercase()
                 } else {
                     String::new()
@@ -534,7 +537,7 @@ impl<'a> DataTable<'a> {
         if let Some(filter_response) = filter_response {
             response = response.union(filter_response);
         }
-        if sort_changed || *self.selected != before_selection || filter_response.is_some() {
+        if sort_changed || *self.selected != before_selection || filter_changed {
             response.mark_changed();
         }
         response
