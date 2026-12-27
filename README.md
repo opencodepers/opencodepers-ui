@@ -63,7 +63,7 @@ module (`opencodepers_ui::components::button::Button`). Unused components are
 removed by the linker.
 
 `install` styles egui's own widgets too, and replaces the context's font set
-with Source Sans 3 and Source Code Pro. If your app ships its own fonts (CJK coverage,
+with Inter and Source Code Pro. If your app ships its own fonts (CJK coverage,
 for example), turn that off with `default-features = false`; your fonts stay
 as they are.
 

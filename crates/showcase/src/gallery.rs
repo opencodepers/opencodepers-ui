@@ -224,7 +224,7 @@ if out.should_close { open = false; }"#,
     Page {
         name: "Typography",
         icon: Icon::Cursor,
-        about: "Source Sans 3 for the interface, Source Code Pro for code. Pick a role, not a size.",
+        about: "Inter for the interface, Source Code Pro for code. Pick a role, not a size.",
         keys: &[],
         code: "RichText::new(\"Trunk\").font(ui.theme().font(TextRole::Title));",
     },

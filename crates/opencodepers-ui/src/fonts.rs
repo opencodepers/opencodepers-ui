@@ -1,5 +1,5 @@
-//! Source Sans 3 for interface text, Source Code Pro for code and values:
-//! Adobe's open source families, SIL OFL 1.1; licences are in `assets/`.
+//! Inter for interface text and values, Source Code Pro for code. Both are
+//! SIL OFL 1.1; licences are in `assets/`.
 
 #[cfg(feature = "bundled-fonts")]
 use egui::Id;
@@ -8,15 +8,16 @@ use egui::{Context, FontFamily, FontId};
 const MEDIUM: &str = "ocp-medium";
 const SEMIBOLD: &str = "ocp-semibold";
 
-/// Grid-fit horizontally as well as vertically, so stems land on whole pixels.
+/// Grid-fit vertically only: baselines and x-heights stay sharp while letter
+/// shapes and spacing stay true to the font, even at small sizes.
 #[cfg(feature = "bundled-fonts")]
-fn crisp() -> egui::FontTweak {
+fn tweak() -> egui::FontTweak {
     egui::FontTweak {
         hinting_target: egui::epaint::text::HintingTarget::Smooth(
             egui::epaint::text::SmoothHinting {
                 light: true,
-                symmetric_rendering: false,
-                preserve_linear_metrics: false,
+                symmetric_rendering: true,
+                preserve_linear_metrics: true,
             },
         ),
         ..Default::default()
@@ -35,13 +36,13 @@ pub fn install(ctx: &Context) {
     let mut add = |name: &str, bytes: &'static [u8]| {
         f.font_data.insert(
             name.into(),
-            Arc::new(FontData::from_static(bytes).tweak(crisp())),
+            Arc::new(FontData::from_static(bytes).tweak(tweak())),
         );
     };
-    add("Sans", include_bytes!("../assets/SourceSans3-Regular.ttf"));
+    add("Sans", include_bytes!("../assets/Inter-Regular.otf"));
     add(
         "Sans-Semibold",
-        include_bytes!("../assets/SourceSans3-Semibold.ttf"),
+        include_bytes!("../assets/Inter-SemiBold.otf"),
     );
     add(
         "Code",
