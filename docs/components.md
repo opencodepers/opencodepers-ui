@@ -255,6 +255,7 @@ and parent cycles are kept hidden rather than panicking.
     ];
     let mut connections = Vec::new();
     let mut selected = None;
+    let mut selected_nodes = Vec::new();
     let mut pending = None;
     let mut view = GraphCanvasView::default();
 
@@ -265,6 +266,7 @@ and parent cycles are kept hidden rather than panicking.
         &mut pending,
         &mut view,
     )
+    .multi_selection(&mut selected_nodes)
     .height(520.0)
     .show(ui);
 
@@ -272,9 +274,12 @@ GraphCanvas supports typed input/output sockets, cubic wire rendering, node
 selection and dragging, middle-button panning, pointer-centred wheel zoom and
 Escape to cancel a pending wire. Click an output socket and then a compatible
 input socket to create a connection. Delete removes the focused node and its
-connections. The canvas also returns selection, movement, deletion, connection
-and viewport-change information. Click an empty area to clear selection,
-press Home to fit all nodes, and press F to centre the selected node.
+connections. The canvas also returns single- and multi-selection, movement, deletion,
+connection and viewport-change information. Shift-click adds or removes a
+node from the multi-selection; drag on empty canvas to marquee-select nodes.
+Click an empty area to clear selection, press Home to fit all nodes, and press
+F to centre the selected node. Delete removes the focused node or the selected
+group and all wires connected to those nodes.
 
 GraphNode positions and GraphCanvasView are app-owned and should be saved with
 the graph document. The library does not evaluate nodes, create nodes, run
