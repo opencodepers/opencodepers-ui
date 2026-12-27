@@ -224,7 +224,7 @@ The kit draws with egui 0.38's API (`Panel::top(...).show(ui, ..)` receives
 
 ### Fonts
 
-`install` replaces the context's font set with Source Sans 3 and Source Code
+`install` replaces the context's font set with Inter and Source Code
 Pro (and a mono face for `TextRole::Code`). Text rendered by your app in
 those families switches font on the first frame, so:
 

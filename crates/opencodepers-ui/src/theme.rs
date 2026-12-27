@@ -83,10 +83,10 @@ impl Theme {
 
         let v = &mut style.visuals;
         v.dark_mode = self.mode == Mode::Dark;
-        // Crisp text: hinted to the pixel grid (see `fonts`), with no
-        // fractional glyph positions to soften the stems.
+        // Clean text: vertical hinting (see `fonts`) and sub-pixel glyph
+        // positions, so letter spacing stays even.
         v.text_options.font_hinting = true;
-        v.text_options.subpixel_binning = false;
+        v.text_options.subpixel_binning = true;
         v.panel_fill = p.surface;
         v.window_fill = p.overlay;
         v.window_stroke = Stroke::new(1.0, p.border_strong);

@@ -100,6 +100,16 @@ impl App {
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        // A zoomed-out browser would draw text a few pixels tall. Stay at one
+        // device pixel per point or above.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let native = ui.ctx().native_pixels_per_point().unwrap_or(1.0);
+            let zoom = (1.0 / native).max(1.0);
+            if (ui.ctx().zoom_factor() - zoom).abs() > 0.001 {
+                ui.ctx().set_zoom_factor(zoom);
+            }
+        }
         let before = self.theme();
         let p = before.palette;
         let m = before.metrics;

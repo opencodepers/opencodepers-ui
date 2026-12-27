@@ -1,7 +1,8 @@
 # Typography
 
-**Source Sans 3** for the interface and values, **Source Code Pro** for code,
-paths and shortcuts. Both are Adobe's open source families (SIL OFL 1.1).
+**Inter** for the interface and values, **Source Code Pro** for code,
+paths and shortcuts. Both are open source families (SIL OFL 1.1). Inter is
+drawn for screens and is the font Blender's interface uses.
 
 Use a role, not a size: `ui.theme().font(TextRole::Title)`.
 
@@ -14,7 +15,9 @@ Use a role, not a size: `ui.theme().font(TextRole::Title)`.
 | Detail | Regular | 13 / 12.5 / 12 | help, status |
 | Code | Source Code Pro | 12 / 11.5 / 11 | numbers in logs, paths, shortcuts |
 
-Crisp by default: glyphs are hinted to the pixel grid with no sub-pixel positioning, and
-straight icon strokes snap to whole pixels.
+Glyphs are hinted vertically only, with sub-pixel horizontal positioning, so
+baselines stay sharp and spacing stays even. Straight icon strokes snap to
+whole pixels. Below one device pixel per point (a zoomed-out browser) any UI
+text gets rough; the web playground refuses to draw that small.
 
 Sentence case everywhere. No all-caps headings.
