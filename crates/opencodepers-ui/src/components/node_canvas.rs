@@ -173,6 +173,7 @@ pub struct NodeCanvasResponse {
     pub selected_nodes: Vec<String>,
     pub node_moved: bool,
     pub node_removed: Option<String>,
+    pub nodes_removed: Vec<String>,
     pub connection_added: Option<GraphConnection>,
     pub connection_pending: bool,
     pub view_changed: bool,
@@ -397,6 +398,7 @@ impl<'a> NodeCanvas<'a> {
         let mut node_moved = false;
         let mut node_clicked = false;
         let mut node_removed = None;
+        let mut nodes_removed = Vec::new();
         let mut connection_added = None;
         for node in self.nodes.iter_mut() {
             let position = world_to_screen(node.position);
@@ -684,13 +686,21 @@ impl<'a> NodeCanvas<'a> {
         }
 
         if let Some(removed) = node_removed.as_deref() {
-            self.nodes.retain(|node| node.key != removed);
+            nodes_removed = self
+                .multi_selected
+                .as_deref()
+                .filter(|selected_nodes| selected_nodes.iter().any(|key| key == removed))
+                .map_or_else(|| vec![removed.to_owned()], |selected_nodes| selected_nodes.clone());
+            self.nodes
+                .retain(|node| !nodes_removed.iter().any(|key| key == &node.key));
             self.connections.retain(|connection| {
-                connection.from_node != removed && connection.to_node != removed
+                !nodes_removed.iter().any(|key| {
+                    connection.from_node == *key || connection.to_node == *key
+                })
             });
             *self.selected = None;
             if let Some(selected_nodes) = self.multi_selected.as_deref_mut() {
-                selected_nodes.retain(|key| key != removed);
+                selected_nodes.retain(|key| !nodes_removed.contains(key));
             }
             *self.pending = None;
         }
@@ -726,7 +736,8 @@ impl<'a> NodeCanvas<'a> {
             multi_selection_changed,
             selected_nodes,
             node_moved,
-            node_removed,
+            node_removed: nodes_removed.first().cloned(),
+            nodes_removed,
             connection_added,
             connection_pending: self.pending.is_some(),
             view_changed,
