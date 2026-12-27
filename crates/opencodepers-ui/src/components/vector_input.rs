@@ -23,6 +23,7 @@ pub struct VectorInput<'a> {
     decimals: usize,
     default: Option<[f64; 3]>,
     mixed: [bool; 3],
+    name: Option<&'a str>,
     width: Option<f32>,
 }
 
@@ -37,6 +38,7 @@ impl<'a> VectorInput<'a> {
             decimals: 2,
             default: None,
             mixed: [false; 3],
+            name: None,
             width: None,
         }
     }
@@ -90,6 +92,7 @@ struct VectorOptions<'a> {
     decimals: usize,
     default: Option<[f64; 3]>,
     mixed: [bool; 3],
+    name: Option<&'a str>,
     width: Option<f32>,
 }
 
@@ -101,6 +104,7 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
         decimals,
         default,
         mixed,
+        name,
         width,
     } = options;
     let before = *value;
@@ -115,6 +119,7 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
         .horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for (index, axis) in ["X", "Y", "Z"].into_iter().enumerate() {
+                let accessible_label = name.map(|name| format!("{name} {axis}"));
                 let mut field = NumberInput::new(&mut value[index])
                     .inline(axis)
                     .width(field_width)
@@ -123,6 +128,9 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
                     .step(step)
                     .decimals(decimals)
                     .mixed_value(mixed[index]);
+                if let Some(label) = &accessible_label {
+                    field = field.label(label);
+                }
                 if let Some(default) = default {
                     field = field.default_value(default[index]);
                 }
@@ -148,6 +156,7 @@ impl Widget for VectorInput<'_> {
             decimals,
             default,
             mixed,
+            name: label,
             width,
         } = self;
         if let Some(label) = label {
@@ -161,6 +170,7 @@ impl Widget for VectorInput<'_> {
                         decimals,
                         default,
                         mixed,
+                        name: label,
                         width,
                     },
                     ui,
@@ -176,6 +186,7 @@ impl Widget for VectorInput<'_> {
                     decimals,
                     default,
                     mixed,
+                    name: label,
                     width,
                 },
                 ui,
