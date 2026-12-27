@@ -176,17 +176,6 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
                 let arrow_id = row_id.with("disclosure");
                 if has_children {
                     let arrow_response = ui.interact(arrow_rect, arrow_id, Sense::click());
-                    let arrow = if expanded {
-                        Icon::ChevronDown
-                    } else {
-                        Icon::ChevronRight
-                    };
-                    arrow.paint(
-                        ui.painter(),
-                        arrow_rect.center(),
-                        m.icon - 1.0,
-                        p.text_muted,
-                    );
                     if arrow_response.clicked() {
                         Self::set_expanded(ui, node_key, !expanded);
                     }
