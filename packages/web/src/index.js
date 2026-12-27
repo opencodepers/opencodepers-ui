@@ -326,6 +326,130 @@ function addCurvePoint(root, curve, clientX, clientY) {
   emit(root, "opcurvepointadd", { key: String(nextId), x, y, curve });
 }
 
+
+function rampStops(ramp) {
+  return Array.from(ramp.querySelectorAll("[data-op-ramp-stop]"))
+    .sort((a, b) => Number(a.dataset.opPosition || 0) - Number(b.dataset.opPosition || 0));
+}
+
+function paintRamp(ramp) {
+  const stops = rampStops(ramp);
+  const track = ramp.querySelector("[data-op-ramp-track]");
+  if (!track) return stops;
+  if (stops.length) {
+    const gradient = stops.map((stop) => {
+      const color = stop.dataset.opColor || "#ffffff";
+      const position = Math.max(0, Math.min(1, Number(stop.dataset.opPosition || 0))) * 100;
+      return color + " " + position.toFixed(2) + "%";
+    });
+    track.style.background = "linear-gradient(90deg, " + gradient.join(", ") + ")";
+  }
+  stops.forEach((stop, index) => {
+    const position = Math.max(0, Math.min(1, Number(stop.dataset.opPosition || 0)));
+    stop.style.left = (position * 100) + "%";
+    stop.setAttribute("aria-label", "Colour stop " + (index + 1) + " at " + Math.round(position * 100) + "%");
+    stop.setAttribute("aria-valuenow", String(Math.round(position * 100)));
+  });
+  return stops;
+}
+
+function selectRampStop(root, ramp, stop) {
+  ramp.querySelectorAll("[data-op-ramp-stop]").forEach((candidate) => {
+    const active = candidate === stop;
+    candidate.setAttribute("aria-selected", String(active));
+    candidate.classList.toggle("is-selected", active);
+  });
+  const color = ramp.querySelector("[data-op-ramp-color]");
+  const position = ramp.querySelector("[data-op-ramp-position]");
+  if (color) color.value = stop?.dataset.opColor || "#ffffff";
+  if (position) position.value = String(Number(stop?.dataset.opPosition || 0));
+  emit(root, "oprampstopselect", {
+    key: stop?.dataset.opRampStop || null,
+    position: Number(stop?.dataset.opPosition || 0),
+    color: stop?.dataset.opColor || null,
+    ramp
+  });
+}
+
+function updateRampStop(root, ramp, stop, position, previous) {
+  const stops = rampStops(ramp);
+  const index = stops.indexOf(stop);
+  const low = index > 0 ? Number(stops[index - 1].dataset.opPosition || 0) + 0.001 : 0;
+  const high = index + 1 < stops.length
+    ? Number(stops[index + 1].dataset.opPosition || 1) - 0.001
+    : 1;
+  const next = Math.max(low, Math.min(high, position));
+  stop.dataset.opPosition = String(next);
+  paintRamp(ramp);
+  const positionInput = ramp.querySelector("[data-op-ramp-position]");
+  if (positionInput && ramp.contains(stop.ownerDocument.activeElement)) positionInput.value = String(next);
+  emit(root, "oprampstopchange", {
+    key: stop.dataset.opRampStop || stop.id || null,
+    previous,
+    position: next,
+    color: stop.dataset.opColor || null,
+    ramp
+  });
+}
+
+function mixRampColors(left, right, amount) {
+  const parse = (value) => {
+    const hex = (value || "#ffffff").replace("#", "");
+    const expanded = hex.length === 3
+      ? hex.split("").map((part) => part + part).join("")
+      : hex.slice(0, 6);
+    return [0, 2, 4].map((index) => parseInt(expanded.slice(index, index + 2), 16) || 0);
+  };
+  const a = parse(left);
+  const b = parse(right);
+  return "#" + a.map((value, index) => Math.round(value + (b[index] - value) * amount)
+    .toString(16).padStart(2, "0")).join("");
+}
+
+function sampleRampColor(stops, position, interpolation) {
+  if (!stops.length) return "#ffffff";
+  if (position <= Number(stops[0].dataset.opPosition || 0)) return stops[0].dataset.opColor || "#ffffff";
+  const last = stops[stops.length - 1];
+  if (position >= Number(last.dataset.opPosition || 1)) return last.dataset.opColor || "#ffffff";
+  for (let index = 0; index < stops.length - 1; index += 1) {
+    const left = stops[index];
+    const right = stops[index + 1];
+    const a = Number(left.dataset.opPosition || 0);
+    const b = Number(right.dataset.opPosition || 1);
+    if (position >= a && position <= b) {
+      if (interpolation === "constant") return left.dataset.opColor || "#ffffff";
+      return mixRampColors(left.dataset.opColor, right.dataset.opColor, (position - a) / Math.max(0.001, b - a));
+    }
+  }
+  return last.dataset.opColor || "#ffffff";
+}
+
+function addRampStop(root, ramp, clientX) {
+  const track = ramp.querySelector("[data-op-ramp-track]");
+  if (!track) return;
+  const rect = track.getBoundingClientRect();
+  if (rect.width <= 0) return;
+  const position = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  const stops = rampStops(ramp);
+  if (stops.length >= 64 || stops.some((stop) => Math.abs(Number(stop.dataset.opPosition || 0) - position) < 0.001)) return;
+  const color = sampleRampColor(stops, position, ramp.dataset.opRampInterpolation || "rgb");
+  const id = stops.reduce((maximum, stop) => {
+    const value = Number(stop.dataset.opRampStop);
+    return Number.isFinite(value) ? Math.max(maximum, value) : maximum;
+  }, 0) + 1;
+  const stop = ramp.ownerDocument.createElement("button");
+  stop.type = "button";
+  stop.dataset.opRampStop = String(id);
+  stop.dataset.opPosition = String(position);
+  stop.dataset.opColor = color;
+  stop.setAttribute("aria-selected", "false");
+  stop.setAttribute("aria-label", "Colour stop " + id);
+  ramp.querySelector("[data-op-ramp-track]").appendChild(stop);
+  paintRamp(ramp);
+  selectRampStop(root, ramp, stop);
+  emit(root, "oprampstopadd", { key: String(id), position, color, ramp });
+}
+
 function clampFrame(frame, start, end) {
   const low = Number.isFinite(start) ? start : 0;
   const high = Number.isFinite(end) ? Math.max(low, end) : low;
@@ -363,6 +487,13 @@ export function mountOpenCodePersUI(root = document) {
     if (command && root.contains(command)) {
       const palette = command.closest("[data-op-command-palette]");
       if (palette) runCommand(root, palette, command);
+      return;
+    }
+
+    const rampStop = target.closest("[data-op-ramp-stop]");
+    if (rampStop && root.contains(rampStop)) {
+      const ramp = rampStop.closest("[data-op-color-ramp]");
+      if (ramp) selectRampStop(root, ramp, rampStop);
       return;
     }
 
@@ -540,6 +671,36 @@ export function mountOpenCodePersUI(root = document) {
     const target = event.target;
     if (!target || !target.closest) return;
 
+    const rampStop = target.closest("[data-op-ramp-stop]");
+    if (rampStop) {
+      const ramp = rampStop.closest("[data-op-color-ramp]");
+      if (ramp) {
+        const stops = rampStops(ramp);
+        const index = stops.indexOf(rampStop);
+        const current = Number(rampStop.dataset.opPosition || 0);
+        if ((event.key === "Delete" || event.key === "Backspace") && stops.length > 2) {
+          event.preventDefault();
+          emit(root, "oprampstopdelete", {
+            key: rampStop.dataset.opRampStop || rampStop.id || null,
+            position: current,
+            color: rampStop.dataset.opColor || null,
+            ramp
+          });
+          rampStop.remove();
+          const nextStops = paintRamp(ramp);
+          selectRampStop(root, ramp, nextStops[Math.max(0, index - 1)]);
+          return;
+        }
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          const step = event.shiftKey ? 0.001 : 0.01;
+          const next = current + (event.key === "ArrowRight" ? step : -step);
+          updateRampStop(root, ramp, rampStop, next, current);
+          return;
+        }
+      }
+    }
+
     const curvePoint = target.closest("[data-op-curve-point]");
     if (curvePoint) {
       const curve = curvePoint.closest("[data-op-curve-editor]");
@@ -695,6 +856,7 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   let drag = null;
+  let rampDrag = null;
   let curveDrag = null;
   let keyDrag = null;
   let nodeDrag = null;
@@ -731,6 +893,19 @@ export function mountOpenCodePersUI(root = document) {
   const onPointerDown = (event) => {
     const target = event.target;
     if (!target || !target.closest) return;
+
+    const rampStop = target.closest("[data-op-ramp-stop]");
+    if (rampStop && event.button === 0) {
+      const ramp = rampStop.closest("[data-op-color-ramp]");
+      if (ramp) {
+        const previous = Number(rampStop.dataset.opPosition || 0);
+        rampDrag = { ramp, stop: rampStop, pointerId: event.pointerId, previous };
+        selectRampStop(root, ramp, rampStop);
+        if (rampStop.setPointerCapture) rampStop.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+      return;
+    }
 
     const curvePoint = target.closest("[data-op-curve-point]");
     if (curvePoint && event.button === 0) {
@@ -845,6 +1020,16 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   const onPointerMove = (event) => {
+    if (rampDrag && event.pointerId === rampDrag.pointerId) {
+      const track = rampDrag.ramp.querySelector("[data-op-ramp-track]");
+      const rect = track?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        const position = (event.clientX - rect.left) / rect.width;
+        updateRampStop(root, rampDrag.ramp, rampDrag.stop, position, rampDrag.previous);
+      }
+      return;
+    }
+
     if (curveDrag && event.pointerId === curveDrag.pointerId) {
       const position = curvePointFromClient(curveDrag.curve, event.clientX, event.clientY);
       if (position) {
@@ -916,6 +1101,11 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   const onPointerUp = (event) => {
+    if (rampDrag && event.pointerId === rampDrag.pointerId) {
+      if (rampDrag.stop.releasePointerCapture) rampDrag.stop.releasePointerCapture(event.pointerId);
+      rampDrag = null;
+      return;
+    }
     if (curveDrag && event.pointerId === curveDrag.pointerId) {
       if (curveDrag.point.releasePointerCapture) {
         curveDrag.point.releasePointerCapture(event.pointerId);
@@ -953,6 +1143,37 @@ export function mountOpenCodePersUI(root = document) {
     if (target.matches("[data-op-command-search]")) {
       const palette = target.closest("[data-op-command-palette]");
       if (palette) filterCommands(palette);
+      return;
+    }
+    if (target.matches("[data-op-ramp-color]")) {
+      const ramp = target.closest("[data-op-color-ramp]");
+      const stop = ramp?.querySelector('[data-op-ramp-stop][aria-selected="true"]');
+      if (ramp && stop) {
+        const previous = stop.dataset.opColor || "#ffffff";
+        stop.dataset.opColor = target.value;
+        paintRamp(ramp);
+        emit(root, "oprampstopchange", {
+          key: stop.dataset.opRampStop || null,
+          previous: { color: previous },
+          position: Number(stop.dataset.opPosition || 0),
+          color: target.value,
+          ramp
+        });
+      }
+      return;
+    }
+    if (target.matches("[data-op-ramp-position]")) {
+      const ramp = target.closest("[data-op-color-ramp]");
+      const stop = ramp?.querySelector('[data-op-ramp-stop][aria-selected="true"]');
+      if (ramp && stop && Number.isFinite(Number(target.value))) {
+        updateRampStop(
+          root,
+          ramp,
+          stop,
+          Number(target.value),
+          Number(stop.dataset.opPosition || 0)
+        );
+      }
       return;
     }
     if (target.matches("[data-op-table-search]")) {
@@ -993,6 +1214,12 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   const onDoubleClick = (event) => {
+    const ramp = event.target?.closest?.("[data-op-color-ramp]");
+    if (ramp && root.contains(ramp)) {
+      if (event.target.closest("[data-op-ramp-stop]")) return;
+      addRampStop(root, ramp, event.clientX);
+      return;
+    }
     const curve = event.target?.closest?.("[data-op-curve-editor]");
     if (!curve || !root.contains(curve)) return;
     if (event.target.closest("[data-op-curve-point]")) return;
@@ -1010,6 +1237,10 @@ export function mountOpenCodePersUI(root = document) {
   root.addEventListener("wheel", onWheel, { passive: false });
   root.addEventListener("pointercancel", onPointerUp);
 
+  root.querySelectorAll("[data-op-color-ramp]").forEach((ramp) => {
+    const stops = paintRamp(ramp);
+    if (stops.length) selectRampStop(root, ramp, stops[0]);
+  });
   root.querySelectorAll("[data-op-table]").forEach((table) => {
     const search = table.querySelector("[data-op-table-search]");
     filterTable(table, search?.value || "");
@@ -1050,6 +1281,7 @@ export function mountOpenCodePersUI(root = document) {
       drag.splitter.releasePointerCapture(drag.pointerId);
     }
     drag = null;
+    rampDrag = null;
     curveDrag = null;
     keyDrag?.key.removeAttribute("aria-grabbed");
     nodeDrag?.node.removeAttribute("data-op-dragging");
