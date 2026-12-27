@@ -2,6 +2,7 @@
 //! only on Core. `docs/components.md` documents every one.
 
 pub mod accent_picker;
+pub mod asset_browser;
 pub mod badge;
 pub mod banner;
 pub mod button;
@@ -36,6 +37,7 @@ pub mod tree_view;
 pub mod vector_input;
 
 pub use accent_picker::AccentPicker;
+pub use asset_browser::{AssetBrowser, AssetBrowserResponse, AssetItem, AssetSort, AssetView};
 pub use badge::{Badge, BadgeTone};
 pub use banner::{Banner, BannerOutcome, BannerTone};
 pub use button::{Button, ButtonVariant};
