@@ -38,7 +38,9 @@ test("web component stylesheet includes the shared editor anatomy", () => {
     ".op-topbar", ".op-workspace", ".op-rail", ".op-panel",
     ".op-editor-region", ".op-viewport", ".op-toolbar",
     ".op-property-row", ".op-tabs", ".op-table", ".op-statusbar",
-    ".op-splitter"
+    ".op-splitter", ".op-tree-row", ".op-asset-card", ".op-node",
+    ".op-timeline", ".op-curve-editor", ".op-toast", ".op-switch",
+    ".op-segmented", ".op-command-palette"
   ]) {
     assert.ok(components.includes(selector), "Missing " + selector);
   }
@@ -46,6 +48,7 @@ test("web component stylesheet includes the shared editor anatomy", () => {
 
 test("web behaviour exposes mount and cleanup without runtime dependencies", () => {
   assert.ok(index.includes("export function mountOpenCodePersUI"));
+  assert.ok(index.includes("export function syncOpenCodePersMode"));
   assert.ok(index.includes("return () =>"));
   assert.ok(index.includes("data-op-mobile-target"));
 });
