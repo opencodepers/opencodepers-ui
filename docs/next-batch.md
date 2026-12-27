@@ -2,31 +2,44 @@
 
 ## Added on the Spectrum + Blender design branch
 
-The branch includes grouped Toolbar with explicit More-menu overflow,
-VectorInput with per-axis mixed state, ColorInput, selectable/sortable
-virtualised DataTable, StatusBar, anchored Popover, and reset-to-default
-inspector helpers. NumberInput can display and commit mixed multi-selection
-values. TreeView covers hierarchical outliners and keyboard focus.
+The library now includes:
 
-The component showcase now includes live popover, mixed-value and reset
-examples, and Grove uses the shared toolbar, scene tree, transforms, colour
-field and seed reset helper.
+- Grouped Toolbar with explicit More-menu overflow.
+- CommandPalette with category and description search, disabled entries,
+  keyboard navigation and app-owned command execution.
+- Popover for anchored secondary settings.
+- VectorInput with independently mixed X/Y/Z values.
+- ColorInput for materials and simulation settings.
+- DataTable with sorting, selection, virtualised rows and empty states.
+- Timeline with transport, frame scrubbing and labelled markers.
+- ToastHost for timed and persistent background notifications.
+- StatusBar for contextual help, selection and performance state.
+- NumberInput mixed values and reset-to-default inspector helpers.
+- TreeView for hierarchical outliners.
+
+The showcase has live examples for the new command, timeline and toast
+workflows. Grove uses the shared toolbar, scene tree, transforms, colour field
+and seed reset helper.
 
 ## Still open
 
 Prioritised for information-heavy creative applications:
 
 1. Width-aware toolbar overflow and drag-customisable tool shelves.
-2. Inspector helpers for axis locking, linked scale, mixed-value summaries
-   and multi-object edit propagation patterns.
-3. Toast host for stacked, timed task notifications.
-4. Command palette with searchable actions and shortcuts.
+2. Dockable/floating panel management, split/tab workspaces and save/restore.
+3. Inspector helpers for axis locks, linked scale, mixed-value summaries,
+   reset indicators and multi-object editing patterns.
+4. Asset browser with thumbnail/list modes, filtering, collections and
+   drag-to-viewport handoff.
 5. Typed DataTable cells, multi-column sorting, column visibility, filtering
    and row context actions.
-6. Dockable/floating panel management and workspace save/restore.
+6. Curve editor foundations for control points, handles, channels and ranges.
+7. Node-editor canvas primitives: zoom/pan, selection, connections, sockets,
+   minimap and node search.
+8. Profiler/diagnostics panels for frame time, memory, GPU and cache activity.
 
-Then: curve editor, timeline primitives, node-editor canvas foundations,
-asset browser patterns and profiler/diagnostics panels.
+Then: richer timeline tracks, keyframe editing, curve interpolation modes,
+asset metadata inspectors and app-specific workspace templates.
 
 The first DataTable supports string cells with numeric/text comparison;
 richer typed rendering and custom cell delegates remain future work.
