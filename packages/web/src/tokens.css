@@ -149,11 +149,8 @@
   --op-accent-text: #ffb0d4;
 }
 .op-ui[data-op-accent="openember"], [data-op-ui][data-op-accent="openember"] {
-  --op-accent-fill: #ff7a33;
+  --op-accent-fill: #bc4c00;
   --op-accent-text: #ffb38a;
-}
-.op-ui[data-op-accent="openember"], [data-op-ui][data-op-accent="openember"] {
-  --op-on-accent: #17100b;
 }
 .op-ui[data-op-accent="openember"][data-op-mode="light"],
 [data-op-ui][data-op-accent="openember"][data-op-mode="light"] {
