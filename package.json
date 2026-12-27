@@ -9,7 +9,8 @@
     ".": "./packages/web/src/index.js",
     "./styles.css": "./packages/web/src/index.css",
     "./tokens.css": "./packages/web/src/tokens.css",
-    "./components.css": "./packages/web/src/components.css"
+    "./components.css": "./packages/web/src/components.css",
+    "./primer-compat.css": "./packages/web/src/primer-compat.css"
   },
   "files": ["packages/web/README.md", "packages/web/src/"],
   "scripts": {
