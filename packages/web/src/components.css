@@ -585,10 +585,10 @@
 
 @media (max-width: 1180px) {
   .op-workspace {
-    grid-template-columns: 40px minmax(170px, 220px) minmax(0, 1fr);
-    grid-template-areas: "rail browser editor";
+    grid-template-columns: minmax(160px, 190px) minmax(0, 1fr) minmax(190px, 220px);
+    grid-template-areas: "browser editor inspector";
   }
-  .op-workspace > .op-panel--inspector { display: none; }
+  .op-workspace > .op-rail { display: none; }
 }
 @media (max-width: 760px) {
   .op-app--viewport { min-height: 0; height: 100dvh; }
