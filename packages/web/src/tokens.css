@@ -1,0 +1,193 @@
+/*
+ * OpenCodePers web design tokens.
+ * Neutral values mirror crates/opencodepers-ui/src/tokens.rs.
+ */
+
+.op-ui,
+[data-op-ui] {
+  --op-font-sans: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --op-font-mono: "Source Code Pro", "SFMono-Regular", Consolas, monospace;
+  --op-radius-control: 6px;
+  --op-radius-overlay: 8px;
+  --op-control-height: 26px;
+  --op-control-pad: 10px;
+  --op-gap: 5px;
+  --op-panel-pad: 8px;
+  --op-icon-size: 14px;
+  --op-font-size: 13px;
+  --op-font-small: 11.5px;
+  --op-tab-height: 28px;
+  --op-section-height: 26px;
+  --op-label-width: 96px;
+  --op-rail-width: 44px;
+  --op-panel-width: 260px;
+  --op-inspector-width: 280px;
+  --op-motion-fast: 80ms;
+  --op-motion-base: 140ms;
+  --op-motion-ease: cubic-bezier(.2, 0, 0, 1);
+
+  --op-canvas: #1f1f1f;
+  --op-surface: #292929;
+  --op-control: #3a3a3a;
+  --op-control-hover: #454545;
+  --op-control-active: #333333;
+  --op-well: #171717;
+  --op-overlay: #303030;
+  --op-border: #414141;
+  --op-border-strong: #858585;
+  --op-text: #f5f5f5;
+  --op-text-muted: #c8c8c8;
+  --op-text-faint: #a0a0a0;
+
+  --op-accent-fill: #1473e6;
+  --op-accent-hover: color-mix(in srgb, var(--op-accent-fill) 88%, black);
+  --op-accent-active: color-mix(in srgb, var(--op-accent-fill) 76%, black);
+  --op-on-accent: #ffffff;
+  --op-accent-soft: color-mix(in srgb, var(--op-surface) 78%, var(--op-accent-fill));
+  --op-accent-text: #94c8ff;
+
+  --op-success: #176b4d;
+  --op-success-soft: color-mix(in srgb, var(--op-surface) 72%, var(--op-success));
+  --op-success-text: #7cddb4;
+  --op-warning: #805600;
+  --op-warning-soft: color-mix(in srgb, var(--op-surface) 72%, var(--op-warning));
+  --op-warning-text: #f2c36d;
+  --op-danger: #d7373f;
+  --op-danger-hover: #c9252d;
+  --op-danger-active: #bb121a;
+  --op-on-danger: #ffffff;
+  --op-shadow-overlay: 0 8px 24px rgb(0 0 0 / 28%);
+  --op-focus-ring: 0 0 0 2px var(--op-canvas), 0 0 0 4px var(--op-accent-text);
+
+  color-scheme: dark;
+  font-family: var(--op-font-sans);
+  font-size: var(--op-font-size);
+  line-height: 1.4;
+  color: var(--op-text);
+  background: var(--op-canvas);
+}
+
+.op-ui[data-op-mode="light"],
+[data-op-ui][data-op-mode="light"] {
+  color-scheme: light;
+  --op-canvas: #e8e8e8;
+  --op-surface: #f8f8f8;
+  --op-control: #ffffff;
+  --op-control-hover: #f0f0f0;
+  --op-control-active: #e5e5e5;
+  --op-well: #eeeeee;
+  --op-overlay: #ffffff;
+  --op-border: #d1d1d1;
+  --op-border-strong: #767676;
+  --op-text: #202020;
+  --op-text-muted: #555555;
+  --op-text-faint: #6a6a6a;
+  --op-accent-text: color-mix(in srgb, var(--op-accent-fill) 82%, black);
+  --op-accent-soft: color-mix(in srgb, var(--op-surface) 88%, var(--op-accent-fill));
+  --op-success: #1a684e;
+  --op-success-soft: color-mix(in srgb, var(--op-surface) 88%, var(--op-success));
+  --op-success-text: #15543f;
+  --op-warning: #805100;
+  --op-warning-soft: color-mix(in srgb, var(--op-surface) 88%, var(--op-warning));
+  --op-warning-text: #704600;
+  --op-danger: #c9252d;
+  --op-danger-hover: #b81f27;
+  --op-danger-active: #a81a22;
+  --op-shadow-overlay: 0 8px 24px rgb(0 0 0 / 14%);
+}
+
+@media (prefers-color-scheme: light) {
+  .op-ui[data-op-mode="auto"],
+  [data-op-ui][data-op-mode="auto"] {
+    color-scheme: light;
+    --op-canvas: #e8e8e8;
+    --op-surface: #f8f8f8;
+    --op-control: #ffffff;
+    --op-control-hover: #f0f0f0;
+    --op-control-active: #e5e5e5;
+    --op-well: #eeeeee;
+    --op-overlay: #ffffff;
+    --op-border: #d1d1d1;
+    --op-border-strong: #767676;
+    --op-text: #202020;
+    --op-text-muted: #555555;
+    --op-text-faint: #6a6a6a;
+    --op-accent-text: color-mix(in srgb, var(--op-accent-fill) 82%, black);
+    --op-accent-soft: color-mix(in srgb, var(--op-surface) 88%, var(--op-accent-fill));
+    --op-success: #1a684e;
+    --op-success-soft: color-mix(in srgb, var(--op-surface) 88%, var(--op-success));
+    --op-success-text: #15543f;
+    --op-warning: #805100;
+    --op-warning-soft: color-mix(in srgb, var(--op-surface) 88%, var(--op-warning));
+    --op-warning-text: #704600;
+    --op-danger: #c9252d;
+    --op-danger-hover: #b81f27;
+    --op-danger-active: #a81a22;
+    --op-shadow-overlay: 0 8px 24px rgb(0 0 0 / 14%);
+  }
+}
+
+/* Product identities: neutral surfaces remain shared; only the accent changes. */
+.op-ui[data-op-accent="core"], [data-op-ui][data-op-accent="core"] {
+  --op-accent-fill: #1473e6;
+  --op-accent-text: #94c8ff;
+}
+.op-ui[data-op-accent="grove"], [data-op-ui][data-op-accent="grove"] {
+  --op-accent-fill: #12805c;
+  --op-accent-text: #7cddb4;
+}
+.op-ui[data-op-accent="stream"], [data-op-ui][data-op-accent="stream"] {
+  --op-accent-fill: #5c5ce0;
+  --op-accent-text: #c0c0ff;
+}
+.op-ui[data-op-accent="muslin"], [data-op-ui][data-op-accent="muslin"] {
+  --op-accent-fill: #b8307a;
+  --op-accent-text: #ffb0d4;
+}
+.op-ui[data-op-accent="openember"], [data-op-ui][data-op-accent="openember"] {
+  --op-accent-fill: #ff7a33;
+  --op-accent-text: #ffb38a;
+}
+.op-ui[data-op-accent="openember"][data-op-mode="light"],
+[data-op-ui][data-op-accent="openember"][data-op-mode="light"] {
+  --op-accent-fill: #bc4c00;
+  --op-accent-text: #953800;
+}
+
+/* Density changes dimensions and spacing, not merely type size. */
+.op-ui[data-op-density="comfortable"], [data-op-ui][data-op-density="comfortable"] {
+  --op-control-height: 32px;
+  --op-control-pad: 12px;
+  --op-gap: 8px;
+  --op-panel-pad: 12px;
+  --op-icon-size: 16px;
+  --op-font-size: 14px;
+  --op-font-small: 12px;
+  --op-tab-height: 34px;
+  --op-section-height: 30px;
+  --op-label-width: 112px;
+}
+.op-ui[data-op-density="compact"], [data-op-ui][data-op-density="compact"] {
+  --op-control-height: 26px;
+  --op-control-pad: 10px;
+  --op-gap: 5px;
+  --op-panel-pad: 8px;
+  --op-icon-size: 14px;
+  --op-font-size: 13px;
+  --op-font-small: 11.5px;
+  --op-tab-height: 28px;
+  --op-section-height: 26px;
+  --op-label-width: 96px;
+}
+.op-ui[data-op-density="dense"], [data-op-ui][data-op-density="dense"] {
+  --op-control-height: 22px;
+  --op-control-pad: 8px;
+  --op-gap: 3px;
+  --op-panel-pad: 6px;
+  --op-icon-size: 13px;
+  --op-font-size: 12px;
+  --op-font-small: 11px;
+  --op-tab-height: 24px;
+  --op-section-height: 22px;
+  --op-label-width: 88px;
+}
