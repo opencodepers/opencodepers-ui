@@ -43,9 +43,10 @@ With a bundler, use the package exports:
 
 ~~~js
 import "@opencodepers/ui-web/styles.css";
-import { mountOpenCodePersUI } from "@opencodepers/ui-web";
+import { mountOpenCodePersUI, syncOpenCodePersMode } from "@opencodepers/ui-web";
 
 const unmount = mountOpenCodePersUI(document);
+const unwatchTheme = syncOpenCodePersMode(document.body);
 ~~~
 
 Call the returned function when removing the mounted application root.
