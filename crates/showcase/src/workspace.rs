@@ -526,7 +526,6 @@ impl Workspace {
             self.rotation = [0.0, 0.0, 0.0];
             self.scale = [1.0, 1.0, 1.0];
         }
-
     }
 
     fn shape(&mut self, ui: &mut egui::Ui) {
