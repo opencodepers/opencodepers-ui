@@ -2352,16 +2352,22 @@ impl Gallery {
             "Accent picker" => {
                 row(ui, "With name", |ui| {
                     ui.add(
-                        AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER])
-                            .label("Accent preview")
-                            .names(true),
+                        AccentPicker::new(
+                            &mut self.accent,
+                            &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER],
+                        )
+                        .label("Accent preview")
+                        .names(true),
                     );
                 });
                 row(ui, "Disabled", |ui| {
                     ui.add_enabled(
                         false,
-                        AccentPicker::new(&mut self.accent.clone(), &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER])
-                            .label("Disabled accent"),
+                        AccentPicker::new(
+                            &mut self.accent.clone(),
+                            &[CORE, GROVE, STREAM, MUSLIN, OPENEMBER],
+                        )
+                        .label("Disabled accent"),
                     );
                 });
             }
