@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 36] = [
+const PAGES: [Page; 37] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -344,6 +344,25 @@ let out = Timeline::new(&mut frame, &mut playing, 1..=120)
 if out.play_toggled { update_playback(); }"#,
     },
     Page {
+        name: "Curve editor",
+        icon: Icon::Sliders,
+        about: "An editable graph for procedural responses, simulation curves and animation values.",
+        keys: &[
+            ("Double-click", "Add a point"),
+            ("Drag", "Move a point"),
+            ("Arrow keys", "Nudge a selected point"),
+            ("Delete", "Remove a point"),
+        ],
+        code: r#"let out = CurveEditor::new(&mut points, &mut selected)
+    .x_range(0.0..=1.0)
+    .y_range(0.0..=1.0)
+    .interpolation(CurveInterpolation::Smooth)
+    .show(ui);
+if out.points_changed {
+    update_procedural_response(&points);
+}"#,
+    },
+    Page {
         name: "Tooltip",
         icon: Icon::Alert,
         about: "Names a control, explains it and shows its shortcut.",
@@ -434,7 +453,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 6),
     ("Inputs", 7),
     ("Selection", 5),
-    ("Layout", 9),
+    ("Layout", 10),
     ("Feedback", 8),
     ("Foundations", 1),
 ];
@@ -485,6 +504,8 @@ pub struct Gallery {
     asset_query: String,
     asset_selected: Option<String>,
     asset_view: AssetView,
+    curve_points: Vec<CurvePoint>,
+    curve_selected: Option<usize>,
 }
 
 impl Default for Gallery {
@@ -534,6 +555,13 @@ impl Default for Gallery {
             asset_query: String::new(),
             asset_selected: Some("oak_mesh".into()),
             asset_view: AssetView::Grid,
+            curve_points: vec![
+                CurvePoint::new(0.0, 0.08),
+                CurvePoint::new(0.28, 0.72),
+                CurvePoint::new(0.62, 0.48),
+                CurvePoint::new(1.0, 0.92),
+            ],
+            curve_selected: Some(1),
         }
     }
 }
@@ -926,6 +954,20 @@ impl Gallery {
                 SectionHeader::new("Trunk").show(ui, |ui| {
                     ui.label("Properties");
                 });
+            }
+            "Curve editor" => {
+                let out = CurveEditor::new(
+                    &mut self.curve_points,
+                    &mut self.curve_selected,
+                )
+                .x_range(0.0..=1.0)
+                .y_range(0.0..=1.0)
+                .interpolation(CurveInterpolation::Smooth)
+                .height(190.0)
+                .show(ui);
+                if out.points_changed {
+                    self.last_command = format!("{} curve points", self.curve_points.len());
+                }
             }
             "Timeline" => {
                 let markers = [
@@ -1592,6 +1634,23 @@ impl Gallery {
                         ui.label("Hidden until opened.");
                     });
                 SectionHeader::new("Fixed heading").fixed().show(ui, |_| {});
+            }
+            "Curve editor" => {
+                for (name, interpolation) in [
+                    ("Linear", CurveInterpolation::Linear),
+                    ("Smooth", CurveInterpolation::Smooth),
+                    ("Step", CurveInterpolation::Step),
+                ] {
+                    row(ui, name, |ui| {
+                        CurveEditor::new(
+                            &mut self.curve_points,
+                            &mut self.curve_selected,
+                        )
+                        .interpolation(interpolation)
+                        .height(112.0)
+                        .show(ui);
+                    });
+                }
             }
             "Timeline" => {
                 row(ui, "Transport state", |ui| {
