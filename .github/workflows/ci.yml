@@ -49,7 +49,9 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - name: Install wasm-bindgen CLI matching Cargo.lock
-        run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
+        run: |
+          VERSION=$(python3 -c 'import tomllib; lock = tomllib.load(open("Cargo.lock", "rb")); print(next(p["version"] for p in lock["package"] if p["name"] == "wasm-bindgen"))')
+          cargo install wasm-bindgen-cli --version "$VERSION" --locked
       - name: Build self-contained browser playground
         run: python3 web/build.py
       - uses: actions/upload-artifact@v4
