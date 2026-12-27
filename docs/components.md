@@ -425,6 +425,46 @@ than nested decorative cards. Click, Enter or Space toggles; Left collapses,
 Right expands. State is remembered per title; use ui.push_id if two
 sections share one title.
 
+### DockSpace
+
+    let mut layout = DockNode::split(
+        DockAxis::Horizontal,
+        0.22,
+        DockNode::stack(vec![
+            EditorTab::new("outliner", "Outliner"),
+            EditorTab::new("assets", "Assets"),
+        ]),
+        DockNode::split(
+            DockAxis::Vertical,
+            0.72,
+            DockNode::stack(vec![EditorTab::new("viewport", "Viewport")]),
+            DockNode::stack(vec![EditorTab::new("timeline", "Timeline")]),
+        ),
+    );
+
+    let result = DockSpace::new(&mut layout)
+        .height(620.0)
+        .min_panel_size(112.0)
+        .show(ui, |panel_key, ui| {
+            draw_editor_panel(panel_key, ui);
+        });
+
+    for panel_key in result.closed_panels {
+        close_editor_panel(&panel_key);
+    }
+
+DockNode is a tree of tabbed DockStack leaves and horizontal/vertical splits.
+Each split stores a ratio; its Splitter handle lets users resize regions.
+Every leaf uses EditorTabBar for switching, closing and reordering panels.
+The add button is app-owned: respond to result.add_clicked by opening your
+editor picker and adding an EditorTab to the desired DockStack. Panel drawing
+is also app-owned and is routed by the stable panel key.
+
+DockSpace returns active panel keys, close requests, reorder/add events and a
+combined egui Response. Store the DockNode tree in workspace preferences to
+restore the layout. The component does not create editors, move tabs between
+stacks, float panels into separate windows, or own panel-specific state.
+
 ### Splitter and Scroll
 
     Splitter::horizontal(&mut width, 120.0..=420.0)
