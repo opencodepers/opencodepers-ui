@@ -52,8 +52,25 @@ to confirmation dialogs for reversible operations.
 - Ctrl+Z undo and Ctrl+Shift+Z redo. Avoid stealing single-letter shortcuts
   while a text field has focus.
 - Show contextual help in the status bar for the item under the pointer.
+- Ctrl+P opens the CommandPalette. Search should match command names,
+  categories, descriptions and stable command keys.
+- Bind keyboard shortcuts and palette entries to the same command registry.
+- Use ToastHost for non-blocking background outcomes; routine success can
+  expire automatically, but errors that need action should remain visible.
 - Put validation feedback beside the field and say how to fix it.
 - Status messages describe what happened: "Exported to exports/oak_01".
+
+
+## Timeline and playback
+
+- A timeline should show the current frame, playback state, frame range and
+  meaningful markers without taking over the workspace.
+- Scrubbing changes the preview frame immediately; the app owns the playback
+  clock, simulation stepping and cache evaluation.
+- Use marker labels for key poses, simulation events, bake boundaries or
+  procedural milestones. Avoid a marker for every sample.
+- Keep the transport controls close to the ruler and make frame entry numeric
+  as well as draggable.
 
 ## Visual restraint
 
