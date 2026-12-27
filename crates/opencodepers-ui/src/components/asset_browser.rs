@@ -40,7 +40,7 @@ pub enum AssetSort {
 }
 
 /// App-owned asset metadata presented by AssetBrowser.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub struct AssetItem<'a> {
     key: &'a str,
     name: &'a str,
