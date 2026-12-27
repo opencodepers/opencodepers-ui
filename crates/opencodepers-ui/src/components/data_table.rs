@@ -15,10 +15,10 @@
 //! DataTable::new(&columns, &rows, &mut selected).show(ui);
 
 use crate::fonts;
-use crate::primitives::{focus_ring, state_fill, subtle_fills};
+use crate::primitives::{focus_ring, state_fill};
 use crate::theme::ThemeExt;
 use crate::tokens::{mix, radius};
-use egui::{Align, Align2, Id, Rect, Response, Role, Sense, Ui, pos2, vec2};
+use egui::{Align, Align2, Rect, Response, Role, Sense, Ui, pos2, vec2};
 
 /// A column definition. Widths are logical points; unspecified columns share
 /// the remaining width evenly.
