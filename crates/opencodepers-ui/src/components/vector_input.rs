@@ -104,6 +104,7 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
         width,
     } = options;
     let before = *value;
+    let mut field_changed = false;
     let m = ui.theme().metrics;
     let width = width
         .unwrap_or(ui.available_width())
@@ -125,11 +126,12 @@ fn add_fields(value: &mut [f64; 3], options: VectorOptions<'_>, ui: &mut Ui) -> 
                 if let Some(default) = default {
                     field = field.default_value(default[index]);
                 }
-                ui.add(field);
+                let field_response = ui.add(field);
+                field_changed |= field_response.changed();
             }
         })
         .response;
-    if *value != before {
+    if *value != before || field_changed {
         response.mark_changed();
     }
     response
