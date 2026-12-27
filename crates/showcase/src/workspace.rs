@@ -285,6 +285,7 @@ impl Workspace {
                     })
                     .collect();
                 TreeView::new(&tree_nodes, &mut selected_key).show(ui);
+                drop(tree_nodes);
 
                 if let Some(key) = selected_key {
                     if let Some(index) = self.nodes.iter().position(|node| node.key == key) {
@@ -309,7 +310,7 @@ impl Workspace {
                 }
                 ui.add_space(m.gap);
                 ui.label(
-                    egui::RichText::new(format!("{} layers  ·  Double-click a name to rename", self.nodes.len()))
+                    egui::RichText::new(format!("{} layers  ·  Select a layer to edit its name", self.nodes.len()))
                         .size(m.font_small)
                         .color(p.text_muted),
                 );
