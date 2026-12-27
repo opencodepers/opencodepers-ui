@@ -40,10 +40,10 @@ high-density creative applications:
 
 | Group | Components |
 |---|---|
-| Actions | Button, IconButton, Toolbar, Splitter, Popover |
+| Actions | Button, IconButton, Toolbar, Splitter |
 | Numeric and text | TextInput, NumberInput, VectorInput, Slider |
 | Selection | Checkbox, Toggle, Radio / RadioGroup, Segmented, Dropdown, Tabs, AccentPicker |
-| Data and panels | ListRow, TreeView, DataTable, SectionHeader, Scroll, Modal, ContextMenu |
+| Data and panels | ListRow, TreeView, DataTable, SectionHeader, Scroll, Modal, ContextMenu, Popover |
 | Appearance | ColorInput |
 | Feedback and status | Badge, ProgressBar, Spinner, Banner, StatusBar, Tooltip |
 
