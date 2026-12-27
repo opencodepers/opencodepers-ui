@@ -138,6 +138,8 @@ impl<'a> TableRow<'a> {
     }
 }
 
+type RowContextMenuCallback<'a> = dyn FnMut(&str, &mut Ui) + 'a;
+
 pub struct DataTable<'a> {
     columns: &'a [TableColumn<'a>],
     rows: &'a [TableRow<'a>],
@@ -146,7 +148,7 @@ pub struct DataTable<'a> {
     row_height: Option<f32>,
     empty_label: &'a str,
     filter: Option<&'a mut String>,
-    row_context_menu: Option<&'a mut dyn FnMut(&str, &mut Ui)>,
+    row_context_menu: Option<&'a mut RowContextMenuCallback<'a>>,
 }
 
 impl<'a> DataTable<'a> {
@@ -310,7 +312,7 @@ impl<'a> DataTable<'a> {
                                 let ascending = sort
                                     .first()
                                     .filter(|(sorted_column, _)| *sorted_column == column_index)
-                                    .map_or(true, |(_, ascending)| !*ascending);
+                                    .is_none_or(|(_, ascending)| !*ascending);
                                 sort.clear();
                                 sort.push((column_index, ascending));
                             }
@@ -687,7 +689,7 @@ mod tests {
         assert!(row.matches_query("english"));
         assert!(row.matches_query("12480"));
         assert!(row.matches_query("ready"));
-        assert!(row.matches_query("yes") == false);
+        assert!(!row.matches_query("yes"));
         assert!(row.matches_query("true"));
         assert!(!row.matches_query("pine"));
     }
