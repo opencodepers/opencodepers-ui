@@ -79,7 +79,7 @@ if let Some(key) = CommandPalette::new(&commands, &mut query, &mut selected)
 Popover::new(&trigger)
     .title("Viewport options")
     .width(260.0)
-    .show(ui, |ui| {
+    .show(|ui| {
         ui.add(Toggle::new(&mut overlays).label("Overlays"));
     });"#,
     },
@@ -238,7 +238,7 @@ if out.stops_changed {
     },
     Page {
         name: "Profiler panel",
-        icon: Icon::Gauge,
+        icon: Icon::Alert,
         about: "A selectable performance dashboard with live metric histories, averages, peaks and warning thresholds.",
         keys: &[
             ("Click a metric", "Inspect its sample history"),
@@ -1142,7 +1142,7 @@ impl Gallery {
                 Popover::new(&trigger)
                     .title("Viewport options")
                     .width(260.0)
-                    .show(ui, |ui| {
+                    .show(|ui| {
                         ui.add(Toggle::new(&mut self.popover_grid).label("Ground grid"));
                         ui.add(Toggle::new(&mut self.popover_gizmo).label("Transform gizmo"));
                     });
