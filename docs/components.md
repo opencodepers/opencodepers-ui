@@ -319,7 +319,9 @@ future extensions.
         TableRow::typed("oak", &oak_cells),
         TableRow::typed("pine", &pine_cells),
     ];
+    let mut query = String::new();
     DataTable::new(&columns, &rows, &mut selected)
+        .filter(&mut query)
         .max_height(260.0)
         .row_height(24.0)
         .empty_label("No scene objects")
@@ -328,8 +330,11 @@ future extensions.
 A sortable, selectable table with row virtualisation. Fixed-width columns use
 .width(points); unspecified columns share remaining width. Mark a column
 .visible(false) to omit it from the current view without altering the row's
-cell data or the order of other cells. Click a header to set the primary sort; Shift-click additional headers to add
-or toggle secondary sort keys. Small rank numbers show sort priority. Typed
+cell data or the order of other cells. .filter(&mut query) adds a search field
+that matches text, displayed numeric values, booleans and badge labels across
+all cells. Click a header to set the primary sort; Shift-click additional
+headers to add or toggle secondary sort keys. Small rank numbers show sort
+priority. Typed
 numbers use their numeric values, booleans sort
 false before true, and text/badge labels sort case-insensitively. Use stable
 unique row keys. Up/Down moves selection while a visible row has keyboard focus.
