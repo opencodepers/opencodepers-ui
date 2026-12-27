@@ -1240,7 +1240,11 @@ impl Gallery {
                         "assets" => {
                             ui.label("ASSET LIBRARY");
                             ui.add(ListRow::new("Oak Bark").icon(Icon::Leaf).detail("Material"));
-                            ui.add(ListRow::new("Leaf Card").icon(Icon::Layers).detail("Geometry"));
+                            ui.add(
+                                ListRow::new("Leaf Card")
+                                    .icon(Icon::Layers)
+                                    .detail("Geometry"),
+                            );
                         }
                         "viewport" => {
                             ui.centered_and_justified(|ui| {
@@ -1299,7 +1303,10 @@ impl Gallery {
                     self.last_command = "Choose an editor to add to this workspace".into();
                 }
                 ui.horizontal(|ui| {
-                    ui.add(Badge::new(format!("{} active editors", result.active_panels.len())));
+                    ui.add(Badge::new(format!(
+                        "{} active editors",
+                        result.active_panels.len()
+                    )));
                     ui.add(Badge::new("Nested split layout").tone(BadgeTone::Accent));
                 });
             }
@@ -2107,7 +2114,9 @@ impl Gallery {
                     ui.add(Badge::new("Resizable panels").tone(BadgeTone::Accent));
                 });
                 row(ui, "App-owned content", |ui| {
-                    ui.label("The layout stores panel IDs; each application draws its own editors.");
+                    ui.label(
+                        "The layout stores panel IDs; each application draws its own editors.",
+                    );
                 });
             }
             "Editor tabs" => {
