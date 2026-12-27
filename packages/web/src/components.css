@@ -682,9 +682,6 @@
   min-height: 0;
   overflow: hidden;
   background-color: var(--op-well);
-  background-image:
-    radial-gradient(circle, color-mix(in srgb, var(--op-text-faint) 30%, transparent) 1px, transparent 1px);
-  background-size: 20px 20px;
   touch-action: none;
 }
 .op-node {
@@ -712,10 +709,10 @@
 .op-node__body { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
 .op-node__port-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 18px; color: var(--op-text-muted); font-size: var(--op-font-small); }
 .op-node__port { width: 9px; height: 9px; flex: none; border: 1px solid var(--op-border-strong); border-radius: 50%; background: var(--op-well); }
-.op-node__port[data-kind="geometry"] { background: #5b9bd5; }
-.op-node__port[data-kind="scalar"] { background: #d4a54c; }
-.op-node__port[data-kind="vector"] { background: #61a477; }
-.op-node__port[data-kind="colour"] { background: #bd6a9b; }
+.op-node__port[data-kind="geometry"] { background: var(--op-node-geometry); }
+.op-node__port[data-kind="scalar"] { background: var(--op-node-scalar); }
+.op-node__port[data-kind="vector"] { background: var(--op-node-vector); }
+.op-node__port[data-kind="colour"] { background: var(--op-node-colour); }
 .op-graph-wire { fill: none; stroke: var(--op-text-faint); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .op-graph-wire[aria-selected="true"] { stroke: var(--op-accent-text); stroke-width: 3; }
 
@@ -757,8 +754,6 @@
   border: 1px solid var(--op-border);
   border-radius: 4px;
   background-color: var(--op-well);
-  background-image: linear-gradient(to right, var(--op-border) 1px, transparent 1px), linear-gradient(to bottom, var(--op-border) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 .op-curve-editor canvas { display: block; width: 100%; height: 100%; }
 
