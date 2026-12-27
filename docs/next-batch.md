@@ -20,7 +20,7 @@ Ordered by what apps still hand-build today:
 
 Then: curve editor, timeline, node-editor primitives.
 
-The reusable TreeView now covers hierarchical outliners, disclosure, focus
-navigation and optional per-row visibility. The showcase uses it in the Grove
-workspace; see [components](components.md#tree-view).
+The reusable TreeView now covers hierarchical outliners, disclosure and
+keyboard focus navigation. The showcase uses it in the Grove workspace and in
+the component browser; see [components](components.md#tree-view).
 
