@@ -13,7 +13,7 @@ struct Page {
     code: &'static str,
 }
 
-const PAGES: [Page; 30] = [
+const PAGES: [Page; 31] = [
     Page {
         name: "Button",
         icon: Icon::Play,
@@ -41,6 +41,19 @@ const PAGES: [Page; 30] = [
     ui.add(MenuItem::new("Rename").shortcut("F2"));
     ui.add(MenuItem::new("Delete").danger());
 });"#,
+    },
+    Page {
+        name: "Popover",
+        icon: Icon::Sliders,
+        about: "A floating panel anchored to its trigger for secondary settings and contextual controls.",
+        keys: &[("Enter, Space", "Open from the trigger"), ("Esc, click outside", "Close")],
+        code: r#"let trigger = ui.add(IconButton::new(Icon::Sliders, "Viewport options"));
+Popover::new(&trigger)
+    .title("Viewport options")
+    .width(260.0)
+    .show(ui, |ui| {
+        ui.add(Toggle::new(&mut overlays).label("Overlays"));
+    });"#,
     },
     Page {
         name: "Toolbar",
@@ -316,7 +329,7 @@ const GROUPS: [(&str, usize); 6] = [
     ("Actions", 4),
     ("Inputs", 6),
     ("Selection", 5),
-    ("Layout", 7),
+    ("Layout", 8),
     ("Feedback", 7),
     ("Foundations", 1),
 ];
@@ -350,6 +363,10 @@ pub struct Gallery {
     vector: [f64; 3],
     color: egui::Color32,
     table_selected: Option<String>,
+    number_mixed: bool,
+    vector_mixed: [bool; 3],
+    popover_grid: bool,
+    popover_gizmo: bool,
 }
 
 impl Default for Gallery {
@@ -382,6 +399,10 @@ impl Default for Gallery {
             vector: [1.25, 0.0, -2.5],
             color: egui::Color32::from_rgb(0x6F, 0x94, 0x55),
             table_selected: Some("oak".into()),
+            number_mixed: true,
+            vector_mixed: [true, true, false],
+            popover_grid: true,
+            popover_gizmo: true,
         }
     }
 }
@@ -607,6 +628,16 @@ impl Gallery {
                 ui.add(Button::primary("Generate").full_width());
                 ui.add(Button::new("Cancel").full_width());
             }
+            "Popover" => {
+                let trigger = ui.add(Button::new("Viewport options").icon(Icon::Sliders));
+                Popover::new(&trigger)
+                    .title("Viewport options")
+                    .width(260.0)
+                    .show(ui, |ui| {
+                        ui.add(Toggle::new(&mut self.popover_grid).label("Ground grid"));
+                        ui.add(Toggle::new(&mut self.popover_gizmo).label("Transform gizmo"));
+                    });
+            }
             "Toolbar" => {
                 Toolbar::new()
                     .group(|ui| {
@@ -635,15 +666,33 @@ impl Gallery {
                 ui.add(TextInput::new(&mut self.text).label("Name"));
                 ui.add(TextInput::search(&mut self.search).hint("Search"));
             }
-            "Number input" => self.stack(ui),
+            "Number input" => {
+                let response = ui.add(
+                    NumberInput::new(&mut self.number)
+                        .inline("Height")
+                        .range(0.0..=20.0)
+                        .step(0.1)
+                        .decimals(2)
+                        .unit("m")
+                        .default_value(2.4)
+                        .mixed_value(self.number_mixed),
+                );
+                if response.changed() {
+                    self.number_mixed = false;
+                }
+            },
             "Vector input" => {
-                ui.add(
+                let response = ui.add(
                     VectorInput::new(&mut self.vector)
                         .label("Location")
                         .unit("m")
                         .step(0.01)
-                        .decimals(3),
+                        .decimals(3)
+                        .mixed_value(self.vector_mixed),
                 );
+                if response.changed() {
+                    self.vector_mixed = [false; 3];
+                }
             }
             "Slider" => {
                 ui.add(
@@ -998,6 +1047,20 @@ impl Gallery {
                 });
             }
             "Number input" => {
+                row(ui, "Mixed selection", |ui| {
+                    let response = ui.add(
+                        NumberInput::new(&mut self.number)
+                            .label("Height")
+                            .unit("m")
+                            .decimals(2)
+                            .default_value(2.4)
+                            .mixed_value(self.number_mixed),
+                    );
+                    if response.changed() {
+                        self.number_mixed = false;
+                    }
+                    primitives::field_message(ui, "An em dash means the selected objects have different values.", false);
+                });
                 row(ui, "Stacked", |ui| {
                     ui.vertical(|ui| self.stack(ui));
                 });
@@ -1021,6 +1084,18 @@ impl Gallery {
                 });
             }
             "Vector input" => {
+                row(ui, "Mixed axes", |ui| {
+                    let response = ui.add(
+                        VectorInput::new(&mut self.vector)
+                            .label("Location")
+                            .unit("m")
+                            .mixed_value(self.vector_mixed),
+                    );
+                    if response.changed() {
+                        self.vector_mixed = [false; 3];
+                    }
+                    primitives::field_message(ui, "Each axis can be mixed independently.", false);
+                });
                 row(ui, "Location", |ui| {
                     ui.add(
                         VectorInput::new(&mut self.vector)
@@ -1381,6 +1456,28 @@ impl Gallery {
                     self.modal_open = true;
                 }
                 self.modal(ui);
+            }
+            "Popover" => {
+                row(ui, "Anchored settings", |ui| {
+                    let trigger = ui.add(IconButton::new(Icon::Sliders, "Quick settings"));
+                    Popover::new(&trigger)
+                        .title("Viewport settings")
+                        .width(280.0)
+                        .show(ui, |ui| {
+                            ui.add(Toggle::new(&mut self.popover_grid).label("Ground grid"));
+                            ui.add(Toggle::new(&mut self.popover_gizmo).label("Transform gizmo"));
+                            ui.separator();
+                            ui.label("Changes apply immediately.");
+                        });
+                });
+                row(ui, "Compact trigger", |ui| {
+                    let trigger = ui.add(Button::subtle("Overlay options"));
+                    Popover::new(&trigger)
+                        .width(220.0)
+                        .show(ui, |ui| {
+                            ui.add(Toggle::new(&mut self.popover_grid).label("Show overlays"));
+                        });
+                });
             }
             "Status bar" => {
                 row(ui, "Workspace", |ui| {
