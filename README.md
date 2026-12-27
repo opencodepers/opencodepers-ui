@@ -35,7 +35,7 @@ Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md)
 
 ## Components
 
-37 components in the current design branch, including controls for
+38 components in the current design branch, including controls for
 high-density creative applications:
 
 | Group | Components |
