@@ -279,7 +279,8 @@ impl<'a> DataTable<'a> {
                 }
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
-                    for (visible_index, column_index) in visible_columns.iter().copied().enumerate() {
+                    for (visible_index, column_index) in visible_columns.iter().copied().enumerate()
+                    {
                         let column = &self.columns[column_index];
                         let rect = ui
                             .allocate_exact_size(
