@@ -63,10 +63,10 @@ Notes:
 | `border_strong` | 0x858585 | 0x767676 |
 | `accent_text` (light mode) | `on_dark` | accent mixed 18 % towards black |
 | `danger` / `danger_hover` / `danger_active` (light mode) | unchanged | 0xC9252D / 0xB81F27 / 0xA81A22 |
-| `on_dark` CORE / GROVE / STREAM / MUSLIN | 0x94C8FF / 0x7CDDB4 / 0xC0C0FF / 0xFFB0D4 | same |
+| `on_dark` CORE / GROVE / STREAM / MUSLIN / OPENEMBER | 0x94C8FF / 0x7CDDB4 / 0xC0C0FF / 0xFFB0D4 / 0xFFB38A | same |
 
-When you add an accent, run the contrast test and add it to the list in
-`theme.rs`.
+When you add an accent, run the contrast test and add it to the preset list
+in `tokens.rs` and the browser parity test.
 
 
 ### Semantic status roles
