@@ -526,18 +526,7 @@ impl Workspace {
             self.rotation = [0.0, 0.0, 0.0];
             self.scale = [1.0, 1.0, 1.0];
         }
-        SectionHeader::new("Transform options").show(ui, |ui| {
-            ui.add(
-                Toggle::new(&mut self.tree.wind)
-                    .label("Inherit wind settings")
-                    .checkbox(),
-            );
-            primitives::field_message(
-                ui,
-                "Transform values use direct numeric entry and drag scrubbing.",
-                false,
-            );
-        });
+
     }
 
     fn shape(&mut self, ui: &mut egui::Ui) {
