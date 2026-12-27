@@ -228,7 +228,7 @@ impl<'a> DataTable<'a> {
         widths
     }
 
-    pub fn show(self, ui: &mut Ui) -> Response {
+    pub fn show(mut self, ui: &mut Ui) -> Response {
         let theme = ui.theme();
         let (palette, metrics) = (theme.palette, theme.metrics);
         let before_selection = (*self.selected).clone();
