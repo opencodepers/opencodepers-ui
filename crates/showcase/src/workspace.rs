@@ -28,6 +28,10 @@ pub struct Workspace {
     species: usize,
     bark: usize,
     lod: usize,
+    location: [f64; 3],
+    rotation: [f64; 3],
+    scale: [f64; 3],
+    leaf_color: Color32,
     preset: String,
     path: String,
     grid: bool,
@@ -67,6 +71,10 @@ impl Default for Workspace {
             species: 0,
             bark: 1,
             lod: 0,
+            location: [0.0, 0.0, 0.0],
+            rotation: [0.0, 0.0, 0.0],
+            scale: [1.0, 1.0, 1.0],
+            leaf_color: Color32::from_rgb(0x6F, 0x94, 0x55),
             preset: "Autumn hedgerow".into(),
             path: "exports/oak_01".into(),
             grid: true,
@@ -135,67 +143,58 @@ impl Workspace {
 
         Panel::top("workspace-toolbar")
             .show_separator_line(false)
-            .frame(
-                egui::Frame::new()
-                    .fill(p.surface)
-                    .stroke(Stroke::new(1.0, p.border))
-                    .inner_margin(egui::Margin::symmetric(10, 3)),
-            )
+            .frame(egui::Frame::new().fill(p.surface).inner_margin(egui::Margin::symmetric(8, 3)))
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(
-                        egui::RichText::new("Forest generator")
-                            .font(fonts::semibold(m.font))
-                            .color(p.text),
-                    );
-                    ui.separator();
-                    ui.label(
-                        egui::RichText::new(format!("{} / {}", self.preset, SPECIES[self.species]))
-                            .font(fonts::regular(m.font_small))
-                            .color(p.text_muted),
-                    );
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui
-                            .add(
-                                Button::primary("Grow tree")
-                                    .icon(Icon::Play)
-                                    .shortcut("Ctrl+G"),
-                            )
-                            .clicked()
-                        {
-                            self.regrow();
-                        }
+                Toolbar::new()
+                    .group(|ui| {
+                        ui.label(
+                            egui::RichText::new("Forest generator")
+                                .font(fonts::semibold(m.font))
+                                .color(p.text),
+                        );
                         ui.separator();
-                        if ui
-                            .add_enabled(self.can_undo(), IconButton::new(Icon::Undo, "Undo"))
-                            .on_hover_text("Undo · Ctrl+Z")
-                            .clicked()
-                        {
-                            self.undo();
-                        }
-                        if ui
-                            .add_enabled(self.can_redo(), IconButton::new(Icon::Redo, "Redo"))
-                            .on_hover_text("Redo · Ctrl+Shift+Z")
-                            .clicked()
-                        {
-                            self.redo();
-                        }
-                        ui.separator();
-                        if ui
-                            .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
-                            .clicked()
-                        {
-                            self.wireframe = !self.wireframe;
-                        }
-                        if ui
-                            .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
-                            .clicked()
-                        {
-                            self.grid = !self.grid;
-                        }
-                        ui.add(Badge::new("Live preview").tone(BadgeTone::Accent));
-                    });
-                });
+                        ui.label(
+                            egui::RichText::new(format!("{} / {}", self.preset, SPECIES[self.species]))
+                                .font(fonts::regular(m.font_small))
+                                .color(p.text_muted),
+                        );
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.add(Badge::new("Live preview").tone(BadgeTone::Success));
+                            if ui
+                                .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
+                                .clicked()
+                            {
+                                self.grid = !self.grid;
+                            }
+                            if ui
+                                .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
+                                .clicked()
+                            {
+                                self.wireframe = !self.wireframe;
+                            }
+                            ui.separator();
+                            if ui
+                                .add_enabled(self.can_redo(), IconButton::new(Icon::Redo, "Redo"))
+                                .clicked()
+                            {
+                                self.redo();
+                            }
+                            if ui
+                                .add_enabled(self.can_undo(), IconButton::new(Icon::Undo, "Undo"))
+                                .clicked()
+                            {
+                                self.undo();
+                            }
+                            ui.separator();
+                            if ui
+                                .add(Button::primary("Grow tree").icon(Icon::Play).shortcut("Ctrl+G"))
+                                .clicked()
+                            {
+                                self.regrow();
+                            }
+                        });
+                    })
+                    .show(ui);
             });
 
         Panel::bottom("timeline")
@@ -450,6 +449,7 @@ impl Workspace {
                     let tabs = [
                         Tab::new("Shape").icon(Icon::Cube),
                         Tab::new("Foliage").icon(Icon::Leaf),
+                        Tab::new("Transform").icon(Icon::Move),
                         Tab::new("Export").icon(Icon::Export),
                     ];
                     ui.add(Tabs::new(&mut self.inspector_tab, &tabs).vertical());
@@ -463,10 +463,56 @@ impl Workspace {
                         match self.inspector_tab {
                             0 => self.shape(ui),
                             1 => self.foliage(ui),
+                            2 => self.transform(ui),
                             _ => self.export(ui),
                         }
                     });
             });
+        });
+    }
+
+    fn transform(&mut self, ui: &mut egui::Ui) {
+        let mut reset = false;
+        SectionHeader::new("Transform")
+            .actions(|ui| {
+                reset = ui.add(IconButton::new(Icon::Undo, "Reset transform")).clicked();
+            })
+            .show(ui, |ui| {
+                ui.add(
+                    VectorInput::new(&mut self.location)
+                        .label("Location")
+                        .unit("m")
+                        .range(-10000.0..=10000.0)
+                        .step(0.01)
+                        .decimals(3)
+                        .default_value([0.0, 0.0, 0.0]),
+                );
+                ui.add(
+                    VectorInput::new(&mut self.rotation)
+                        .label("Rotation")
+                        .unit("°")
+                        .range(-360.0..=360.0)
+                        .step(1.0)
+                        .decimals(1)
+                        .default_value([0.0, 0.0, 0.0]),
+                );
+                ui.add(
+                    VectorInput::new(&mut self.scale)
+                        .label("Scale")
+                        .range(0.001..=1000.0)
+                        .step(0.01)
+                        .decimals(3)
+                        .default_value([1.0, 1.0, 1.0]),
+                );
+            });
+        if reset {
+            self.location = [0.0, 0.0, 0.0];
+            self.rotation = [0.0, 0.0, 0.0];
+            self.scale = [1.0, 1.0, 1.0];
+        }
+        SectionHeader::new("Transform options").show(ui, |ui| {
+            ui.add(Toggle::new(&mut self.tree.wind).label("Inherit wind settings").checkbox());
+            primitives::field_message(ui, "Transform values use direct numeric entry and drag scrubbing.", false);
         });
     }
 
@@ -607,6 +653,9 @@ impl Workspace {
                 });
             });
         });
+        SectionHeader::new("Colour").show(ui, |ui| {
+            ui.add(ColorInput::new(&mut self.leaf_color).label("Leaf colour"));
+        });
         SectionHeader::new("Level of detail").show(ui, |ui| {
             property_row(ui, "Active LOD", |ui| {
                 ui.add(Dropdown::new(
@@ -669,7 +718,7 @@ impl Workspace {
             }
             painter.hline(rect.x_range(), base, Stroke::new(1.0, p.border_strong));
         }
-        let green = Color32::from_rgb(0x6F, 0x94, 0x55);
+        let green = self.leaf_color;
         let look = Look {
             bark: mix(p.text_muted, Color32::from_rgb(0x7A, 0x5C, 0x46), 0.7),
             leaf: [
