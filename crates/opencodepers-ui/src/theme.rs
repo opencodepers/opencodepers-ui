@@ -74,6 +74,8 @@ impl Theme {
         style.interaction.selectable_labels = false;
         // Solid, slim scroll bars in the palette's own colours.
         style.spacing.scroll.floating = false;
+        // egui paints solid handles in the text colour, which glares on dark.
+        style.spacing.scroll.foreground_color = false;
         style.spacing.scroll.bar_width = (m.icon * 0.55).clamp(6.0, 10.0);
         style.spacing.scroll.handle_min_length = 24.0;
         style.spacing.scroll.bar_inner_margin = 2.0;

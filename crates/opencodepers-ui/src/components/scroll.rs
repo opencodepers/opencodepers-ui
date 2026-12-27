@@ -29,7 +29,10 @@ pub struct Scroll {
 impl Scroll {
     /// Scroll up and down only.
     pub fn vertical() -> Self {
-        Self::both().with_vertical(false)
+        Self {
+            horizontal: false,
+            ..Self::both()
+        }
     }
     /// Scroll in both directions.
     pub fn both() -> Self {

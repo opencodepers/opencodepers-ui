@@ -2141,7 +2141,7 @@ dependencies = [
 
 [[package]]
 name = "opencodepers-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "egui",
 ]
@@ -2701,7 +2701,7 @@ dependencies = [
 
 [[package]]
 name = "showcase"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "opencodepers-ui",

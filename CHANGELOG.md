@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The showcase components page is now a browser: a grouped sidebar, one
+  component per page with its variants, the three densities, controls and code.
+- Scroll bar handles use the control colour instead of the text colour.
+
+### Fixed
+
+- `Scroll::vertical()` scrolled sideways instead of down.
+
 ## 0.2.0 — 2026-12-26
 
 The kit grows from 10 to 23 components, and every built-in accent now meets

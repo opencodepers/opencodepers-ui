@@ -297,3 +297,29 @@ fn accent_picker_chooses_and_steps_with_arrows() {
     h.run_steps(3);
     assert_eq!(h.state().accent, 3);
 }
+
+#[test]
+fn vertical_scroll_area_scrolls_down_not_sideways() {
+    use std::cell::Cell;
+    let seen = Cell::new((0.0_f32, 0.0_f32));
+    let ctx = egui::Context::default();
+    install(&ctx, &Theme::new(CORE, Mode::Dark, Density::Compact));
+    for _ in 0..3 {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let out = Scroll::vertical()
+                .max_height(80.0)
+                .scroll_offset(vec2(0.0, 40.0))
+                .show(ui, |ui| {
+                    for i in 0..30 {
+                        ui.label(format!("Row {i}"));
+                    }
+                });
+            seen.set((out.state.unclamped_offset().y, out.inner_rect.height()));
+        });
+        // Nothing is painted, so the font texture upload is dropped on purpose.
+        out.textures_delta.clear();
+    }
+    let (offset, height) = seen.get();
+    assert!(offset > 0.0, "did not scroll down: {offset}");
+    assert!(height <= 80.0, "max height ignored: {height}");
+}

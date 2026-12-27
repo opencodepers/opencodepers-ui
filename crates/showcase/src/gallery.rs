@@ -1,17 +1,257 @@
-//! Every component and state, shown at all three densities side by side.
+//! Component browser: pick one on the left, see its variants, the three
+//! densities, its controls and the code.
 
-use eframe::egui;
+use eframe::egui::{self, Align, Layout, Panel, Sense, vec2};
+use opencodepers_ui::primitives::{self, Join};
 use opencodepers_ui::*;
 
-struct Column {
+struct Page {
+    name: &'static str,
+    icon: Icon,
+    about: &'static str,
+    keys: &'static [(&'static str, &'static str)],
+    code: &'static str,
+}
+
+const PAGES: [Page; 24] = [
+    Page {
+        name: "Button",
+        icon: Icon::Play,
+        about: "Runs a command. Use one primary button per view.",
+        keys: &[("Enter, Space", "Press")],
+        code: "ui.add(Button::primary(\"Grow tree\").shortcut(\"Ctrl+G\"));\nui.add(Button::destructive(\"Delete\").icon(Icon::Trash));",
+    },
+    Page {
+        name: "Icon button",
+        icon: Icon::Settings,
+        about: "A compact command or toggle. The label becomes its tooltip.",
+        keys: &[("Enter, Space", "Press")],
+        code: "ui.add(IconButton::new(Icon::Grid, \"Ground grid\").selected(grid));",
+    },
+    Page {
+        name: "Context menu",
+        icon: Icon::Sliders,
+        about: "Commands for the thing you right-click.",
+        keys: &[
+            ("Right-click", "Open"),
+            ("Enter, Space", "Run a focused item"),
+            ("Esc", "Close"),
+        ],
+        code: r#"ContextMenu::new(&row).show(|ui| {
+    ui.add(MenuItem::new("Rename").shortcut("F2"));
+    ui.add(MenuItem::new("Delete").danger());
+});"#,
+    },
+    Page {
+        name: "Text input",
+        icon: Icon::Cursor,
+        about: "Standard, searchable and rename-in-place fields.",
+        keys: &[
+            ("Esc", "Clear a search, or cancel a rename"),
+            ("F2, double-click", "Rename"),
+            ("Enter", "Commit"),
+        ],
+        code: "ui.add(TextInput::search(&mut query).hint(\"Search assets\"));\nui.add(TextInput::editable(&mut name));",
+    },
+    Page {
+        name: "Number input",
+        icon: Icon::Sliders,
+        about: "Drag to change, click to type. Fields can be joined into a stack.",
+        keys: &[
+            ("Drag", "Change"),
+            ("Shift / Ctrl + drag", "Precise / snap"),
+            ("Esc, right-click", "Cancel a drag"),
+            ("Backspace", "Reset"),
+        ],
+        code: "ui.add(NumberInput::new(&mut height).inline(\"Height\")\n    .range(0.0..=20.0).step(0.1).decimals(2).unit(\"m\"));",
+    },
+    Page {
+        name: "Slider",
+        icon: Icon::Sliders,
+        about: "A bounded value field with a fill that shows where you are.",
+        keys: &[
+            ("Drag", "Change"),
+            ("Arrows, Page keys", "Step"),
+            ("Home, End", "Range ends"),
+            ("Backspace", "Reset"),
+        ],
+        code: "ui.add(Slider::new(&mut spread, 0.0..=90.0).inline(\"Spread\").unit(\"\u{b0}\"));",
+    },
+    Page {
+        name: "Dropdown",
+        icon: Icon::ChevronDown,
+        about: "One choice from a list, with optional search.",
+        keys: &[
+            ("Enter, Down", "Open"),
+            ("Up, Down", "Move"),
+            ("Enter", "Choose"),
+            ("Esc", "Close"),
+        ],
+        code: "ui.add(Dropdown::new(\"noise\", &mut index, &options).searchable());",
+    },
+    Page {
+        name: "Toggle",
+        icon: Icon::Check,
+        about: "On or off. Use the checkbox form inside property panels.",
+        keys: &[("Space, Enter", "Flip")],
+        code: "ui.add(Toggle::new(&mut wind).label(\"Animate\").checkbox());",
+    },
+    Page {
+        name: "Checkbox",
+        icon: Icon::Check,
+        about: "A setting that is on or off, applied with the rest of a form.",
+        keys: &[("Space, Enter", "Flip")],
+        code: r#"ui.add(Checkbox::new(&mut snap).label("Snap to grid"));"#,
+    },
+    Page {
+        name: "Radio group",
+        icon: Icon::Check,
+        about: "One choice from a small set, with every option visible.",
+        keys: &[("Arrows", "Move and wrap"), ("Space, Enter", "Select")],
+        code: r#"ui.add(RadioGroup::new(&mut quality, &["Draft", "Final"]).label("Quality"));"#,
+    },
+    Page {
+        name: "Segmented",
+        icon: Icon::Grid,
+        about: "Two to five exclusive options in one bar.",
+        keys: &[("Left, Right", "Move"), ("Home, End", "First, last")],
+        code: r#"ui.add(Segmented::new(&mut view, &[Segment::new("List"), Segment::new("Grid")]).label("View"));"#,
+    },
+    Page {
+        name: "Accent picker",
+        icon: Icon::Leaf,
+        about: "Swatches for the accent presets of each app.",
+        keys: &[("Arrows", "Move"), ("Home, End", "First, last")],
+        code: r#"ui.add(AccentPicker::new(&mut index, &[CORE, GROVE, STREAM, MUSLIN]).names(true));"#,
+    },
+    Page {
+        name: "Tabs",
+        icon: Icon::Layers,
+        about: "Switches views. Horizontal, or an icon column for properties.",
+        keys: &[
+            ("Left, Right", "Move"),
+            ("Up, Down", "Move in a column"),
+            ("Home, End", "First, last"),
+        ],
+        code: "ui.add(Tabs::new(&mut tab, &[Tab::new(\"Shape\"), Tab::new(\"Export\")]));",
+    },
+    Page {
+        name: "Section header",
+        icon: Icon::ChevronRight,
+        about: "Groups properties into collapsible boxes.",
+        keys: &[
+            ("Enter, Space", "Open or close"),
+            ("Left, Right", "Close, open"),
+        ],
+        code: "SectionHeader::new(\"Trunk\").show(ui, |ui| { /* properties */ });",
+    },
+    Page {
+        name: "List row",
+        icon: Icon::Layers,
+        about: "A selectable row for outliners and simple tables.",
+        keys: &[("Enter, Space", "Select")],
+        code: r#"ui.add(ListRow::new("Trunk").icon(Icon::Cube).detail("12 branches").selected(on));"#,
+    },
+    Page {
+        name: "Scroll area",
+        icon: Icon::ChevronDown,
+        about: "A scroll area with a slim bar and an optional frame.",
+        keys: &[("Wheel, drag bar", "Scroll")],
+        code: r#"Scroll::vertical().id_salt("outliner").max_height(180.0).framed(true)
+    .show(ui, |ui| { /* rows */ });"#,
+    },
+    Page {
+        name: "Splitter",
+        icon: Icon::Grid,
+        about: "Two panes with a handle that resizes them.",
+        keys: &[
+            ("Drag", "Resize"),
+            ("Arrows", "Move 8 points (Shift: 2)"),
+            ("Home, double-click", "Reset"),
+        ],
+        code: r#"Splitter::horizontal(&mut width, 120.0..=420.0)
+    .show(ui, |ui| { /* left */ }, |ui| { /* right */ });"#,
+    },
+    Page {
+        name: "Tooltip",
+        icon: Icon::Alert,
+        about: "Names a control, explains it and shows its shortcut.",
+        keys: &[("Hover or focus", "Show")],
+        code: "ui.add(button).tooltip_keys(\"Duplicate\", \"Ctrl+D\");",
+    },
+    Page {
+        name: "Badge",
+        icon: Icon::Alert,
+        about: "A read-only status, count or version label.",
+        keys: &[],
+        code: r#"ui.add(Badge::new("Saved").tone(BadgeTone::Accent).icon(Icon::Check));"#,
+    },
+    Page {
+        name: "Progress bar",
+        icon: Icon::Export,
+        about: "How far along a task with a known length is.",
+        keys: &[],
+        code: r#"ui.add(ProgressBar::new(done).label("Exporting mesh").show_value(true));"#,
+    },
+    Page {
+        name: "Spinner",
+        icon: Icon::Redo,
+        about: "Work of unknown length. Still when reduced motion is set.",
+        keys: &[],
+        code: r#"ui.add(Spinner::new().label("Baking simulation"));"#,
+    },
+    Page {
+        name: "Banner",
+        icon: Icon::Alert,
+        about: "A status, tip or error shown inline, with an optional action.",
+        keys: &[],
+        code: r#"let out = Banner::new("Mesh exported to exports/oak_01")
+    .tone(BannerTone::Accent)
+    .action("Show in folder")
+    .dismissible(true)
+    .show(ui);"#,
+    },
+    Page {
+        name: "Modal",
+        icon: Icon::Cube,
+        about: "A dialog over a dimmed backdrop. The app owns the open flag.",
+        keys: &[("Esc, click outside", "Close")],
+        code: r#"let out = Modal::new("Rename layer").show(ui.ctx(), |ui| {
+    ui.add(TextInput::new(&mut name).label("Name"));
+});
+if out.should_close { open = false; }"#,
+    },
+    Page {
+        name: "Typography",
+        icon: Icon::Cursor,
+        about: "Source Sans 3 for the interface, Source Code Pro for code. Pick a role, not a size.",
+        keys: &[],
+        code: "RichText::new(\"Trunk\").font(ui.theme().font(TextRole::Title));",
+    },
+];
+
+/// Sidebar headings, each with how many of `PAGES` it covers.
+const GROUPS: [(&str, usize); 6] = [
+    ("Actions", 3),
+    ("Inputs", 4),
+    ("Selection", 5),
+    ("Layout", 5),
+    ("Feedback", 6),
+    ("Foundations", 1),
+];
+
+pub struct Gallery {
+    page: usize,
     text: String,
     search: String,
     name: String,
     number: f64,
+    other: f64,
     slider: f64,
     on: bool,
     choice: usize,
     tab: usize,
+    side: usize,
     checked: bool,
     radio: usize,
     segment: usize,
@@ -19,21 +259,28 @@ struct Column {
     split: f32,
     row: usize,
     progress: f32,
-    menu_action: u32,
+    last_action: Option<&'static str>,
     modal_open: bool,
+    layer: String,
+    banner_open: bool,
+    /// Jump the page to this scroll offset, for screenshots and deep links.
+    pub scroll: Option<egui::Vec2>,
 }
 
-impl Default for Column {
+impl Default for Gallery {
     fn default() -> Self {
         Self {
+            page: 0,
             text: "oak_bark".into(),
             search: String::new(),
-            name: "Rename me".into(),
+            name: "Double-click to rename".into(),
             number: 2.4,
+            other: 0.32,
             slider: 0.6,
             on: true,
             choice: 0,
             tab: 0,
+            side: 0,
             checked: true,
             radio: 1,
             segment: 0,
@@ -41,439 +288,817 @@ impl Default for Column {
             split: 180.0,
             row: 0,
             progress: 0.62,
-            menu_action: 0,
+            last_action: None,
             modal_open: false,
+            layer: "Primary branches".into(),
+            banner_open: true,
+            scroll: None,
         }
     }
 }
 
-#[derive(Default)]
-pub struct Gallery {
-    columns: [Column; 3],
-    /// Jump the gallery to this scroll offset, for screenshots and deep links.
-    pub scroll: Option<egui::Vec2>,
+/// A labelled row of examples.
+fn row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
+    let t = ui.theme();
+    ui.horizontal(|ui| {
+        ui.allocate_ui_with_layout(
+            vec2(t.metrics.label_col, t.metrics.control),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                ui.set_min_width(t.metrics.label_col);
+                ui.label(egui::RichText::new(label).color(t.palette.text_muted));
+            },
+        );
+        ui.vertical(|ui| {
+            ui.set_max_width(ui.available_width().min(320.0));
+            ui.horizontal_wrapped(add);
+        });
+    });
 }
 
-fn caption(ui: &mut egui::Ui, text: &str) {
+/// One line of the controls table.
+fn row_keys(ui: &mut egui::Ui, keys: &str, action: &str) {
     let t = ui.theme();
-    ui.add_space(8.0);
-    ui.label(
-        egui::RichText::new(text)
-            .font(fonts::medium(t.metrics.font_small))
-            .color(t.palette.text_muted),
-    );
+    ui.horizontal(|ui| {
+        ui.allocate_ui_with_layout(
+            vec2(160.0, t.metrics.control * 0.8),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                ui.set_min_width(160.0);
+                opencodepers_ui::components::tooltip::keycap(ui, keys);
+            },
+        );
+        ui.label(egui::RichText::new(action).color(t.palette.text));
+    });
+}
+
+fn card(ui: &mut egui::Ui, title: &str, add: impl FnOnce(&mut egui::Ui)) {
+    SectionHeader::new(title).fixed().show(ui, add);
+    ui.add_space(6.0);
 }
 
 impl Gallery {
+    /// Open a component page by its sidebar name.
+    pub fn select(&mut self, name: &str) {
+        if let Some(i) = PAGES.iter().position(|p| p.name == name) {
+            self.page = i;
+        }
+    }
+
     pub fn show(&mut self, ui: &mut egui::Ui) {
-        let base = ui.theme();
-        egui::CentralPanel::default()
-            .frame(
-                egui::Frame::new()
-                    .fill(base.palette.surface)
-                    .inner_margin(egui::Margin::same(16)),
-            )
+        let theme = ui.theme();
+        let p = theme.palette;
+        let area = egui::Frame::new()
+            .fill(p.surface)
+            .outer_margin(egui::Margin::same(1))
+            .corner_radius(4);
+        Panel::left("components")
+            .resizable(false)
+            .exact_size(theme.metrics.label_col * 1.8)
+            .show_separator_line(false)
+            .frame(area.inner_margin(egui::Margin::same(6)))
             .show(ui, |ui| {
-                let mut scroll = Scroll::both()
-                    .id_salt("gallery")
-                    .auto_shrink([false, false]);
-                if let Some(offset) = self.scroll {
-                    scroll = scroll.scroll_offset(offset);
-                }
-                scroll.show(ui, |ui| {
-                    ui.horizontal_top(|ui| {
-                        ui.spacing_mut().item_spacing.x = 28.0;
-                        for (i, (column, density)) in
-                            self.columns.iter_mut().zip(Density::ALL).enumerate()
-                        {
-                            ui.push_id(i, |ui| {
-                                ui.vertical(|ui| {
-                                    ui.set_width(380.0);
-                                    theme::scope(ui, base.with_density(density), |ui| {
-                                        column.show(ui, density)
-                                    });
-                                });
-                            });
-                        }
+                egui::ScrollArea::vertical()
+                    .id_salt("component-list")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| self.nav(ui));
+            });
+        egui::CentralPanel::default().frame(area).show(ui, |ui| {
+            let mut scroll = egui::ScrollArea::vertical()
+                .auto_shrink([false, false])
+                .id_salt(self.page);
+            if let Some(offset) = self.scroll {
+                scroll = scroll.scroll_offset(offset);
+            }
+            scroll.show(ui, |ui| {
+                let width = (ui.available_width() - 32.0).min(720.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(16.0);
+                    ui.vertical(|ui| {
+                        ui.set_width(width);
+                        self.content(ui);
                     });
                 });
             });
+        });
     }
-}
 
-impl Column {
-    fn show(&mut self, ui: &mut egui::Ui, density: Density) {
-        let p = ui.theme().palette;
+    fn nav(&mut self, ui: &mut egui::Ui) {
+        let theme = ui.theme();
+        let (p, m) = (theme.palette, theme.metrics);
+        ui.spacing_mut().item_spacing.y = 1.0;
+        let mut heading_at = 0;
+        let mut groups = GROUPS.iter();
+        for (i, page) in PAGES.iter().enumerate() {
+            if i == heading_at
+                && let Some((title, count)) = groups.next()
+            {
+                heading_at += count;
+                if i > 0 {
+                    ui.add_space(m.gap * 2.0);
+                }
+                ui.label(
+                    egui::RichText::new(*title)
+                        .font(theme.font(TextRole::Detail))
+                        .color(p.text_muted),
+                );
+            }
+            let (rect, response) =
+                ui.allocate_exact_size(vec2(ui.available_width(), m.control), Sense::click());
+            let on = self.page == i;
+            response
+                .widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, page.name));
+            if response.clicked() {
+                self.page = i;
+            }
+            if on {
+                ui.painter().rect_filled(rect, 4, p.accent_soft);
+            } else if response.hovered() {
+                ui.painter().rect_filled(rect, 4, p.control_hover);
+            }
+            let x = rect.left() + m.pad;
+            page.icon.paint(
+                ui.painter(),
+                egui::pos2(x + m.icon / 2.0, rect.center().y),
+                m.icon,
+                p.text_muted,
+            );
+            ui.painter().text(
+                egui::pos2(x + m.icon + m.pad, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                page.name,
+                theme.font(TextRole::Body),
+                p.text,
+            );
+            primitives::focus_ring(ui, &response, rect);
+        }
+    }
+
+    fn content(&mut self, ui: &mut egui::Ui) {
+        let theme = ui.theme();
+        let p = theme.palette;
+        let page = &PAGES[self.page];
+        ui.add_space(14.0);
         ui.label(
-            egui::RichText::new(density.label())
-                .font(fonts::semibold(16.0))
+            egui::RichText::new(page.name)
+                .font(theme.font(TextRole::Heading))
                 .color(p.text),
         );
+        ui.label(egui::RichText::new(page.about).color(p.text_muted));
+        ui.add_space(12.0);
 
-        caption(ui, "Type scale");
-        for role in TextRole::ALL {
-            let font = ui.theme().font(role);
-            ui.label(
-                egui::RichText::new(format!("{role:?}: Grow 1,204 leaves"))
-                    .font(font)
-                    .color(p.text),
-            );
+        card(ui, "Variants and states", |ui| {
+            ui.spacing_mut().item_spacing.y = 8.0;
+            self.variants(ui);
+        });
+
+        // A dialog and typography have nothing to compare side by side.
+        if !matches!(page.name, "Modal" | "Typography") {
+            card(ui, "Density", |ui| {
+                ui.columns(3, |columns| {
+                    for (column, density) in columns.iter_mut().zip(Density::ALL) {
+                        egui::Frame::new()
+                            .fill(p.surface)
+                            .corner_radius(4)
+                            .inner_margin(egui::Margin::same(10))
+                            .show(column, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.set_min_height(92.0);
+                                ui.label(
+                                    egui::RichText::new(density.label())
+                                        .font(theme.font(TextRole::Detail))
+                                        .color(p.text_muted),
+                                );
+                                ui.add_space(6.0);
+                                ui.push_id(density.label(), |ui| {
+                                    theme::scope(ui, theme.with_density(density), |ui| {
+                                        self.sample(ui)
+                                    });
+                                });
+                            });
+                    }
+                });
+            });
         }
 
-        caption(ui, "Button");
-        ui.horizontal_wrapped(|ui| {
-            ui.add(Button::primary("Primary"));
-            ui.add(Button::new("Secondary"));
-            ui.add(Button::subtle("Subtle"));
-            ui.add(Button::destructive("Delete"));
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.add(Button::new("With icon").icon(Icon::Plus));
-            ui.add_enabled(false, Button::primary("Disabled"));
-            ui.add_enabled(false, Button::new("Disabled"));
-        });
-
-        caption(ui, "Icon button");
-        ui.horizontal_wrapped(|ui| {
-            ui.add(IconButton::new(Icon::Settings, "Subtle"));
-            ui.add(IconButton::new(Icon::Plus, "Secondary").variant(ButtonVariant::Secondary));
-            ui.add(IconButton::new(Icon::Play, "Primary").variant(ButtonVariant::Primary));
-            ui.add(IconButton::new(Icon::Trash, "Destructive").variant(ButtonVariant::Destructive));
-            ui.add(
-                IconButton::new(Icon::Lock, "Selected")
-                    .selected(true)
-                    .shortcut("L"),
-            );
-            ui.add_enabled(false, IconButton::new(Icon::Eye, "Disabled"));
-        });
-
-        caption(
-            ui,
-            "Text input: standard, search, editable, error, disabled",
-        );
-        ui.add(TextInput::new(&mut self.text).label("Standard"));
-        ui.add(TextInput::search(&mut self.search).hint("Search assets"));
-        ui.add(TextInput::editable(&mut self.name).label("Editable"));
-        let mut bad = String::from("bad name?");
-        ui.add(TextInput::new(&mut bad).error(true).label("Error"));
-        let mut off = String::from("Disabled");
-        ui.add_enabled(false, TextInput::new(&mut off).label("Disabled"));
-
-        caption(ui, "Number input");
-        ui.add(
-            NumberInput::new(&mut self.number)
-                .range(0.0..=10.0)
-                .step(0.1)
-                .decimals(3)
-                .unit("m"),
-        );
-        ui.add_enabled(
-            false,
-            NumberInput::new(&mut self.number.clone())
-                .decimals(1)
-                .unit("m"),
-        );
-
-        caption(ui, "Slider");
-        ui.add(
-            Slider::new(&mut self.slider, 0.0..=1.0)
-                .step(0.01)
-                .decimals(2),
-        );
-        ui.add(
-            Slider::new(&mut self.slider, 0.0..=1.0)
-                .step(0.01)
-                .decimals(2)
-                .inline("With default")
-                .default_value(0.5),
-        );
-        ui.add_enabled(
-            false,
-            Slider::new(&mut self.slider.clone(), 0.0..=1.0)
-                .inline("Disabled")
-                .decimals(2),
-        );
-
-        caption(ui, "Toggle");
-        ui.horizontal(|ui| {
-            ui.add(Toggle::new(&mut self.on).label("Enabled"));
-            ui.add_enabled(false, Toggle::new(&mut true.clone()).label("Disabled"));
-        });
-
-        caption(ui, "Checkbox: standard, disabled");
-        ui.horizontal_wrapped(|ui| {
-            ui.add(Checkbox::new(&mut self.checked).label("Snap to grid"));
-            ui.add(Checkbox::new(&mut self.on).label("Cast shadows"));
-            ui.add_enabled(false, Checkbox::new(&mut true.clone()).label("Locked"));
-        });
-
-        caption(ui, "Radio group: column, row, disabled");
-        ui.add(RadioGroup::new(&mut self.radio, &["Draft", "Final", "Archive"]).label("Quality"));
-        ui.add(
-            RadioGroup::new(&mut self.radio, &["Meters", "Feet"])
-                .horizontal()
-                .label("Units"),
-        );
-        ui.add_enabled(
-            false,
-            RadioGroup::new(&mut self.radio.clone(), &["Auto", "Manual"]).label("Disabled units"),
-        );
-
-        caption(ui, "Segmented control");
-        ui.add(
-            Segmented::new(
-                &mut self.segment,
-                &[
-                    Segment::new("List").icon(Icon::Grid),
-                    Segment::new("Grid"),
-                    Segment::new("Tree").enabled(false),
-                ],
-            )
-            .label("View"),
-        );
-        ui.add_enabled(
-            false,
-            Segmented::new(
-                &mut self.segment.clone(),
-                &[Segment::new("On"), Segment::new("Off")],
-            )
-            .label("Disabled view"),
-        );
-
-        caption(ui, "Badges");
-        ui.horizontal_wrapped(|ui| {
-            ui.add(Badge::new("v0.2.0"));
-            ui.add(
-                Badge::new("Saved")
-                    .tone(BadgeTone::Accent)
-                    .icon(Icon::Check),
-            );
-            ui.add(
-                Badge::new("2 errors")
-                    .tone(BadgeTone::Danger)
-                    .icon(Icon::Alert),
-            );
-            ui.add_enabled(false, Badge::new("Disabled"));
-        });
-
-        caption(ui, "Progress bar: labelled, plain, disabled");
-        ui.add(
-            ProgressBar::new(self.progress)
-                .label("Exporting mesh")
-                .show_value(true),
-        );
-        ui.add(ProgressBar::new(0.3).width(160.0));
-        ui.add_enabled(false, ProgressBar::new(0.55).show_value(true));
-
-        caption(ui, "Spinner: with label, small, disabled");
-        ui.horizontal_wrapped(|ui| {
-            ui.add(Spinner::new().label("Baking simulation"));
-            ui.add(Spinner::new().size(14.0));
-            ui.add_enabled(false, Spinner::new().label("Stopped"));
-        });
-
-        caption(ui, "Banner: neutral, accent, danger");
-        Banner::new("Mesh exported to exports/oak_01")
-            .title("Export complete")
-            .tone(BannerTone::Accent)
-            .action("Show in folder")
-            .dismissible(true)
-            .show(ui);
-        ui.add_space(4.0);
-        Banner::new("Bark texture is wider than 4K and will be downscaled.")
-            .tone(BannerTone::Neutral)
-            .icon(Icon::Alert)
-            .show(ui);
-        ui.add_space(4.0);
-        Banner::new("Could not write exports/oak_01: disk is full.")
-            .title("Export failed")
-            .tone(BannerTone::Danger)
-            .dismissible(true)
-            .show(ui);
-
-        caption(ui, "Modal dialog");
-        if ui
-            .add(Button::new("Rename layer...").icon(Icon::Cursor))
-            .clicked()
-        {
-            self.modal_open = true;
+        if !page.keys.is_empty() {
+            card(ui, "Mouse and keyboard", |ui| {
+                for (keys, action) in page.keys {
+                    row_keys(ui, keys, action);
+                }
+            });
         }
-        self.show_modal(ui, id_for_modal(density));
 
-        caption(ui, "Context menu (right-click the row)");
-        let row = ui.add(
+        card(ui, "Code", |ui| {
+            egui::Frame::new()
+                .fill(p.well)
+                .corner_radius(4)
+                .inner_margin(egui::Margin::same(10))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(page.code)
+                                .font(theme.font(TextRole::Code))
+                                .color(p.text),
+                        )
+                        .selectable(true)
+                        .wrap(),
+                    );
+                });
+        });
+        ui.add_space(12.0);
+    }
+
+    /// The one example repeated at each density.
+    fn sample(&mut self, ui: &mut egui::Ui) {
+        let options = ["Perlin", "Simplex", "Worley"];
+        match PAGES[self.page].name {
+            "Button" => {
+                ui.add(Button::primary("Grow tree").full_width());
+                ui.add(Button::new("Cancel").full_width());
+            }
+            "Icon button" => {
+                ui.horizontal(|ui| {
+                    ui.add(IconButton::new(Icon::Grid, "Grid").selected(true));
+                    ui.add(IconButton::new(Icon::Cube, "Wireframe"));
+                    ui.add(
+                        IconButton::new(Icon::Trash, "Delete").variant(ButtonVariant::Destructive),
+                    );
+                });
+            }
+            "Text input" => {
+                ui.add(TextInput::new(&mut self.text).label("Name"));
+                ui.add(TextInput::search(&mut self.search).hint("Search"));
+            }
+            "Number input" => self.stack(ui),
+            "Slider" => {
+                ui.add(
+                    Slider::new(&mut self.slider, 0.0..=1.0)
+                        .inline("Density")
+                        .step(0.01)
+                        .decimals(2),
+                );
+            }
+            "Toggle" => {
+                ui.add(Toggle::new(&mut self.on).label("Animate"));
+            }
+            "Dropdown" => {
+                ui.add(Dropdown::new("sample", &mut self.choice, &options).label("Noise"));
+            }
+            "Tabs" => {
+                ui.add(Tabs::new(
+                    &mut self.tab,
+                    &[Tab::new("Shape"), Tab::new("Leaf")],
+                ));
+            }
+            "Section header" => {
+                SectionHeader::new("Trunk").show(ui, |ui| {
+                    ui.label("Properties");
+                });
+            }
+            "Tooltip" => {
+                ui.add(Button::new("Hover me").full_width())
+                    .tooltip_keys("Duplicate", "Ctrl+D");
+            }
+            "Checkbox" => {
+                ui.add(Checkbox::new(&mut self.checked).label("Snap to grid"));
+                ui.add(Checkbox::new(&mut self.on).label("Cast shadows"));
+            }
+            "Radio group" => {
+                ui.add(RadioGroup::new(&mut self.radio, &["Draft", "Final"]).label("Quality"));
+            }
+            "Segmented" => {
+                ui.add(
+                    Segmented::new(
+                        &mut self.segment,
+                        &[Segment::new("List"), Segment::new("Grid")],
+                    )
+                    .label("View"),
+                );
+            }
+            "Accent picker" => {
+                ui.add(
+                    AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN])
+                        .label("Accent"),
+                );
+            }
+            "Context menu" => self.menu_row(ui),
+            "List row" => self.list(ui),
+            "Scroll area" => scrolled_rows(ui),
+            "Splitter" => self.split(ui),
+            "Badge" => {
+                ui.add(Badge::new("v0.2.0"));
+                ui.add(
+                    Badge::new("Saved")
+                        .tone(BadgeTone::Accent)
+                        .icon(Icon::Check),
+                );
+            }
+            "Progress bar" => {
+                ui.add(ProgressBar::new(self.progress).show_value(true));
+            }
+            "Spinner" => {
+                ui.add(Spinner::new().label("Baking"));
+            }
+            "Banner" => {
+                Banner::new("Exported.").tone(BannerTone::Accent).show(ui);
+            }
+            _ => {}
+        }
+    }
+
+    fn menu_row(&mut self, ui: &mut egui::Ui) {
+        let target = ui.add(
             ListRow::new("Bark material")
                 .icon(Icon::Layers)
                 .detail("Right-click"),
         );
-        ContextMenu::new(&row).show(|ui| {
-            if ui
-                .add(MenuItem::new("Rename").icon(Icon::Cursor).shortcut("F2"))
-                .clicked()
+        ContextMenu::new(&target).show(|ui| {
+            let items = [
+                MenuItem::new("Rename").icon(Icon::Cursor).shortcut("F2"),
+                MenuItem::new("Duplicate").shortcut("Ctrl+D"),
+                MenuItem::new("Paste").enabled(false),
+                MenuItem::new("Delete")
+                    .icon(Icon::Trash)
+                    .danger()
+                    .shortcut("Del"),
+            ];
+            for (item, name) in items
+                .into_iter()
+                .zip(["Rename", "Duplicate", "Paste", "Delete"])
             {
-                self.menu_action += 1;
-            }
-            if ui
-                .add(MenuItem::new("Duplicate").shortcut("Ctrl+D"))
-                .clicked()
-            {
-                self.menu_action += 2;
-            }
-            ui.add(MenuItem::new("Paste").enabled(false));
-            if ui
-                .add(
-                    MenuItem::new("Delete")
-                        .icon(Icon::Trash)
-                        .danger()
-                        .shortcut("Del"),
-                )
-                .clicked()
-            {
-                self.menu_action += 3;
+                if ui.add(item).clicked() {
+                    self.last_action = Some(name);
+                }
             }
         });
-        ui.label(
-            egui::RichText::new(if self.menu_action == 0 {
-                "No menu action yet".to_owned()
-            } else {
-                format!("Menu action code: {}", self.menu_action)
-            })
-            .font(fonts::regular(ui.theme().metrics.font_small))
-            .color(ui.theme().palette.text_muted),
-        );
+    }
 
-        caption(ui, "List rows");
-        for (i, (name, icon, detail)) in [
-            ("Trunk", Icon::Cube, "12 branches"),
-            ("Primary branches", Icon::Layers, "48"),
+    fn list(&mut self, ui: &mut egui::Ui) {
+        let rows = [
+            ("Trunk", Icon::Cube, "12"),
+            ("Branches", Icon::Layers, "48"),
             ("Twigs", Icon::Layers, "310"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let selected = self.row == i;
-            let r = ui.add(
-                ListRow::new(name)
-                    .icon(icon)
-                    .detail(detail)
-                    .selected(selected)
-                    .indent(if i == 0 { 0.0 } else { 12.0 }),
-            );
-            if r.clicked() {
+        ];
+        for (i, (name, icon, detail)) in rows.into_iter().enumerate() {
+            let row = ListRow::new(name)
+                .icon(icon)
+                .detail(detail)
+                .selected(self.row == i)
+                .indent(if i == 0 { 0.0 } else { 12.0 });
+            if ui.add(row).clicked() {
                 self.row = i;
             }
         }
-        ui.add_enabled(false, ListRow::new("Hidden layer").detail("off"));
-
-        caption(ui, "Splitter (drag, arrows, double-click)");
-        ui.allocate_ui_with_layout(
-            egui::vec2(ui.available_width(), 84.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                Splitter::horizontal(&mut self.split, 70.0..=300.0)
-                    .default_size(180.0)
-                    .label("Outliner split")
-                    .show(
-                        ui,
-                        |ui| {
-                            ui.label("First pane");
-                        },
-                        |ui| {
-                            ui.label("Second pane");
-                        },
-                    );
-            },
-        );
-
-        caption(ui, "Accent picker");
-        ui.add(
-            AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN])
-                .label("Accent preview")
-                .names(true),
-        );
-        ui.add_enabled(
-            false,
-            AccentPicker::new(&mut self.accent.clone(), &[CORE, GROVE, STREAM, MUSLIN])
-                .label("Disabled accent"),
-        );
-
-        caption(ui, "Scroll area");
-        Scroll::vertical()
-            .id_salt(("gallery-scroll", density.label()))
-            .max_height(78.0)
-            .framed(true)
-            .show(ui, |ui| {
-                for i in 0..14 {
-                    ui.label(format!("Scrolled row {i}"));
-                }
-            });
-
-        caption(ui, "Dropdown: standard, searchable, disabled");
-        let options = ["Perlin", "Simplex", "Worley", "Value", "Curl"];
-        ui.add(Dropdown::new("standard", &mut self.choice, &options).label("Noise"));
-        ui.add(
-            Dropdown::new("search", &mut self.choice, &options)
-                .searchable()
-                .label("Noise search"),
-        );
-        ui.add_enabled(
-            false,
-            Dropdown::new("off", &mut self.choice.clone(), &options).label("Disabled noise"),
-        );
-
-        caption(ui, "Tabs");
-        ui.add(Tabs::new(
-            &mut self.tab,
-            &[
-                Tab::new("Geometry").icon(Icon::Cube),
-                Tab::new("Material"),
-                Tab::new("Locked").enabled(false),
-            ],
-        ));
-
-        caption(ui, "Section header");
-        SectionHeader::new("Collapsible group")
-            .actions(|ui| {
-                ui.add(IconButton::new(Icon::Undo, "Reset group"));
-            })
-            .show(ui, |ui| {
-                ui.label("Property content sits here.");
-            });
-        SectionHeader::new("Fixed panel heading")
-            .fixed()
-            .show(ui, |_| {});
-
-        caption(ui, "Tooltip (hover or focus)");
-        ui.horizontal(|ui| {
-            ui.add(Button::new("Shortcut"))
-                .tooltip_keys("Duplicate", "Ctrl+D");
-            ui.add(Button::new("Description")).tooltip_with(
-                Tooltip::new("Bake")
-                    .description("Writes the simulation to disk so playback is instant."),
-            );
-        });
-        ui.add_space(24.0);
     }
 
-    fn show_modal(&mut self, ui: &mut egui::Ui, id: egui::Id) {
+    fn split(&mut self, ui: &mut egui::Ui) {
+        let p = ui.theme().palette;
+        egui::Frame::new()
+            .fill(p.well)
+            .corner_radius(4)
+            .inner_margin(egui::Margin::same(8))
+            .show(ui, |ui| {
+                let width = ui.available_width();
+                let pane = |name: &'static str| {
+                    move |ui: &mut egui::Ui| {
+                        ui.horizontal(|ui| {
+                            ui.add_space(6.0);
+                            ui.label(name);
+                        });
+                    }
+                };
+                ui.allocate_ui_with_layout(vec2(width, 80.0), Layout::top_down(Align::Min), |ui| {
+                    Splitter::horizontal(&mut self.split, 60.0..=(width - 60.0).max(60.0))
+                        .default_size(width * 0.4)
+                        .label("Outliner split")
+                        .show(ui, pane("Outliner"), pane("Viewport"));
+                });
+            });
+    }
+
+    fn modal(&mut self, ui: &mut egui::Ui) {
         if !self.modal_open {
             return;
         }
-        let mut name = self.name.clone();
         let out = Modal::new("Rename layer")
-            .id(id)
             .width(360.0)
             .show(ui.ctx(), |ui| {
-                ui.label("Give the layer a new name. The old one stays in Undo.");
-                ui.add(TextInput::new(&mut name).label("Name"));
+                ui.label("Give the layer a new name.");
+                ui.add(TextInput::new(&mut self.layer).label("Name"));
             });
-        self.name = name;
         if out.should_close {
             self.modal_open = false;
         }
     }
+
+    fn stack(&mut self, ui: &mut egui::Ui) {
+        primitives::stack(ui, |ui| {
+            ui.add(
+                NumberInput::new(&mut self.number)
+                    .inline("Height")
+                    .range(0.0..=20.0)
+                    .step(0.1)
+                    .decimals(2)
+                    .unit("m")
+                    .default_value(2.4)
+                    .join(Join::Top),
+            );
+            ui.add(
+                NumberInput::new(&mut self.other)
+                    .inline("Radius")
+                    .range(0.0..=2.0)
+                    .step(0.01)
+                    .decimals(2)
+                    .unit("m")
+                    .default_value(0.32)
+                    .join(Join::Bottom),
+            );
+        });
+    }
+
+    fn variants(&mut self, ui: &mut egui::Ui) {
+        let options = ["Perlin", "Simplex", "Worley", "Value", "Curl"];
+        match PAGES[self.page].name {
+            "Button" => {
+                row(ui, "Primary", |ui| {
+                    ui.add(Button::primary("Grow tree"));
+                    ui.add_enabled(false, Button::primary("Disabled"));
+                });
+                row(ui, "Secondary", |ui| {
+                    ui.add(Button::new("Save").icon(Icon::Check));
+                    ui.add_enabled(false, Button::new("Disabled"));
+                });
+                row(ui, "Subtle", |ui| {
+                    ui.add(Button::subtle("Cancel"));
+                    ui.add_enabled(false, Button::subtle("Disabled"));
+                });
+                row(ui, "Destructive", |ui| {
+                    ui.add(Button::destructive("Delete").icon(Icon::Trash));
+                    ui.add_enabled(false, Button::destructive("Disabled"));
+                });
+            }
+            "Icon button" => {
+                for (name, variant) in [
+                    ("Primary", ButtonVariant::Primary),
+                    ("Secondary", ButtonVariant::Secondary),
+                    ("Subtle", ButtonVariant::Subtle),
+                    ("Destructive", ButtonVariant::Destructive),
+                ] {
+                    row(ui, name, |ui| {
+                        ui.push_id(name, |ui| {
+                            ui.horizontal(|ui| {
+                                let icon = if variant == ButtonVariant::Destructive {
+                                    Icon::Trash
+                                } else {
+                                    Icon::Plus
+                                };
+                                ui.add(IconButton::new(icon, name).variant(variant));
+                                ui.add_enabled(
+                                    false,
+                                    IconButton::new(icon, "Disabled").variant(variant),
+                                );
+                            });
+                        });
+                    });
+                }
+                row(ui, "Selected", |ui| {
+                    ui.add(
+                        IconButton::new(Icon::Lock, "Locked")
+                            .selected(true)
+                            .shortcut("L"),
+                    );
+                });
+            }
+            "Text input" => {
+                row(ui, "Standard", |ui| {
+                    ui.add(TextInput::new(&mut self.text).label("Standard"));
+                });
+                row(ui, "Search", |ui| {
+                    ui.add(TextInput::search(&mut self.search).hint("Search assets"));
+                });
+                row(ui, "Editable", |ui| {
+                    ui.add(TextInput::editable(&mut self.name).label("Editable"));
+                });
+                row(ui, "Error", |ui| {
+                    let mut bad = String::from("oak bark?");
+                    ui.add(TextInput::new(&mut bad).error(true).label("Error"));
+                    primitives::field_message(ui, "Use letters, numbers and underscores.", true);
+                });
+                row(ui, "Disabled", |ui| {
+                    let mut off = String::from("oak_bark");
+                    ui.add_enabled(false, TextInput::new(&mut off).label("Disabled"));
+                });
+            }
+            "Number input" => {
+                row(ui, "Stacked", |ui| {
+                    ui.vertical(|ui| self.stack(ui));
+                });
+                row(ui, "Single", |ui| {
+                    ui.add(
+                        NumberInput::new(&mut self.number)
+                            .label("Single")
+                            .step(0.1)
+                            .decimals(3)
+                            .unit("m"),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(
+                        false,
+                        NumberInput::new(&mut self.number.clone())
+                            .label("Disabled")
+                            .decimals(1)
+                            .unit("m"),
+                    );
+                });
+            }
+            "Slider" => {
+                row(ui, "Labelled", |ui| {
+                    ui.add(
+                        Slider::new(&mut self.slider, 0.0..=1.0)
+                            .inline("Density")
+                            .step(0.01)
+                            .decimals(2)
+                            .default_value(0.5),
+                    );
+                });
+                row(ui, "Value only", |ui| {
+                    ui.add(
+                        Slider::new(&mut self.slider, 0.0..=1.0)
+                            .label("Value")
+                            .step(0.01)
+                            .decimals(2),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(
+                        false,
+                        Slider::new(&mut self.slider.clone(), 0.0..=1.0)
+                            .inline("Density")
+                            .decimals(2),
+                    );
+                });
+            }
+            "Toggle" => {
+                row(ui, "Switch", |ui| {
+                    ui.add(Toggle::new(&mut self.on).label("Animate"));
+                    ui.add_enabled(false, Toggle::new(&mut true.clone()).label("Disabled"));
+                });
+            }
+            "Dropdown" => {
+                row(ui, "Standard", |ui| {
+                    ui.add(Dropdown::new("standard", &mut self.choice, &options).label("Noise"));
+                });
+                row(ui, "Searchable", |ui| {
+                    ui.add(
+                        Dropdown::new("search", &mut self.choice, &options)
+                            .searchable()
+                            .label("Noise search"),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(
+                        false,
+                        Dropdown::new("off", &mut self.choice.clone(), &options)
+                            .label("Disabled noise"),
+                    );
+                });
+            }
+            "Tabs" => {
+                row(ui, "Horizontal", |ui| {
+                    ui.add(Tabs::new(
+                        &mut self.tab,
+                        &[
+                            Tab::new("Geometry").icon(Icon::Cube),
+                            Tab::new("Material"),
+                            Tab::new("Locked").enabled(false),
+                        ],
+                    ));
+                });
+                row(ui, "Icon column", |ui| {
+                    let tabs = [
+                        Tab::new("Shape").icon(Icon::Cube),
+                        Tab::new("Foliage").icon(Icon::Leaf),
+                        Tab::new("Export").icon(Icon::Export),
+                    ];
+                    ui.add(Tabs::new(&mut self.side, &tabs).vertical());
+                });
+            }
+            "Section header" => {
+                SectionHeader::new("Collapsible group")
+                    .actions(|ui| {
+                        ui.add(IconButton::new(Icon::Undo, "Reset group"));
+                    })
+                    .show(ui, |ui| self.stack(ui));
+                SectionHeader::new("Closed by default")
+                    .default_open(false)
+                    .show(ui, |ui| {
+                        ui.label("Hidden until opened.");
+                    });
+                SectionHeader::new("Fixed heading").fixed().show(ui, |_| {});
+            }
+            "Tooltip" => {
+                row(ui, "Title", |ui| {
+                    ui.add(Button::new("Hover me")).tooltip("Bake");
+                });
+                row(ui, "Shortcut", |ui| {
+                    ui.add(Button::new("Hover me"))
+                        .tooltip_keys("Duplicate", "Ctrl+D");
+                });
+                row(ui, "Description", |ui| {
+                    ui.add(Button::new("Hover me")).tooltip_with(
+                        Tooltip::new("Bake")
+                            .description("Writes the simulation to disk so playback is instant."),
+                    );
+                });
+            }
+            "Checkbox" => {
+                row(ui, "Standard", |ui| {
+                    ui.add(Checkbox::new(&mut self.checked).label("Snap to grid"));
+                    ui.add(Checkbox::new(&mut self.on).label("Cast shadows"));
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(false, Checkbox::new(&mut true.clone()).label("Locked"));
+                });
+            }
+            "Radio group" => {
+                row(ui, "Column", |ui| {
+                    ui.add(
+                        RadioGroup::new(&mut self.radio, &["Draft", "Final", "Archive"])
+                            .label("Quality"),
+                    );
+                });
+                row(ui, "Row", |ui| {
+                    ui.add(
+                        RadioGroup::new(&mut self.radio, &["Meters", "Feet"])
+                            .horizontal()
+                            .label("Units"),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(
+                        false,
+                        RadioGroup::new(&mut self.radio.clone(), &["Auto", "Manual"])
+                            .horizontal()
+                            .label("Disabled units"),
+                    );
+                });
+            }
+            "Segmented" => {
+                row(ui, "Standard", |ui| {
+                    ui.add(
+                        Segmented::new(
+                            &mut self.segment,
+                            &[
+                                Segment::new("List").icon(Icon::Grid),
+                                Segment::new("Grid"),
+                                Segment::new("Tree").enabled(false),
+                            ],
+                        )
+                        .label("View"),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(
+                        false,
+                        Segmented::new(
+                            &mut self.segment.clone(),
+                            &[Segment::new("On"), Segment::new("Off")],
+                        )
+                        .label("Disabled view"),
+                    );
+                });
+            }
+            "Accent picker" => {
+                row(ui, "With name", |ui| {
+                    ui.add(
+                        AccentPicker::new(&mut self.accent, &[CORE, GROVE, STREAM, MUSLIN])
+                            .label("Accent preview")
+                            .names(true),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(
+                        false,
+                        AccentPicker::new(&mut self.accent.clone(), &[CORE, GROVE, STREAM, MUSLIN])
+                            .label("Disabled accent"),
+                    );
+                });
+            }
+            "Context menu" => {
+                self.menu_row(ui);
+                let note = match self.last_action {
+                    Some(action) => format!("Last action: {action}"),
+                    None => "Right-click the row".to_owned(),
+                };
+                primitives::field_message(ui, &note, false);
+            }
+            "List row" => {
+                self.list(ui);
+                ui.add_enabled(false, ListRow::new("Hidden layer").detail("off"));
+            }
+            "Scroll area" => scrolled_rows(ui),
+            "Splitter" => self.split(ui),
+            "Badge" => {
+                row(ui, "Tones", |ui| {
+                    ui.add(Badge::new("v0.2.0"));
+                    ui.add(
+                        Badge::new("Saved")
+                            .tone(BadgeTone::Accent)
+                            .icon(Icon::Check),
+                    );
+                    ui.add(
+                        Badge::new("2 errors")
+                            .tone(BadgeTone::Danger)
+                            .icon(Icon::Alert),
+                    );
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(false, Badge::new("Disabled"));
+                });
+            }
+            "Progress bar" => {
+                row(ui, "Labelled", |ui| {
+                    ui.add(
+                        ProgressBar::new(self.progress)
+                            .label("Exporting mesh")
+                            .show_value(true),
+                    );
+                });
+                row(ui, "Plain", |ui| {
+                    ui.add(ProgressBar::new(0.3).width(160.0));
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(false, ProgressBar::new(0.55).show_value(true));
+                });
+            }
+            "Spinner" => {
+                row(ui, "Labelled", |ui| {
+                    ui.add(Spinner::new().label("Baking simulation"));
+                });
+                row(ui, "Small", |ui| {
+                    ui.add(Spinner::new().size(14.0));
+                });
+                row(ui, "Disabled", |ui| {
+                    ui.add_enabled(false, Spinner::new().label("Stopped"));
+                });
+            }
+            "Banner" => {
+                if self.banner_open {
+                    let out = Banner::new("Mesh exported to exports/oak_01")
+                        .title("Export complete")
+                        .tone(BannerTone::Accent)
+                        .action("Show in folder")
+                        .dismissible(true)
+                        .show(ui);
+                    self.banner_open = !out.dismissed;
+                } else if ui.add(Button::new("Show the banner again")).clicked() {
+                    self.banner_open = true;
+                }
+                Banner::new("Bark texture is wider than 4K and will be downscaled.")
+                    .tone(BannerTone::Neutral)
+                    .icon(Icon::Alert)
+                    .show(ui);
+                Banner::new("Could not write exports/oak_01: disk is full.")
+                    .title("Export failed")
+                    .tone(BannerTone::Danger)
+                    .show(ui);
+            }
+            "Modal" => {
+                if ui
+                    .add(Button::new("Rename layer...").icon(Icon::Cursor))
+                    .clicked()
+                {
+                    self.modal_open = true;
+                }
+                self.modal(ui);
+            }
+            _ => {
+                for role in TextRole::ALL {
+                    row(ui, &format!("{role:?}"), |ui| {
+                        let t = ui.theme();
+                        ui.label(
+                            egui::RichText::new("Grow 1,204 leaves")
+                                .font(t.font(role))
+                                .color(t.palette.text),
+                        );
+                    });
+                }
+            }
+        }
+    }
 }
 
-fn id_for_modal(density: Density) -> egui::Id {
-    egui::Id::unique(("gallery-modal", density.label()))
+fn scrolled_rows(ui: &mut egui::Ui) {
+    Scroll::vertical()
+        .id_salt("rows")
+        .max_height(78.0)
+        .framed(true)
+        .show(ui, |ui| {
+            for i in 1..=14 {
+                ui.label(format!("Row {i}"));
+            }
+        });
 }
