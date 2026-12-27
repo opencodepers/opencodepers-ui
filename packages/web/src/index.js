@@ -157,6 +157,149 @@ function selectAsset(root, browser, item) {
   emit(root, "opassetselect", { key, element: item });
 }
 
+
+function tableCellValue(row, key) {
+  const cell = Array.from(row.querySelectorAll("[data-op-cell]"))
+    .find((candidate) => candidate.dataset.opCell === key);
+  return cell?.dataset.opValue ?? cell?.textContent?.trim() ?? "";
+}
+
+function sortTable(root, table, button) {
+  const key = button.dataset.opSort;
+  if (!key) return;
+  const direction = button.dataset.opDirection === "ascending" ? "descending" : "ascending";
+  const type = button.dataset.opSortType || "text";
+  const body = table.tBodies?.[0] || table.querySelector("tbody");
+  if (!body) return;
+  const rows = Array.from(body.querySelectorAll("[data-op-row], tr"));
+  rows.sort((a, b) => {
+    const one = tableCellValue(a, key);
+    const two = tableCellValue(b, key);
+    let result = type === "number"
+      ? Number(one) - Number(two)
+      : one.localeCompare(two, undefined, { numeric: true, sensitivity: "base" });
+    if (!Number.isFinite(result)) result = 0;
+    return direction === "ascending" ? result : -result;
+  });
+  const fragment = body.ownerDocument.createDocumentFragment();
+  rows.forEach((row) => fragment.appendChild(row));
+  body.appendChild(fragment);
+  table.querySelectorAll("[data-op-sort]").forEach((item) => {
+    item.dataset.opDirection = item === button ? direction : "none";
+    item.setAttribute("aria-sort", item === button ? direction : "none");
+  });
+  emit(root, "opsortchange", { key, direction, type, table });
+}
+
+function filterTable(table, query) {
+  const needle = query.trim().toLocaleLowerCase();
+  let count = 0;
+  for (const row of table.querySelectorAll("[data-op-row], tbody tr")) {
+    const text = [row.textContent, row.dataset.opSearch, row.dataset.opRow]
+      .filter(Boolean).join(" ").toLocaleLowerCase();
+    const match = !needle || text.includes(needle);
+    row.hidden = !match;
+    if (match) count += 1;
+  }
+  const empty = table.querySelector("[data-op-table-empty]");
+  if (empty) empty.hidden = count !== 0;
+  const countLabel = table.querySelector("[data-op-table-count]");
+  if (countLabel) countLabel.textContent = String(count);
+  return count;
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function curveCoordinates(point, curve) {
+  const viewBox = (curve.getAttribute("viewBox") || "0 0 400 180").trim().split(/\s+/).map(Number);
+  const width = viewBox[2] || 400;
+  const height = viewBox[3] || 180;
+  const padding = Number(curve.dataset.opCurvePadding || 16);
+  return {
+    x: padding + Number(point.dataset.opX || 0) * (width - padding * 2),
+    y: height - padding - Number(point.dataset.opY || 0) * (height - padding * 2)
+  };
+}
+
+function redrawCurve(curve) {
+  const path = curve.querySelector("[data-op-curve-path]");
+  if (!path) return [];
+  const points = Array.from(curve.querySelectorAll("[data-op-curve-point]"))
+    .sort((a, b) => Number(a.dataset.opX || 0) - Number(b.dataset.opX || 0));
+  const commands = points.map((point, index) => {
+    const position = curveCoordinates(point, curve);
+    point.setAttribute("cx", String(position.x));
+    point.setAttribute("cy", String(position.y));
+    return (index === 0 ? "M " : "L ") + position.x.toFixed(2) + " " + position.y.toFixed(2);
+  });
+  path.setAttribute("d", commands.join(" "));
+  return points;
+}
+
+function selectCurvePoint(root, curve, point) {
+  curve.querySelectorAll("[data-op-curve-point]").forEach((candidate) => {
+    const active = candidate === point;
+    candidate.setAttribute("aria-selected", String(active));
+    candidate.classList.toggle("is-selected", active);
+  });
+  point?.focus?.();
+  emit(root, "opcurvepointselect", {
+    key: point?.dataset.opCurvePoint || null,
+    x: Number(point?.dataset.opX || 0),
+    y: Number(point?.dataset.opY || 0),
+    curve
+  });
+}
+
+function updateCurvePoint(root, curve, point, x, y, previous) {
+  const points = redrawCurve(curve);
+  const index = points.indexOf(point);
+  const lower = index > 0 ? Number(points[index - 1].dataset.opX || 0) + 0.001 : 0;
+  const upper = index >= 0 && index + 1 < points.length
+    ? Number(points[index + 1].dataset.opX || 1) - 0.001
+    : 1;
+  const nextX = Math.max(lower, Math.min(upper, x));
+  const nextY = Math.max(0, Math.min(1, y));
+  point.dataset.opX = String(nextX);
+  point.dataset.opY = String(nextY);
+  redrawCurve(curve);
+  emit(root, "opcurvepointchange", {
+    key: point.dataset.opCurvePoint || point.id || null,
+    previous,
+    x: nextX,
+    y: nextY,
+    curve
+  });
+}
+
+function addCurvePoint(root, curve, clientX, clientY) {
+  const rect = curve.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  const padding = Number(curve.dataset.opCurvePadding || 16);
+  const x = Math.max(0, Math.min(1,
+    (clientX - rect.left - padding) / Math.max(1, rect.width - padding * 2)));
+  const y = Math.max(0, Math.min(1,
+    1 - (clientY - rect.top - padding) / Math.max(1, rect.height - padding * 2)));
+  const points = Array.from(curve.querySelectorAll("[data-op-curve-point]"));
+  if (points.length >= 256 || points.some((point) => Math.abs(Number(point.dataset.opX) - x) < 0.002)) return;
+  const point = curve.ownerDocument.createElementNS(SVG_NS, "circle");
+  const nextId = points.reduce((maximum, candidate) => {
+    const value = Number(candidate.dataset.opCurvePoint);
+    return Number.isFinite(value) ? Math.max(maximum, value) : maximum;
+  }, 0) + 1;
+  point.dataset.opCurvePoint = String(nextId);
+  point.dataset.opX = String(x);
+  point.dataset.opY = String(y);
+  point.setAttribute("r", curve.dataset.opCurveRadius || "5");
+  point.setAttribute("tabindex", "0");
+  point.setAttribute("role", "slider");
+  point.setAttribute("aria-label", "Curve point " + nextId);
+  curve.appendChild(point);
+  redrawCurve(curve);
+  selectCurvePoint(root, curve, point);
+  emit(root, "opcurvepointadd", { key: String(nextId), x, y, curve });
+}
+
 function clampFrame(frame, start, end) {
   const low = Number.isFinite(start) ? start : 0;
   const high = Number.isFinite(end) ? Math.max(low, end) : low;
@@ -194,6 +337,36 @@ export function mountOpenCodePersUI(root = document) {
     if (command && root.contains(command)) {
       const palette = command.closest("[data-op-command-palette]");
       if (palette) runCommand(root, palette, command);
+      return;
+    }
+
+    const sortButton = target.closest("[data-op-sort]");
+    if (sortButton && root.contains(sortButton)) {
+      const table = sortButton.closest("[data-op-table]");
+      if (table) sortTable(root, table, sortButton);
+      return;
+    }
+
+    const tableRow = target.closest("[data-op-row], tbody tr");
+    if (tableRow && root.contains(tableRow)) {
+      const table = tableRow.closest("[data-op-table]");
+      if (table) {
+        table.querySelectorAll("[data-op-row], tbody tr").forEach((row) => {
+          row.setAttribute("aria-selected", String(row === tableRow));
+        });
+        emit(root, "optablerowselect", {
+          key: tableRow.dataset.opRow || tableRow.id || null,
+          row: tableRow,
+          table
+        });
+      }
+      return;
+    }
+
+    const curvePoint = target.closest("[data-op-curve-point]");
+    if (curvePoint && root.contains(curvePoint)) {
+      const curve = curvePoint.closest("[data-op-curve-editor]");
+      if (curve) selectCurvePoint(root, curve, curvePoint);
       return;
     }
 
@@ -341,6 +514,38 @@ export function mountOpenCodePersUI(root = document) {
     const target = event.target;
     if (!target || !target.closest) return;
 
+    const curvePoint = target.closest("[data-op-curve-point]");
+    if (curvePoint) {
+      const curve = curvePoint.closest("[data-op-curve-editor]");
+      if (curve) {
+        const currentX = Number(curvePoint.dataset.opX || 0);
+        const currentY = Number(curvePoint.dataset.opY || 0);
+        if (event.key === "Delete" || event.key === "Backspace") {
+          event.preventDefault();
+          emit(root, "opcurvepointdelete", {
+            key: curvePoint.dataset.opCurvePoint || curvePoint.id || null,
+            x: currentX,
+            y: currentY,
+            curve
+          });
+          curvePoint.remove();
+          redrawCurve(curve);
+          return;
+        }
+        const step = event.shiftKey ? 0.01 : 0.001;
+        const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+        const dy = event.key === "ArrowDown" ? -step : event.key === "ArrowUp" ? step : 0;
+        if (dx || dy) {
+          event.preventDefault();
+          updateCurvePoint(root, curve, curvePoint, currentX + dx, currentY + dy, {
+            x: currentX,
+            y: currentY
+          });
+          return;
+        }
+      }
+    }
+
     const selectedKey = target.closest("[data-op-timeline-key], .op-timeline__key");
     if (selectedKey) {
       const lane = selectedKey.closest("[data-op-timeline-lane], .op-timeline__lane");
@@ -463,6 +668,7 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   let drag = null;
+  let curveDrag = null;
   let keyDrag = null;
   let nodeDrag = null;
   let graphPan = null;
@@ -498,6 +704,22 @@ export function mountOpenCodePersUI(root = document) {
   const onPointerDown = (event) => {
     const target = event.target;
     if (!target || !target.closest) return;
+
+    const curvePoint = target.closest("[data-op-curve-point]");
+    if (curvePoint && event.button === 0) {
+      const curve = curvePoint.closest("[data-op-curve-editor]");
+      if (curve) {
+        const previous = {
+          x: Number(curvePoint.dataset.opX || 0),
+          y: Number(curvePoint.dataset.opY || 0)
+        };
+        curveDrag = { curve, point: curvePoint, pointerId: event.pointerId, previous };
+        selectCurvePoint(root, curve, curvePoint);
+        if (curvePoint.setPointerCapture) curvePoint.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+      return;
+    }
 
     const key = target.closest("[data-op-timeline-key], .op-timeline__key");
     if (key && event.button === 0) {
@@ -596,6 +818,17 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   const onPointerMove = (event) => {
+    if (curveDrag && event.pointerId === curveDrag.pointerId) {
+      const rect = curveDrag.curve.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const padding = Number(curveDrag.curve.dataset.opCurvePadding || 16);
+        const x = (event.clientX - rect.left - padding) / Math.max(1, rect.width - padding * 2);
+        const y = 1 - (event.clientY - rect.top - padding) / Math.max(1, rect.height - padding * 2);
+        updateCurvePoint(root, curveDrag.curve, curveDrag.point, x, y, curveDrag.previous);
+      }
+      return;
+    }
+
     if (drag && event.pointerId === drag.pointerId) {
       const coordinate = drag.axis === "x" ? event.clientX : event.clientY;
       const next = Math.max(drag.min, Math.min(drag.max, drag.initial + coordinate - drag.start));
@@ -652,6 +885,13 @@ export function mountOpenCodePersUI(root = document) {
   };
 
   const onPointerUp = (event) => {
+    if (curveDrag && event.pointerId === curveDrag.pointerId) {
+      if (curveDrag.point.releasePointerCapture) {
+        curveDrag.point.releasePointerCapture(event.pointerId);
+      }
+      curveDrag = null;
+      return;
+    }
     if (drag && event.pointerId === drag.pointerId) {
       if (drag.splitter.releasePointerCapture) {
         drag.splitter.releasePointerCapture(drag.pointerId);
@@ -682,6 +922,11 @@ export function mountOpenCodePersUI(root = document) {
     if (target.matches("[data-op-command-search]")) {
       const palette = target.closest("[data-op-command-palette]");
       if (palette) filterCommands(palette);
+      return;
+    }
+    if (target.matches("[data-op-table-search]")) {
+      const table = target.closest("[data-op-table]");
+      if (table) filterTable(table, target.value || "");
       return;
     }
     if (target.matches("[data-op-asset-search]")) {
@@ -716,7 +961,15 @@ export function mountOpenCodePersUI(root = document) {
     }
   };
 
+  const onDoubleClick = (event) => {
+    const curve = event.target?.closest?.("[data-op-curve-editor]");
+    if (!curve || !root.contains(curve)) return;
+    if (event.target.closest("[data-op-curve-point]")) return;
+    addCurvePoint(root, curve, event.clientX, event.clientY);
+  };
+
   root.addEventListener("click", onClick);
+  root.addEventListener("dblclick", onDoubleClick);
   root.addEventListener("input", onInput);
   root.addEventListener("change", onChange);
   root.addEventListener("keydown", onKeyDown);
@@ -726,6 +979,11 @@ export function mountOpenCodePersUI(root = document) {
   root.addEventListener("wheel", onWheel, { passive: false });
   root.addEventListener("pointercancel", onPointerUp);
 
+  root.querySelectorAll("[data-op-table]").forEach((table) => {
+    const search = table.querySelector("[data-op-table-search]");
+    filterTable(table, search?.value || "");
+  });
+  root.querySelectorAll("[data-op-curve-editor]").forEach((curve) => redrawCurve(curve));
   root.querySelectorAll("[data-op-command-palette]").forEach((palette) => {
     palette.hidden = !palette.hasAttribute("data-op-open");
     filterCommands(palette);
@@ -748,6 +1006,7 @@ export function mountOpenCodePersUI(root = document) {
 
   return () => {
     root.removeEventListener("click", onClick);
+    root.removeEventListener("dblclick", onDoubleClick);
     root.removeEventListener("input", onInput);
     root.removeEventListener("change", onChange);
     root.removeEventListener("keydown", onKeyDown);
@@ -760,6 +1019,7 @@ export function mountOpenCodePersUI(root = document) {
       drag.splitter.releasePointerCapture(drag.pointerId);
     }
     drag = null;
+    curveDrag = null;
     keyDrag?.key.removeAttribute("aria-grabbed");
     nodeDrag?.node.removeAttribute("data-op-dragging");
     graphPan = null;
