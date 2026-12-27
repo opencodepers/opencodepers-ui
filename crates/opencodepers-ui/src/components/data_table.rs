@@ -340,7 +340,7 @@ impl<'a> DataTable<'a> {
                     });
                 }
             })
-            .inner;
+            .response;
 
         if let Some(target) = focus_target {
             ui.memory_mut(|memory| memory.request_focus(target));
