@@ -14,7 +14,7 @@
 
 use crate::primitives::{focus_ring, key, own_arrows, state_fill, subtle_fills};
 use crate::theme::ThemeExt;
-use crate::tokens::{Mode, mix, radius};
+use crate::tokens::radius;
 use crate::{Icon, fonts};
 use egui::{Align, Id, Key, Layout, Response, Role, Sense, Ui, UiBuilder, WidgetInfo, pos2, vec2};
 
@@ -59,15 +59,8 @@ impl<'a> SectionHeader<'a> {
         let id: Id = ui.make_persistent_id(("ocp-section", self.title));
         let mut open: bool =
             self.fixed || ui.data_mut(|d| *d.get_temp_mut_or(id, self.default_open));
-        // A rounded box, one step lighter than the panel behind it.
-        let fill = match theme.mode {
-            Mode::Dark => mix(p.surface, egui::Color32::WHITE, 0.045),
-            Mode::Light => egui::Color32::WHITE,
-        };
-        egui::Frame::new()
-            .fill(fill)
-            .corner_radius(radius::CONTROL)
-            .outer_margin(egui::Margin::symmetric(4, 1))
+        // Editor groups use a quiet divider rather than a stack of cards.
+        egui::Frame::NONE
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let (rect, _) =
@@ -93,7 +86,7 @@ impl<'a> SectionHeader<'a> {
                         }
                     }
                     ui.painter().rect_filled(
-                        rect,
+                        rect.shrink2(vec2(2.0, 1.0)),
                         radius::CONTROL,
                         state_fill(ui, &response, subtle_fills(&p)),
                     );
@@ -143,6 +136,11 @@ impl<'a> SectionHeader<'a> {
                     let compact = theme.with_density(crate::Density::Dense);
                     crate::theme::scope(&mut child, compact, actions);
                 }
+                ui.painter().hline(
+                    rect.x_range(),
+                    rect.bottom(),
+                    egui::Stroke::new(1.0, p.border),
+                );
                 if open {
                     egui::Frame::NONE
                         .inner_margin(egui::Margin {
@@ -156,6 +154,7 @@ impl<'a> SectionHeader<'a> {
                             body(ui)
                         });
                 }
+                ui.add_space(2.0);
                 response
             })
             .inner
