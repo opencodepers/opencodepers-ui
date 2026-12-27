@@ -134,13 +134,13 @@ impl<'nodes, 'data> TreeView<'nodes, 'data> {
         let theme = ui.theme();
         let (p, m) = (theme.palette, theme.metrics);
         let before = (*self.selected).clone();
-        let visible_rows: Vec<usize> = (0..self.nodes.len())
-            .filter(|&index| Self::is_visible(ui, self.nodes, index))
-            .collect();
         let mut last_response = None;
         let mut focus_target = None;
 
         ui.scope(|ui| {
+            let visible_rows: Vec<usize> = (0..self.nodes.len())
+                .filter(|&index| Self::is_visible(ui, self.nodes, index))
+                .collect();
             ui.spacing_mut().item_spacing.y = 1.0;
             for (position, &index) in visible_rows.iter().enumerate() {
                 let node_key = self.nodes[index].key;
