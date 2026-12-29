@@ -2,21 +2,94 @@
 
 ## Unreleased
 
-### Added
+### Added — 19 components
 
+- `Toolbar`: groups related editor commands with hairline separators;
+  `overflow_after(n)` moves later groups into a More menu.
+- `CommandPalette` and `CommandItem`: searchable app command list with
+  category, description, shortcut, icon, disabled state and keyboard
+  navigation; the app owns the command registry and its effects.
+- `Popover`: anchored overlay for secondary settings, closed by an outside
+  click or Escape.
+- `DockSpace`, `DockNode`, `DockStack` and `DockAxis`: nested horizontal and
+  vertical split workspace with per-region tabs, resizable panes and an
+  app-owned dock tree.
+- `EditorTabBar`, `EditorTab` and `EditorTabBarResponse`: closable,
+  reorderable editor tabs with active tracking and app-owned add/close events.
+- `VectorInput`: aligned X/Y/Z field whose axes can be independently mixed.
+- `RangeInput`: dual-ended minimum/maximum field with typing, scrubbing,
+  arrow stepping and handles that cannot cross.
+- `ColorInput`: colour swatch with an editable RGBA popup.
+- `ColorRampEditor`, `ColorRampStop`, `ColorRampInterpolation` and
+  `ColorRampResponse`: editable colour ramp with alpha preview, ordered stops,
+  RGB or constant interpolation and add, move and delete actions.
+- `AssetBrowser`, `AssetItem`, `AssetSort`, `AssetView` and
+  `AssetBrowserResponse`: searchable list and grid browser with sorting,
+  optional thumbnails and stable-key selection.
+- `DataTable`, `TableRow`, `TableCell` and `TableColumn`: typed text, number,
+  boolean and badge cells, per-column visibility, all-cell filtering,
+  Shift-click multi-column sorting and app-owned row context menus. String
+  rows keep working with `TableRow::new`.
+- `CurveEditor`, `CurvePoint`, `CurveInterpolation` and
+  `CurveEditorResponse`: editable curve with Linear, Smooth and Step
+  interpolation.
+- `NodeCanvas`, `GraphNode`, `GraphPort`, `GraphConnection`,
+  `GraphCanvasView`, `GraphEndpoint`, `GraphPortDirection`,
+  `GraphPortKind` and `NodeCanvasResponse`: node graph with typed sockets,
+  compatible wire creation, selectable and deletable wires, node dragging,
+  pan and zoom, Shift-click multi-selection, marquee selection, fit and focus
+  keys, and an optional clickable minimap.
+- `Timeline`, `TimelineMarker` and `TimelineResponse`: transport buttons,
+  frame field, draggable ruler and clickable markers; playback stays in the
+  app.
+- `TimelineTrackEditor`, `TimelineTrack`, `TimelineKeyframe`,
+  `KeyframeInterpolation`, `TimelineKeySelection` and
+  `TimelineTrackEditorResponse`: named property lanes with draggable
+  keyframes and Constant, Linear or Bezier interpolation.
+- `ToastHost`, `ToastMessage`, `ToastTone`, `ToastPlacement` and
+  `ToastHostResponse`: timed and persistent notifications.
+- `ProfilerPanel`, `ProfileMetric`, `ProfileStats`, `ProfileStatus` and
+  `ProfilerPanelResponse`: selectable metric histories with current, average
+  and peak values, warning and critical thresholds and a persistent list
+  splitter.
+- `StatusBar`: one-line footer with left and right slots for hints, counts and
+  readouts.
+- `TreeView` and `TreeNode`: hierarchical outliner with keyboard
+  expand/collapse and stable keys.
+- `NumberInput::mixed()`: shows an em dash when selected items differ; the
+  first edit becomes the new value.
+- `primitives::reset_to_default` and `reset_to_default_if`: reset buttons for
+  inspector rows that stay in place and disable when the value is default.
+- Success and warning colour roles (`Palette::success`, `success_soft`,
+  `success_text`, `on_success`, `warning`, `warning_soft`, `warning_text`,
+  `on_warning`), `BadgeTone::Success`, `BadgeTone::Warning`,
+  `BadgeTone::Info`, `BannerTone::Success` and `BannerTone::Warning`.
 - OpenEmber is now a first-class Rust accent preset, with the same accessible
   colour values used by the DOM web package.
 - Browser renderers: compile the same egui app to WebAssembly with Eframe
   WebRunner, or use the framework-free DOM package for native HTML controls
   and responsive editor layouts. CI tests the DOM package and builds a
   self-contained WASM playground artifact.
+- DOM web package `@opencodepers/ui-web`: semantic CSS tokens, responsive
+  editor layouts, controls, inspector rows, tabs, tables, status bars and
+  optional keyboard and pointer behaviours for command palettes, asset
+  browsers, node canvases, timelines, table sorting and filtering, curve
+  editors, colour ramps, toasts, splitters, tabs and mobile panel switching.
+  Includes an optional Primer compatibility bridge, a live browser demo and
+  Node smoke tests.
 - Native/browser target-specific eframe features to keep X11 and Wayland out
   of WebAssembly builds.
-- A browser integration guide covering platform service adapters, browser
-  constraints and reuse across Grove, Stream, Muslin and OpenEmber.
+- Guides for the browser build, browser adoption, the design language and
+  workspace examples, including platform service adapters and reuse across
+  Grove, Stream, Muslin and OpenEmber.
 
 ### Changed
 
+- Neutral palette values are retuned in dark and light modes, and control
+  and overlay corner radii are now 6 and 8 points (were 4 and 4).
+- Neutral and secondary buttons rest on the panel surface with stronger
+  outlines, and section headers are flat with a bottom divider instead of a
+  rounded box.
 - The showcase components page is now a browser: a grouped sidebar, one
   component per page with its variants, the three densities, controls and code.
 - All three densities are tighter, closer to Blender. Compact controls are
