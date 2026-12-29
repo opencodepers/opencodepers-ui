@@ -1347,4 +1347,4 @@ export function syncOpenCodePersMode(uiRoot, sourceElement) {
   return () => observer.disconnect();
 }
 
-export const version = "0.2.0";
+export const version = "0.3.0";

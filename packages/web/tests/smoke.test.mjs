@@ -52,7 +52,7 @@ test("web component stylesheet includes the shared editor anatomy", () => {
 test("web behaviour exposes mount and cleanup without runtime dependencies", () => {
   assert.equal(typeof index.mountOpenCodePersUI, "function");
   assert.equal(typeof index.syncOpenCodePersMode, "function");
-  assert.equal(index.version, "0.2.0");
+  assert.equal(index.version, "0.3.0");
   assert.ok(demo.includes("data-op-mobile-target"));
   assert.ok(demo.includes("data-op-tabs"));
 });

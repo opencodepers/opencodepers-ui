@@ -1641,7 +1641,7 @@ impl Gallery {
             "Scroll area" => scrolled_rows(ui),
             "Splitter" => self.split(ui),
             "Badge" => {
-                ui.add(Badge::new("v0.2.0"));
+                ui.add(Badge::new("v0.3.0"));
                 ui.add(
                     Badge::new("Saved")
                         .tone(BadgeTone::Accent)
@@ -2453,7 +2453,7 @@ impl Gallery {
             "Splitter" => self.split(ui),
             "Badge" => {
                 row(ui, "Tones", |ui| {
-                    ui.add(Badge::new("v0.2.0"));
+                    ui.add(Badge::new("v0.3.0"));
                     ui.add(
                         Badge::new("Saved")
                             .tone(BadgeTone::Accent)

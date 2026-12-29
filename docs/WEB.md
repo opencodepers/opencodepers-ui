@@ -63,7 +63,7 @@ target so browser builds do not enable X11 or Wayland window backends:
 
 ```toml
 [dependencies]
-opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.2.0" }
+opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.3.0" }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }

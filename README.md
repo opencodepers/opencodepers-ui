@@ -42,7 +42,7 @@ opencodepers-ui = { path = "../opencodepers-ui/crates/opencodepers-ui" }
 From GitHub, pinned to a release tag (recommended):
 
 ```toml
-opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.2.0" }
+opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.3.0" }
 ```
 
 Or track a branch: `git = "https://github.com/opencodepers/opencodepers-ui", branch = "main"`.
@@ -53,8 +53,8 @@ Moving an existing Rust app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTIO
 
 ## Components
 
-42 components in the current design branch, including controls for
-high-density creative applications:
+42 components in 0.3.0, including controls for high-density creative
+applications:
 
 | Group | Components |
 |---|---|

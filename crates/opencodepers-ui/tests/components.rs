@@ -56,7 +56,7 @@ fn harness() -> Harness<'static, S> {
                 )
                 .label("View"),
             );
-            ui.add(Badge::new("v0.2.0"));
+            ui.add(Badge::new("v0.3.0"));
             ui.add(Badge::new("2 errors").tone(BadgeTone::Danger));
             ui.add(
                 ProgressBar::new(s.progress)
@@ -193,7 +193,7 @@ fn segmented_click_and_arrows_skip_disabled() {
 #[test]
 fn badge_progress_and_spinner_have_accessible_names() {
     let h = harness();
-    assert!(h.query_by_label("v0.2.0").is_some());
+    assert!(h.query_by_label("v0.3.0").is_some());
     assert!(h.query_by_label("2 errors").is_some());
     assert!(h.query_by_label("Exporting").is_some());
     assert!(h.query_by_label("Loading assets").is_some());

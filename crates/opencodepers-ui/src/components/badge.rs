@@ -3,7 +3,7 @@
 //! ```no_run
 //! # fn f(ui: &mut egui::Ui) {
 //! use opencodepers_ui::{Badge, BadgeTone};
-//! ui.add(Badge::new("v0.2.0"));
+//! ui.add(Badge::new("v0.3.0"));
 //! ui.add(Badge::new("Saved").tone(BadgeTone::Accent));
 //! ui.add(Badge::new("2 errors").tone(BadgeTone::Danger));
 //! # }

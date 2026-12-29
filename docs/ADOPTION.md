@@ -21,7 +21,7 @@ In your app's `Cargo.toml`:
 [dependencies]
 egui = { version = "0.38", default-features = false }
 # ... your other dependencies
-opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.2.0" }
+opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.3.0" }
 ```
 
 Notes:
@@ -30,7 +30,7 @@ Notes:
   (currently 0.38.1). If your app used a git revision of egui, pin the same
   revision as the kit's `Cargo.lock`.
 - A tag is immutable. To upgrade later, change the tag string (for example to
-  `v0.2.1`) and run `cargo update -p opencodepers-ui`; nothing else changes.
+  `v0.3.1`) and run `cargo update -p opencodepers-ui`; nothing else changes.
 - Forks or local checkouts can use `path = "../opencodepers-ui/crates/opencodepers-ui"`.
 - The first build fetches the repository once and caches it under
   `~/.cargo/git`. CI machines need network access for that first build.
@@ -234,7 +234,7 @@ those families switches font on the first frame, so:
   turn the font replacement off and keep your own fonts. In `Cargo.toml`:
 
   ```toml
-  opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.2.0", default-features = false }
+  opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag = "v0.3.0", default-features = false }
   ```
 
   The `fonts::regular/medium/semibold/mono` helpers still return `FontId`s
@@ -286,7 +286,7 @@ control is not read as its name.
 ## 6. Checklist
 
 - [ ] `egui = "0.38"` in the app manifest, and `cargo tree -i egui` shows one version.
-- [ ] `opencodepers-ui = { git = "..", tag = "v0.2.0" }`.
+- [ ] `opencodepers-ui = { git = "..", tag = "v0.3.0" }`.
 - [ ] `install(&cc.egui_ctx, &Theme::new(..))` on start and on every theme change.
 - [ ] Fonts: either keep the bundled ones, or `default-features = false` and supply your own.
 - [ ] Hard-coded spacing replaced with `ui.theme().metrics` where density should apply.
