@@ -1,6 +1,6 @@
 [package]
 name = "opencodepers-ui"
-description = "OpenCodePers design system and component library for egui desktop apps"
+description = "OpenCodePers design system for native and WebAssembly egui applications"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

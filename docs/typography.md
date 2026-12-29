@@ -1,23 +1,31 @@
 # Typography
 
-**Inter** for the interface and values, **Source Code Pro** for code,
-paths and shortcuts. Both are open source families (SIL OFL 1.1). Inter is
-drawn for screens and is the font Blender's interface uses.
+The kit uses **Inter** for interface text and values, and **Source Code Pro**
+for code, paths, numeric diagnostics and shortcuts. Both are bundled open
+families under SIL OFL 1.1. Keep the type system deliberately small: the
+hierarchy comes from weight, spacing and placement before it comes from size.
 
-Use a role, not a size: `ui.theme().font(TextRole::Title)`.
+Use a semantic role, not a hard-coded size:
+`ui.theme().font(TextRole::Title)`.
 
-| Role | Weight | Comfortable / Compact / Dense | For |
+| Role | Weight | Comfortable / Compact / Dense | Use |
 |---|---|---|---|
-| Heading | Semibold | 19.5 / 18.5 / 18 | dialog titles, empty states |
-| Title | Semibold | 13.5 / 12.5 / 12 | panel headings |
-| Body | Regular | 13.5 / 12.5 / 12 | text and values |
-| Label | Semibold | 13.5 / 12.5 / 12 | buttons, tabs |
-| Detail | Regular | 12 / 11.5 / 11 | help, status |
-| Code | Source Code Pro | 11 / 10.5 / 10 | numbers in logs, paths, shortcuts |
+| Heading | Semibold | 20 / 19 / 18 | Dialog titles and major empty states |
+| Title | Semibold | 14 / 13 / 12 | Editor and inspector section titles |
+| Body | Regular | 14 / 13 / 12 | Interface text and values |
+| Label | Semibold | 14 / 13 / 12 | Buttons, tabs and field labels |
+| Detail | Regular | 12 / 11.5 / 11 | Help, metadata and status |
+| Code | Regular | 11 / 10.5 / 10 | Paths, shortcuts and technical values |
 
-Glyphs are hinted vertically only, with sub-pixel horizontal positioning, so
-baselines stay sharp and spacing stays even. Straight icon strokes snap to
-whole pixels. Below one device pixel per point (a zoomed-out browser) any UI
-text gets rough; the web playground refuses to draw that small.
+## Rules
 
-Sentence case everywhere. No all-caps headings.
+- Use sentence case. Avoid all-caps labels and unnecessary letter spacing.
+- Keep numeric values and units visually grouped.
+- Use the code face only when monospaced alignment or technical context helps.
+- Do not use tiny text to make a panel fit. Prefer a denser layout or scrolling.
+- Reserve semibold for hierarchy and control labels; do not bold every row.
+- Keep line height comfortable for reading, even in Dense mode.
+
+Glyphs are hinted vertically with sub-pixel horizontal positioning. The browser
+playground keeps text at a readable device-pixel size rather than shrinking
+the whole interface below legibility.

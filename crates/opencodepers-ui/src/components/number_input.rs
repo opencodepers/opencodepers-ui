@@ -35,9 +35,10 @@ pub struct NumberInput<'a> {
     pub(crate) unit: &'a str,
     pub(crate) steppers: bool,
     pub(crate) width: Option<f32>,
-    pub(crate) label: Option<&'a str>,
+    pub(crate) label: Option<String>,
     pub(crate) inline: Option<&'a str>,
     pub(crate) default_value: Option<f64>,
+    pub(crate) mixed: bool,
     pub(crate) join: Join,
     pub(crate) fill: bool,
 }
@@ -68,6 +69,7 @@ impl<'a> NumberInput<'a> {
             label: None,
             inline: None,
             default_value: None,
+            mixed: false,
             join: Join::Alone,
             fill: false,
         }
@@ -98,8 +100,8 @@ impl<'a> NumberInput<'a> {
         self
     }
     /// Accessible name. Not needed with `inline` or inside a `property_row`.
-    pub fn label(mut self, label: &'a str) -> Self {
-        self.label = Some(label);
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
         self
     }
     /// Show a label inside the field, value on the right.
@@ -109,6 +111,12 @@ impl<'a> NumberInput<'a> {
     }
     pub fn default_value(mut self, v: f64) -> Self {
         self.default_value = Some(v);
+        self
+    }
+    /// Show an em dash for a value that differs across a multi-selection.
+    /// The first valid edit becomes the new value and marks the response changed.
+    pub fn mixed_value(mut self, mixed: bool) -> Self {
+        self.mixed = mixed;
         self
     }
     pub fn join(mut self, join: Join) -> Self {
@@ -134,7 +142,8 @@ impl Widget for NumberInput<'_> {
         let draft: Option<String> = ui.data(|d| d.get_temp(draft_id));
         let before = *self.value;
         let mut v = before;
-        let name = accessible_name(ui, self.label.or(self.inline), "Value");
+        let mut applied_mixed = false;
+        let name = accessible_name(ui, self.label.as_deref().or(self.inline), "Value");
         let (lo, hi) = (*self.range.start(), *self.range.end());
         let bounded = lo > f64::MIN && hi < f64::MAX && hi > lo;
 
@@ -159,6 +168,7 @@ impl Widget for NumberInput<'_> {
             if r.lost_focus() {
                 if !escape && let Some(n) = parse(&text, self.unit) {
                     v = tidy(n, &self.range, self.decimals);
+                    applied_mixed = self.mixed;
                 }
                 ui.data_mut(|d| d.remove::<String>(draft_id));
                 if ui.input(|i| i.key_pressed(Key::Enter) || i.key_pressed(Key::Escape)) {
@@ -249,9 +259,14 @@ impl Widget for NumberInput<'_> {
                 && key(ui, Key::Backspace)
             {
                 v = tidy(d, &self.range, self.decimals);
+                applied_mixed = self.mixed;
             }
             if r.clicked() {
-                let value = format!("{:.*}", self.decimals, v);
+                let value = if self.mixed {
+                    String::new()
+                } else {
+                    format!("{:.*}", self.decimals, v)
+                };
                 let end = value.chars().count();
                 ui.data_mut(|d| d.insert_temp(draft_id, value));
                 ui.memory_mut(|mem| mem.request_focus(edit_id));
@@ -269,7 +284,9 @@ impl Widget for NumberInput<'_> {
             hint(
                 ui,
                 &r,
-                if self.default_value.is_some() {
+                if self.mixed {
+                    "Mixed values · Click to set every selected item to one value"
+                } else if self.default_value.is_some() {
                     "Drag: change   Shift: precise   Ctrl: snap   Click: type   Backspace: reset"
                 } else {
                     "Drag: change   Shift: precise   Ctrl: snap   Click: type"
@@ -302,13 +319,17 @@ impl Widget for NumberInput<'_> {
                     .rect_filled(inner, corners, bar);
             }
 
-            let value = format!(
-                "{:.*}{}{}",
-                self.decimals,
-                v,
-                if self.unit.is_empty() { "" } else { " " },
-                self.unit
-            );
+            let value = if self.mixed && v == before {
+                "—".to_owned()
+            } else {
+                format!(
+                    "{:.*}{}{}",
+                    self.decimals,
+                    v,
+                    if self.unit.is_empty() { "" } else { " " },
+                    self.unit
+                )
+            };
             let font = theme.font(TextRole::Body);
             let clip = ui
                 .painter()
@@ -377,7 +398,7 @@ impl Widget for NumberInput<'_> {
         };
 
         response.flags.remove(egui::response::Flags::CHANGED);
-        if v != before {
+        if v != before || applied_mixed {
             *self.value = v;
             response.mark_changed();
         }
@@ -387,7 +408,11 @@ impl Widget for NumberInput<'_> {
                 WidgetInfo::slider(ui.is_enabled(), *self.value, &name)
             } else {
                 let mut info = WidgetInfo::drag_value(ui.is_enabled(), *self.value);
-                info.label = Some(name.clone());
+                info.label = Some(if self.mixed && !applied_mixed {
+                    format!("{name}, mixed values")
+                } else {
+                    name.clone()
+                });
                 info
             }
         });

@@ -28,6 +28,10 @@ pub enum BannerTone {
     Neutral,
     /// A tip, a success or a link to more detail, in the accent wash.
     Accent,
+    /// A completed operation or ready state.
+    Success,
+    /// A non-blocking issue that needs attention.
+    Warning,
     /// An error that needs attention, on the danger fill.
     Danger,
 }
@@ -92,6 +96,8 @@ impl<'a> Banner<'a> {
         let (bg, fg, edge, default_icon) = match self.tone {
             BannerTone::Neutral => (p.control, p.text, p.border_strong, Icon::Alert),
             BannerTone::Accent => (p.accent_soft, p.text, p.accent_text, Icon::Check),
+            BannerTone::Success => (p.success, p.on_success, p.success_text, Icon::Check),
+            BannerTone::Warning => (p.warning, p.on_warning, p.warning_text, Icon::Alert),
             BannerTone::Danger => (p.danger, p.on_danger, p.danger_active, Icon::Alert),
         };
         let icon = self.icon.unwrap_or(default_icon);

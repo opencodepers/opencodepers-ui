@@ -8,8 +8,11 @@ use eframe::egui::{
 use opencodepers_ui::primitives::{self, Join, property_row};
 use opencodepers_ui::tokens::mix;
 use opencodepers_ui::*;
+use opencodepers_ui::{TreeNode, TreeView};
 
 struct Node {
+    key: String,
+    parent: Option<&'static str>,
     name: String,
     icon: Icon,
     visible: bool,
@@ -25,6 +28,10 @@ pub struct Workspace {
     species: usize,
     bark: usize,
     lod: usize,
+    location: [f64; 3],
+    rotation: [f64; 3],
+    scale: [f64; 3],
+    leaf_color: Color32,
     preset: String,
     path: String,
     grid: bool,
@@ -39,7 +46,9 @@ pub struct Workspace {
 
 impl Default for Workspace {
     fn default() -> Self {
-        let node = |name: &str, icon| Node {
+        let node = |key: &str, parent: Option<&'static str>, name: &str, icon| Node {
+            key: key.to_owned(),
+            parent,
             name: name.into(),
             icon,
             visible: true,
@@ -47,13 +56,13 @@ impl Default for Workspace {
         Self {
             tree: TreeParams::default(),
             nodes: vec![
-                node("English Oak", Icon::Leaf),
-                node("Trunk", Icon::Cube),
-                node("Primary branches", Icon::Layers),
-                node("Twigs", Icon::Layers),
-                node("Leaf cards", Icon::Leaf),
-                node("Ground scatter", Icon::Grid),
-                node("Wind field", Icon::Sliders),
+                node("oak", None, "English Oak", Icon::Leaf),
+                node("trunk", Some("oak"), "Trunk", Icon::Cube),
+                node("branches", Some("oak"), "Primary branches", Icon::Layers),
+                node("twigs", Some("branches"), "Twigs", Icon::Layers),
+                node("leaf-cards", Some("branches"), "Leaf cards", Icon::Leaf),
+                node("ground-scatter", Some("oak"), "Ground scatter", Icon::Grid),
+                node("wind-field", Some("oak"), "Wind field", Icon::Sliders),
             ],
             selected: 0,
             filter: String::new(),
@@ -62,6 +71,10 @@ impl Default for Workspace {
             species: 0,
             bark: 1,
             lod: 0,
+            location: [0.0, 0.0, 0.0],
+            rotation: [0.0, 0.0, 0.0],
+            scale: [1.0, 1.0, 1.0],
+            leaf_color: Color32::from_rgb(0x6F, 0x94, 0x55),
             preset: "Autumn hedgerow".into(),
             path: "exports/oak_01".into(),
             grid: true,
@@ -95,9 +108,10 @@ impl Workspace {
         let frame = |margin: i8| {
             egui::Frame::new()
                 .fill(p.surface)
+                .stroke(Stroke::new(1.0, p.border))
                 .inner_margin(egui::Margin::same(margin))
                 .outer_margin(egui::Margin::same(1))
-                .corner_radius(4)
+                .corner_radius(2)
         };
 
         if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(Modifiers::COMMAND, Key::G)))
@@ -126,6 +140,76 @@ impl Workspace {
                 + 1.0;
             ui.ctx().request_repaint();
         }
+
+        Panel::top("workspace-toolbar")
+            .show_separator_line(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(p.surface)
+                    .inner_margin(egui::Margin::symmetric(8, 3)),
+            )
+            .show(ui, |ui| {
+                Toolbar::new()
+                    .group(|ui| {
+                        ui.label(
+                            egui::RichText::new("Forest generator")
+                                .font(fonts::semibold(m.font))
+                                .color(p.text),
+                        );
+                        ui.separator();
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "{} / {}",
+                                self.preset, SPECIES[self.species]
+                            ))
+                            .font(fonts::regular(m.font_small))
+                            .color(p.text_muted),
+                        );
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.add(Badge::new("Live preview").tone(BadgeTone::Success));
+                            if ui
+                                .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
+                                .clicked()
+                            {
+                                self.grid = !self.grid;
+                            }
+                            if ui
+                                .add(
+                                    IconButton::new(Icon::Cube, "Wireframe")
+                                        .selected(self.wireframe),
+                                )
+                                .clicked()
+                            {
+                                self.wireframe = !self.wireframe;
+                            }
+                            ui.separator();
+                            if ui
+                                .add_enabled(self.can_redo(), IconButton::new(Icon::Redo, "Redo"))
+                                .clicked()
+                            {
+                                self.redo();
+                            }
+                            if ui
+                                .add_enabled(self.can_undo(), IconButton::new(Icon::Undo, "Undo"))
+                                .clicked()
+                            {
+                                self.undo();
+                            }
+                            ui.separator();
+                            if ui
+                                .add(
+                                    Button::primary("Grow tree")
+                                        .icon(Icon::Play)
+                                        .shortcut("Ctrl+G"),
+                                )
+                                .clicked()
+                            {
+                                self.regrow();
+                            }
+                        });
+                    })
+                    .show(ui);
+            });
 
         Panel::bottom("timeline")
             .show_separator_line(false)
@@ -204,7 +288,8 @@ impl Workspace {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
-                    .fill(p.canvas)
+                    .fill(p.well)
+                    .stroke(Stroke::new(1.0, p.border))
                     .outer_margin(egui::Margin::same(1)),
             )
             .show(ui, |ui| self.viewport(ui));
@@ -252,6 +337,33 @@ impl Workspace {
         self.status = format!("Grew seed {}", self.tree.seed);
     }
 
+    fn matches_filter(nodes: &[Node], index: usize, query: &str) -> bool {
+        if query.is_empty() || nodes[index].name.to_lowercase().contains(query) {
+            return true;
+        }
+        nodes.iter().any(|candidate| {
+            if !candidate.name.to_lowercase().contains(query) {
+                return false;
+            }
+            let mut parent = candidate.parent;
+            let mut depth = 0;
+            while let Some(key) = parent {
+                if key == nodes[index].key.as_str() {
+                    return true;
+                }
+                parent = nodes
+                    .iter()
+                    .find(|node| node.key == key)
+                    .and_then(|node| node.parent);
+                depth += 1;
+                if depth > nodes.len() {
+                    break;
+                }
+            }
+            false
+        })
+    }
+
     fn outliner(&mut self, ui: &mut egui::Ui) {
         let theme = ui.theme();
         let (p, m) = (theme.palette, theme.metrics);
@@ -261,77 +373,54 @@ impl Workspace {
             .actions(|ui| add = ui.add(IconButton::new(Icon::Plus, "Add layer")).clicked())
             .show(ui, |ui| {
                 ui.add(TextInput::search(&mut self.filter).hint("Filter layers"));
-                let q = self.filter.to_lowercase();
-                ui.spacing_mut().item_spacing.y = 1.0;
-                for i in 0..self.nodes.len() {
-                    if !self.nodes[i].name.to_lowercase().contains(&q) {
-                        continue;
-                    }
-                    ui.push_id(i, |ui| {
-                        let (row, _) = ui.allocate_exact_size(
-                            vec2(ui.available_width(), m.control),
-                            Sense::hover(),
-                        );
-                        let pick = ui.interact(row, ui.scope_id().with("row"), Sense::CLICK);
-                        if pick.clicked() {
-                            self.selected = i;
-                        }
-                        if self.selected == i {
-                            ui.painter().rect_filled(row, 3, p.accent_soft);
-                        } else if ui.rect_contains_pointer(row) {
-                            ui.painter().rect_filled(row, 3, p.control);
-                        }
-                        let indent = if i == 0 { 2.0 } else { 12.0 };
-                        let node = &mut self.nodes[i];
-                        let tint = if node.visible {
-                            p.text_muted
+                let query = self.filter.to_lowercase();
+                let mut selected_key = self
+                    .nodes
+                    .get(self.selected)
+                    .map(|node| node.key.to_owned());
+                let tree_nodes: Vec<TreeNode<'_>> = self
+                    .nodes
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| Self::matches_filter(&self.nodes, *index, &query))
+                    .map(|(index, node)| {
+                        let item = TreeNode::new(&node.key, &node.name)
+                            .icon(node.icon)
+                            .detail(if index == 0 { "Species" } else { "Layer" });
+                        if let Some(parent) = node.parent {
+                            item.parent(parent)
                         } else {
-                            p.text_faint
-                        };
-                        node.icon.paint(
-                            ui.painter(),
-                            pos2(row.left() + indent + m.icon / 2.0, row.center().y),
-                            m.icon - 1.0,
-                            tint,
-                        );
-                        let name = egui::Rect::from_min_max(
-                            pos2(row.left() + indent + m.icon + 2.0, row.top()),
-                            pos2(row.right() - m.control, row.bottom()),
-                        );
-                        ui.scope_builder(egui::UiBuilder::new().max_rect(name), |ui| {
-                            if ui
-                                .add(TextInput::editable(&mut node.name).label("Layer name"))
-                                .clicked()
-                            {
-                                self.selected = i;
-                            }
-                        });
-                        let eye = egui::Rect::from_min_max(
-                            pos2(row.right() - m.control, row.top()),
-                            row.max,
-                        );
-                        let icon = if node.visible { Icon::Eye } else { Icon::Minus };
-                        if ui
-                            .put(
-                                eye,
-                                IconButton::new(icon, if node.visible { "Hide" } else { "Show" }),
-                            )
-                            .clicked()
-                        {
-                            node.visible = !node.visible;
+                            item.expanded(true)
                         }
-                    });
+                    })
+                    .collect();
+                TreeView::new(&tree_nodes, &mut selected_key).show(ui);
+                drop(tree_nodes);
+
+                if let Some(index) =
+                    selected_key.and_then(|key| self.nodes.iter().position(|node| node.key == key))
+                {
+                    self.selected = index;
+                }
+
+                if let Some(node) = self.nodes.get_mut(self.selected) {
+                    ui.add(Toggle::new(&mut node.visible).label("Visible").checkbox());
+                    property_row(ui, "Name", |ui| ui.add(TextInput::editable(&mut node.name)));
                 }
                 ui.add_space(m.gap);
                 ui.label(
-                    egui::RichText::new("Double-click a name to rename")
+                    egui::RichText::new(format!("{} scene items", self.nodes.len()))
                         .size(m.font_small)
                         .color(p.text_muted),
                 );
             });
         if add {
+            let next = self.nodes.len();
+            let key = format!("layer-{next:02}");
             self.nodes.push(Node {
-                name: format!("Layer {}", self.nodes.len()),
+                key,
+                parent: Some("oak"),
+                name: format!("Layer {next}"),
                 icon: Icon::Layers,
                 visible: true,
             });
@@ -343,7 +432,7 @@ impl Workspace {
                 ui.add(TextInput::new(&mut self.preset).label("Preset name"));
                 ui.horizontal(|ui| {
                     if ui.add(Button::new("Save").icon(Icon::Check)).clicked() {
-                        self.status = format!("Saved \u{201c}{}\u{201d}", self.preset);
+                        self.status = format!("Saved “{}”", self.preset);
                     }
                     let can_delete = self.selected > 0 && self.selected < self.nodes.len();
                     if ui
@@ -374,6 +463,7 @@ impl Workspace {
                     let tabs = [
                         Tab::new("Shape").icon(Icon::Cube),
                         Tab::new("Foliage").icon(Icon::Leaf),
+                        Tab::new("Transform").icon(Icon::Move),
                         Tab::new("Export").icon(Icon::Export),
                     ];
                     ui.add(Tabs::new(&mut self.inspector_tab, &tabs).vertical());
@@ -387,11 +477,55 @@ impl Workspace {
                         match self.inspector_tab {
                             0 => self.shape(ui),
                             1 => self.foliage(ui),
+                            2 => self.transform(ui),
                             _ => self.export(ui),
                         }
                     });
             });
         });
+    }
+
+    fn transform(&mut self, ui: &mut egui::Ui) {
+        let mut reset = false;
+        SectionHeader::new("Transform")
+            .actions(|ui| {
+                reset = ui
+                    .add(IconButton::new(Icon::Undo, "Reset transform"))
+                    .clicked();
+            })
+            .show(ui, |ui| {
+                ui.add(
+                    VectorInput::new(&mut self.location)
+                        .label("Location")
+                        .unit("m")
+                        .range(-10000.0..=10000.0)
+                        .step(0.01)
+                        .decimals(3)
+                        .default_value([0.0, 0.0, 0.0]),
+                );
+                ui.add(
+                    VectorInput::new(&mut self.rotation)
+                        .label("Rotation")
+                        .unit("°")
+                        .range(-360.0..=360.0)
+                        .step(1.0)
+                        .decimals(1)
+                        .default_value([0.0, 0.0, 0.0]),
+                );
+                ui.add(
+                    VectorInput::new(&mut self.scale)
+                        .label("Scale")
+                        .range(0.001..=1000.0)
+                        .step(0.01)
+                        .decimals(3)
+                        .default_value([1.0, 1.0, 1.0]),
+                );
+            });
+        if reset {
+            self.location = [0.0, 0.0, 0.0];
+            self.rotation = [0.0, 0.0, 0.0];
+            self.scale = [1.0, 1.0, 1.0];
+        }
     }
 
     fn shape(&mut self, ui: &mut egui::Ui) {
@@ -405,14 +539,16 @@ impl Workspace {
                     .label("Species"),
             );
             ui.horizontal(|ui| {
-                let w =
-                    ui.available_width() - ui.theme().metrics.control - ui.spacing().item_spacing.x;
+                let gap = ui.spacing().item_spacing.x;
+                let control = ui.theme().metrics.control;
+                let width = ui.available_width() - control * 2.0 - gap * 2.0;
                 ui.add(
                     NumberInput::new(&mut t.seed)
                         .inline("Seed")
                         .range(0.0..=9999.0)
-                        .width(w),
+                        .width(width),
                 );
+                primitives::reset_to_default(ui, &mut t.seed, &d.seed, "Reset seed");
                 if ui
                     .add(
                         IconButton::new(Icon::Shuffle, "New seed")
@@ -503,16 +639,6 @@ impl Workspace {
                 );
             });
         });
-        egui::Frame::new()
-            .inner_margin(egui::Margin::symmetric(4, 4))
-            .show(ui, |ui| {
-                if ui
-                    .add(Button::primary("Grow tree").shortcut("Ctrl+G").full_width())
-                    .clicked()
-                {
-                    self.regrow();
-                }
-            });
     }
 
     fn foliage(&mut self, ui: &mut egui::Ui) {
@@ -540,6 +666,9 @@ impl Workspace {
                     );
                 });
             });
+        });
+        SectionHeader::new("Colour").show(ui, |ui| {
+            ui.add(ColorInput::new(&mut self.leaf_color).label("Leaf colour"));
         });
         SectionHeader::new("Level of detail").show(ui, |ui| {
             property_row(ui, "Active LOD", |ui| {
@@ -587,7 +716,7 @@ impl Workspace {
         if self.grid {
             let horizon = rect.bottom() - rect.height() * 0.22;
             let base = rect.bottom() - rect.height() * 0.08;
-            let line = Stroke::new(1.0, mix(p.canvas, p.border_strong, 0.45));
+            let line = Stroke::new(1.0, mix(p.well, p.border_strong, 0.35));
             for k in -8..=8 {
                 let k = k as f32;
                 painter.line_segment(
@@ -603,7 +732,7 @@ impl Workspace {
             }
             painter.hline(rect.x_range(), base, Stroke::new(1.0, p.border_strong));
         }
-        let green = Color32::from_rgb(0x6F, 0x94, 0x55);
+        let green = self.leaf_color;
         let look = Look {
             bark: mix(p.text_muted, Color32::from_rgb(0x7A, 0x5C, 0x46), 0.7),
             leaf: [
@@ -636,43 +765,20 @@ impl Workspace {
             "{}\n{} branches\n{} leaves\nseed {}",
             SPECIES[self.species], stats.branches, stats.leaves, self.tree.seed
         );
-        painter.text(
-            rect.min + vec2(10.0, 8.0),
-            Align2::LEFT_TOP,
-            info,
-            fonts::mono(m.font_small),
-            p.text_muted,
-        );
-
-        let bar = egui::Rect::from_min_size(
-            pos2(rect.right() - m.control * 2.0 - 20.0, rect.top() + 8.0),
-            vec2(m.control * 2.0 + 12.0, m.control + 6.0),
-        );
+        let info_rect = egui::Rect::from_min_size(rect.min + vec2(10.0, 10.0), vec2(174.0, 68.0));
         painter.rect(
-            bar,
+            info_rect,
             4,
             p.surface,
             Stroke::new(1.0, p.border),
             egui::StrokeKind::Inside,
         );
-        ui.scope_builder(
-            egui::UiBuilder::new()
-                .max_rect(bar.shrink(3.0))
-                .layout(Layout::left_to_right(Align::Center)),
-            |ui| {
-                if ui
-                    .add(IconButton::new(Icon::Grid, "Ground grid").selected(self.grid))
-                    .clicked()
-                {
-                    self.grid = !self.grid;
-                }
-                if ui
-                    .add(IconButton::new(Icon::Cube, "Wireframe").selected(self.wireframe))
-                    .clicked()
-                {
-                    self.wireframe = !self.wireframe;
-                }
-            },
+        painter.text(
+            info_rect.min + vec2(8.0, 7.0),
+            Align2::LEFT_TOP,
+            info,
+            fonts::mono(m.font_small),
+            p.text_muted,
         );
     }
 }

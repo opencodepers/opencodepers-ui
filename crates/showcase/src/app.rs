@@ -4,7 +4,7 @@ use crate::{gallery::Gallery, workspace::Workspace};
 use eframe::egui::{self, Panel};
 use opencodepers_ui::*;
 
-const APPS: [Accent; 4] = [GROVE, STREAM, MUSLIN, CORE];
+const APPS: [Accent; 5] = [GROVE, STREAM, MUSLIN, CORE, OPENEMBER];
 
 pub struct App {
     page: usize,
@@ -114,20 +114,21 @@ impl eframe::App for App {
         let p = before.palette;
         let m = before.metrics;
         let bar = egui::Frame::new()
-            .fill(p.canvas)
-            .inner_margin(egui::Margin::symmetric(8, 3));
+            .fill(p.surface)
+            .inner_margin(egui::Margin::symmetric(12, 4));
         Panel::top("app-bar")
             .show_separator_line(false)
             .frame(bar)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    Icon::Leaf.show(ui, m.icon + 2.0, p.accent_text);
+                    Icon::Layers.show(ui, m.icon + 2.0, p.accent_text);
                     ui.label(
-                        egui::RichText::new(APPS[self.app].name)
+                        egui::RichText::new("OpenCodePers")
                             .font(fonts::semibold(m.font))
                             .color(p.text),
                     );
-                    ui.add_space(m.gap);
+                    ui.add(Badge::new("UI library"));
+                    ui.separator();
                     self.menus(ui);
                     ui.add_space(m.gap * 3.0);
                     ui.add(Tabs::new(
@@ -162,28 +163,29 @@ impl eframe::App for App {
                     });
                 });
             });
-        // Status bar: what the mouse and keys do here, then the last result.
+        // Contextual editor help and current operation state.
         Panel::bottom("status")
             .show_separator_line(false)
-            .frame(bar)
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    let hint = primitives::current_hint(ui.ctx())
-                        .unwrap_or("Tab: next control   Hover a control to see what it does");
-                    let font = before.font(TextRole::Detail);
-                    ui.label(
-                        egui::RichText::new(hint)
-                            .font(font.clone())
-                            .color(p.text_muted),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let hint = primitives::current_hint(ui.ctx())
+                    .unwrap_or("Tab: next control   Hover a control to see what it does");
+                let font = before.font(TextRole::Detail);
+                StatusBar::new()
+                    .left(|ui| {
                         ui.label(
-                            egui::RichText::new(&self.workspace.status)
-                                .font(font)
+                            egui::RichText::new(hint)
+                                .font(font.clone())
                                 .color(p.text_muted),
                         );
-                    });
-                });
+                    })
+                    .right(|ui| {
+                        ui.label(
+                            egui::RichText::new(&self.workspace.status)
+                                .font(font.clone())
+                                .color(p.text_muted),
+                        );
+                    })
+                    .show(ui);
             });
         let after = self.theme();
         if after != before {

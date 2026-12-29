@@ -174,11 +174,11 @@ impl ThemeExt for Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tokens::{CORE, GROVE, MUSLIN, STREAM, contrast};
+    use crate::tokens::{CORE, GROVE, MUSLIN, OPENEMBER, STREAM, contrast};
 
     #[test]
     fn text_contrast_meets_wcag_aa_in_every_theme() {
-        for accent in [CORE, GROVE, STREAM, MUSLIN] {
+        for accent in [CORE, GROVE, STREAM, MUSLIN, OPENEMBER] {
             for mode in [Mode::Dark, Mode::Light] {
                 let p = Theme::new(accent, mode, Density::Compact).palette;
                 let danger_text = p.danger_text();
@@ -208,6 +208,10 @@ mod tests {
                     ("on accent", p.on_accent, p.accent),
                     ("on accent hover", p.on_accent, p.accent_hover),
                     ("on accent active", p.on_accent, p.accent_active),
+                    ("on success", p.on_success, p.success),
+                    ("on warning", p.on_warning, p.warning),
+                    ("success badge", p.success_text, p.success_soft),
+                    ("warning badge", p.warning_text, p.warning_soft),
                     ("on danger", p.on_danger, p.danger),
                     ("on danger hover", p.on_danger, p.danger_hover),
                     ("on danger active", p.on_danger, p.danger_active),
@@ -217,6 +221,8 @@ mod tests {
                     ("accent hover text", p.on_accent, p.accent_hover),
                     ("badge neutral", p.text_muted, p.control),
                     ("badge accent", p.accent_text, p.accent_soft),
+                    ("badge success", p.success_text, p.success_soft),
+                    ("badge warning", p.warning_text, p.warning_soft),
                     ("banner neutral", p.text, p.control),
                     ("banner accent", p.text, p.accent_soft),
                     ("banner danger", p.on_danger, p.danger),

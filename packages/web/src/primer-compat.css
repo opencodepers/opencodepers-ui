@@ -1,0 +1,90 @@
+/*
+ * Optional bridge for existing GitHub Primer-based web frontends.
+ * Load after Primer's primitive CSS and before app layout CSS. It remaps
+ * Primer semantic variables to OpenCodePers roles without rewriting markup.
+ */
+[data-op-ui] {
+  --color-canvas-default: var(--op-canvas);
+  --color-canvas-subtle: var(--op-surface);
+  --color-canvas-inset: var(--op-well);
+  --color-canvas-overlay: var(--op-overlay);
+  --color-fg-default: var(--op-text);
+  --color-fg-muted: var(--op-text-muted);
+  --color-fg-subtle: var(--op-text-faint);
+  --color-border-default: var(--op-border);
+  --color-border-muted: color-mix(in srgb, var(--op-border) 65%, transparent);
+  --color-border-strong: var(--op-border-strong);
+  --color-accent-fg: var(--op-accent-text);
+  --color-accent-emphasis: var(--op-accent-fill);
+  --color-accent-muted: var(--op-accent-soft);
+  --color-success-fg: var(--op-success-text);
+  --color-success-emphasis: var(--op-success);
+  --color-success-muted: var(--op-success-soft);
+  --color-attention-fg: var(--op-warning-text);
+  --color-attention-emphasis: var(--op-warning);
+  --color-attention-muted: var(--op-warning-soft);
+  --color-danger-fg: var(--op-danger);
+  --color-danger-emphasis: var(--op-danger);
+  --color-neutral-muted: var(--op-control);
+}
+
+[data-op-ui] .btn {
+  min-height: var(--op-control-height);
+  border-radius: var(--op-radius-control);
+  font: 500 var(--op-font-size)/1.2 var(--op-font-sans);
+  box-shadow: none;
+}
+[data-op-ui] .btn-primary {
+  color: var(--op-on-accent);
+  background: var(--op-accent-fill);
+  border-color: var(--op-accent-fill);
+}
+[data-op-ui] .btn-primary:hover {
+  background: var(--op-accent-hover);
+  border-color: var(--op-accent-hover);
+}
+[data-op-ui] .Box {
+  color: var(--op-text);
+  background: var(--op-surface);
+  border-color: var(--op-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-op-ui] .Box-header {
+  color: var(--op-text);
+  background: var(--op-surface);
+  border-bottom-color: var(--op-border);
+}
+[data-op-ui] .Box-title { color: var(--op-text); }
+[data-op-ui] .form-control,
+[data-op-ui] .form-select,
+[data-op-ui] select,
+[data-op-ui] textarea {
+  min-height: var(--op-control-height);
+  color: var(--op-text);
+  background-color: var(--op-well);
+  border-color: var(--op-border-strong);
+  border-radius: var(--op-radius-control);
+  font: 400 var(--op-font-size)/1.25 var(--op-font-sans);
+}
+[data-op-ui] .Label {
+  border-radius: 4px;
+  font-size: var(--op-font-small);
+  font-weight: 550;
+}
+[data-op-ui] .Label--accent {
+  color: var(--op-accent-text);
+  background: var(--op-accent-soft);
+}
+[data-op-ui] .Counter {
+  color: var(--op-text-muted);
+  background: var(--op-control);
+}
+[data-op-ui] table { color: var(--op-text); }
+[data-op-ui] th {
+  color: var(--op-text-muted);
+  background: var(--op-surface);
+  border-bottom-color: var(--op-border-strong);
+}
+[data-op-ui] td { border-bottom-color: var(--op-border); }
+[data-op-ui] ::selection { color: var(--op-text); background: var(--op-accent-soft); }

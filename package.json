@@ -1,0 +1,22 @@
+{
+  "name": "@opencodepers/ui-web",
+  "version": "0.2.0",
+  "description": "The OpenCodePers creative-software design system for browser interfaces.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": "./packages/web/src/index.js",
+    "./styles.css": "./packages/web/src/index.css",
+    "./tokens.css": "./packages/web/src/tokens.css",
+    "./components.css": "./packages/web/src/components.css",
+    "./primer-compat.css": "./packages/web/src/primer-compat.css"
+  },
+  "files": ["packages/web/README.md", "packages/web/src/"],
+  "scripts": {
+    "test": "node --test packages/web/tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

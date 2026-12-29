@@ -86,9 +86,9 @@ impl Widget for Button<'_> {
                 Color32::TRANSPARENT,
             ),
             ButtonVariant::Secondary => (
-                [p.control, p.control_hover, p.control_active],
+                [p.surface, p.control_hover, p.control_active],
                 p.text,
-                p.border,
+                p.border_strong,
             ),
             ButtonVariant::Subtle => (subtle_fills(&p), p.text, Color32::TRANSPARENT),
             ButtonVariant::Destructive => (

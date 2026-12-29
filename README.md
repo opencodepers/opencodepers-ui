@@ -1,18 +1,35 @@
 # opencodepers-ui
 
-The OpenCodePers design system for native desktop apps, built on
-[egui](https://github.com/emilk/egui) 0.38. It is a Rust crate (Stream, Grove
-and Muslin are Rust apps, so there is no npm package).
+The OpenCodePers design system for native desktop and browser apps. It has
+two matching renderers: the Rust/egui crate for desktop and egui/WebAssembly
+apps, and the framework-free @opencodepers/ui-web package for DOM-based web
+frontends such as Muslin Web and OpenEmber Web. Both use the same semantic
+palette, product accents, density scale, typography roles and editor anatomy.
 
 ## Try it
 
 ```sh
-cargo run --release -p showcase      # native playground
-python3 web/build.py                 # one-file browser build in web/dist/
+cargo run --release -p showcase      # native egui playground
+python3 web/build.py                 # same egui UI in a WASM canvas
+npm test                             # DOM web package tests
 ```
 
-The browser build needs `rustup target add wasm32-unknown-unknown` and
-`cargo install wasm-bindgen-cli --version <version in Cargo.lock>`.
+There are two browser renderers. The WASM build runs the same egui editor UI
+inside a canvas. The DOM package, `@opencodepers/ui-web`, provides native HTML
+controls and responsive panels for web-first pages and React/Next.js apps.
+They share design tokens and layout language, not the same rendering widgets.
+See [the web build guide](docs/WEB.md) and
+[the DOM package guide](packages/web/README.md).
+
+## Web UI
+
+The DOM web package is available from the repository root as
+@opencodepers/ui-web. It includes semantic CSS tokens, responsive editor
+layouts, controls, inspector rows, tabs, tables, status bars and optional
+keyboard/pointer behaviours. It has no runtime framework dependency.
+
+See [Web adoption](docs/web-adoption.md) and the browser reference at
+[packages/web/demo/index.html](packages/web/demo/index.html).
 
 ## Install
 
@@ -30,20 +47,26 @@ opencodepers-ui = { git = "https://github.com/opencodepers/opencodepers-ui", tag
 
 Or track a branch: `git = "https://github.com/opencodepers/opencodepers-ui", branch = "main"`.
 
-Your app must use **egui 0.38**. Two egui versions cannot share widgets.
-Moving an existing app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
+The Rust crate requires **egui 0.38**. Two egui versions cannot share widgets.
+DOM-only apps can use `@opencodepers/ui-web` without Rust or egui.
+Moving an existing Rust app onto the kit? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
 
 ## Components
 
-23 components and counting. The 0.2.0 kit has:
+42 components in the current design branch, including controls for
+high-density creative applications:
 
 | Group | Components |
 |---|---|
-| Actions | `Button`, `IconButton`, `Splitter` |
-| Text | `TextInput`, `NumberInput`, `Slider` |
-| Selection | `Checkbox`, `Toggle`, `Radio` / `RadioGroup`, `Segmented`, `Dropdown`, `Tabs`, `AccentPicker` |
-| Feedback | `Badge`, `ProgressBar`, `Spinner`, `Banner`, `Tooltip` |
-| Panels | `SectionHeader`, `Scroll`, `ListRow`, `Modal`, `ContextMenu` |
+| Actions | Button, IconButton, Toolbar, CommandPalette |
+| Numeric and text | TextInput, NumberInput, VectorInput, RangeInput, Slider |
+| Selection | Checkbox, Toggle, Radio / RadioGroup, Segmented, Dropdown, Tabs, AccentPicker |
+| Data and panels | AssetBrowser, NodeCanvas, ListRow, TreeView, DataTable, SectionHeader, Scroll, Splitter, Modal, ContextMenu, Popover |
+| Workspace | DockSpace, EditorTabBar |
+| Animation and curves | Timeline, TimelineTrackEditor, CurveEditor |
+| Appearance | ColorInput, ColorRamp |
+| Feedback and status | Badge, ProgressBar, Spinner, Banner, StatusBar, ToastHost, Tooltip |
+| Diagnostics | ProfilerPanel |
 
 ## Use
 
@@ -52,6 +75,7 @@ use opencodepers_ui::*;
 
 // At start-up, and again whenever the user changes theme or density.
 install(&cc.egui_ctx, &Theme::new(GROVE, Mode::Dark, Density::Compact));
+// OpenEmber also has a built-in accent: Theme::new(OPENEMBER, mode, density).
 
 // In your UI code.
 ui.add(Button::primary("Grow tree").icon(Icon::Play));
@@ -79,7 +103,12 @@ The only runtime dependency is `egui`.
 
 ## Docs
 
-- [Adoption guide](docs/ADOPTION.md): move an app onto the kit by git tag, step by step
+- [Adoption guide](docs/ADOPTION.md): move a Rust app onto the kit by git tag, step by step
+- [Web adoption](docs/web-adoption.md): use the matching browser renderer in DOM apps
+- [Web build guide](docs/WEB.md): choose the WASM canvas or native DOM renderer
+- [DOM package](packages/web/README.md): install and use the HTML/CSS web layer
+- [Design language](docs/design-language.md): Spectrum 2 clarity + Blender workspace principles
+- [Workspace examples](docs/workspace-examples.md): suggested layouts for the creative apps
 - [UX guide](docs/ux.md): layout, interaction, wording, accessibility
 - [Typography](docs/typography.md)
 - [Components](docs/components.md): APIs, examples, keyboard behaviour

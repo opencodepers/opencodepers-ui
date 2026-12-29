@@ -61,7 +61,7 @@ impl Widget for IconButton<'_> {
                 Color32::TRANSPARENT,
             ),
             ButtonVariant::Secondary => (
-                [p.control, p.control_hover, p.control_active],
+                [p.surface, p.control_hover, p.control_active],
                 p.text,
                 p.border_strong,
             ),

@@ -42,6 +42,14 @@ pub struct Palette {
     pub accent_soft: Color32,
     /// Accent that stays legible as text or a thin line on `surface`.
     pub accent_text: Color32,
+    pub success: Color32,
+    pub success_soft: Color32,
+    pub success_text: Color32,
+    pub on_success: Color32,
+    pub warning: Color32,
+    pub warning_soft: Color32,
+    pub warning_text: Color32,
+    pub on_warning: Color32,
     pub danger: Color32,
     pub danger_hover: Color32,
     pub danger_active: Color32,
@@ -80,6 +88,11 @@ pub const MUSLIN: Accent = Accent {
     fill: 0xB8307A,
     on_dark: 0xFFB0D4,
 };
+pub const OPENEMBER: Accent = Accent {
+    name: "OpenEmber",
+    fill: 0xBC4C00,
+    on_dark: 0xFFB38A,
+};
 
 /// Linear blend in sRGB space. `t` = 0 gives `a`, 1 gives `b`.
 pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
@@ -113,58 +126,74 @@ impl Palette {
         let accent_active = mix(a, black, 0.24);
         match mode {
             Mode::Dark => Self {
-                canvas: rgb(0x1D1D1D),
-                surface: rgb(0x323232),
-                control: rgb(0x505050),
-                control_hover: rgb(0x5C5C5C),
-                control_active: rgb(0x2A2A2A),
-                well: rgb(0x262626),
-                overlay: rgb(0x2C2C2C),
-                border: rgb(0x454545),
+                canvas: rgb(0x1F1F1F),
+                surface: rgb(0x292929),
+                control: rgb(0x3A3A3A),
+                control_hover: rgb(0x454545),
+                control_active: rgb(0x333333),
+                well: rgb(0x171717),
+                overlay: rgb(0x303030),
+                border: rgb(0x414141),
                 // Control outlines carry 3:1 against every panel surface
                 // (was 0x6E6E6E, 2.5:1 on surface).
-                border_strong: rgb(0x808080),
-                text: rgb(0xEFEFEF),
-                text_muted: rgb(0xC4C4C4),
+                border_strong: rgb(0x858585),
+                text: rgb(0xF5F5F5),
+                text_muted: rgb(0xC8C8C8),
                 // Placeholder and quiet labels stay at WCAG AA body contrast
                 // on panels, wells and overlays (was 0x8A8A8A, 3.7:1).
-                text_faint: rgb(0x9C9C9C),
+                text_faint: rgb(0xA0A0A0),
                 accent: a,
                 accent_hover,
                 accent_active,
                 on_accent: white,
-                accent_soft: mix(rgb(0x323232), a, 0.28),
+                accent_soft: mix(rgb(0x292929), a, 0.22),
                 accent_text: rgb(accent.on_dark),
+                success: rgb(0x176B4D),
+                success_soft: mix(rgb(0x292929), rgb(0x176B4D), 0.28),
+                success_text: rgb(0x7CDDB4),
+                on_success: white,
+                warning: rgb(0x805600),
+                warning_soft: mix(rgb(0x292929), rgb(0x805600), 0.28),
+                warning_text: rgb(0xF2C36D),
+                on_warning: white,
                 danger: rgb(0xD7373F),
                 danger_hover: rgb(0xC9252D),
                 danger_active: rgb(0xBB121A),
                 on_danger: white,
             },
             Mode::Light => Self {
-                canvas: rgb(0xE1E1E1),
-                surface: rgb(0xF5F5F5),
+                canvas: rgb(0xE8E8E8),
+                surface: rgb(0xF8F8F8),
                 control: rgb(0xFFFFFF),
-                control_hover: rgb(0xEAEAEA),
-                control_active: rgb(0xDDDDDD),
-                well: rgb(0xFFFFFF),
+                control_hover: rgb(0xF0F0F0),
+                control_active: rgb(0xE5E5E5),
+                well: rgb(0xEEEEEE),
                 overlay: rgb(0xFFFFFF),
-                border: rgb(0xD5D5D5),
+                border: rgb(0xD1D1D1),
                 // Control outlines carry 3:1 against every panel surface
                 // (was 0x8E8E8E, 2.5:1 on the canvas).
-                border_strong: rgb(0x7A7A7A),
-                text: rgb(0x222222),
-                text_muted: rgb(0x505050),
+                border_strong: rgb(0x767676),
+                text: rgb(0x202020),
+                text_muted: rgb(0x555555),
                 // Placeholder and quiet labels at WCAG AA body contrast
                 // (was 0x8E8E8E, 3.0:1 on surface).
-                text_faint: rgb(0x6E6E6E),
+                text_faint: rgb(0x6A6A6A),
                 accent: a,
                 accent_hover,
                 accent_active,
                 on_accent: white,
-                accent_soft: mix(rgb(0xF5F5F5), a, 0.14),
+                accent_soft: mix(rgb(0xF8F8F8), a, 0.12),
                 accent_text: mix(a, black, 0.18),
                 // Deep enough for error text on light panels and for white
                 // text on the filled danger button (was 0xD7373F, 4.3:1).
+                success: rgb(0x1A684E),
+                success_soft: mix(rgb(0xF8F8F8), rgb(0x1A684E), 0.12),
+                success_text: rgb(0x15543F),
+                on_success: white,
+                warning: rgb(0x805100),
+                warning_soft: mix(rgb(0xF8F8F8), rgb(0x805100), 0.12),
+                warning_text: rgb(0x704600),
+                on_warning: white,
                 danger: rgb(0xC9252D),
                 danger_hover: rgb(0xB81F27),
                 danger_active: rgb(0xA81A22),
@@ -258,46 +287,46 @@ impl Metrics {
     pub const fn new(d: Density) -> Self {
         match d {
             Density::Comfortable => Self {
-                control: 28.0,
-                pad: 10.0,
-                gap: 6.0,
-                panel_pad: 10.0,
-                icon: 14.0,
-                font: 13.5,
+                control: 32.0,
+                pad: 12.0,
+                gap: 8.0,
+                panel_pad: 12.0,
+                icon: 16.0,
+                font: 14.0,
                 font_small: 12.0,
-                tab: 31.0,
-                section: 29.0,
-                label_col: 104.0,
+                tab: 34.0,
+                section: 30.0,
+                label_col: 112.0,
                 toggle_w: 28.0,
                 toggle_h: 15.0,
                 thumb: 13.0,
             },
             Density::Compact => Self {
-                control: 22.0,
-                pad: 8.0,
-                gap: 4.0,
-                panel_pad: 7.0,
-                icon: 13.0,
-                font: 12.5,
+                control: 26.0,
+                pad: 10.0,
+                gap: 5.0,
+                panel_pad: 8.0,
+                icon: 14.0,
+                font: 13.0,
                 font_small: 11.5,
-                tab: 25.0,
-                section: 23.0,
-                label_col: 92.0,
+                tab: 28.0,
+                section: 26.0,
+                label_col: 96.0,
                 toggle_w: 24.0,
                 toggle_h: 13.0,
                 thumb: 11.0,
             },
             Density::Dense => Self {
-                control: 19.0,
-                pad: 6.0,
-                gap: 2.0,
-                panel_pad: 4.0,
-                icon: 12.0,
+                control: 22.0,
+                pad: 8.0,
+                gap: 3.0,
+                panel_pad: 6.0,
+                icon: 13.0,
                 font: 12.0,
                 font_small: 11.0,
-                tab: 21.0,
-                section: 20.0,
-                label_col: 82.0,
+                tab: 24.0,
+                section: 22.0,
+                label_col: 88.0,
                 toggle_w: 20.0,
                 toggle_h: 11.0,
                 thumb: 9.0,
@@ -308,8 +337,9 @@ impl Metrics {
 
 /// Corner radii.
 pub mod radius {
-    pub const CONTROL: u8 = 4;
-    pub const OVERLAY: u8 = 4;
+    // Spectrum 2's softer controls, restrained to suit dense desktop editors.
+    pub const CONTROL: u8 = 6;
+    pub const OVERLAY: u8 = 8;
 }
 
 /// Motion durations in seconds. Set `Theme::reduced_motion` to zero them.

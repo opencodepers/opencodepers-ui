@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+
+- OpenEmber is now a first-class Rust accent preset, with the same accessible
+  colour values used by the DOM web package.
+- Browser renderers: compile the same egui app to WebAssembly with Eframe
+  WebRunner, or use the framework-free DOM package for native HTML controls
+  and responsive editor layouts. CI tests the DOM package and builds a
+  self-contained WASM playground artifact.
+- Native/browser target-specific eframe features to keep X11 and Wayland out
+  of WebAssembly builds.
+- A browser integration guide covering platform service adapters, browser
+  constraints and reuse across Grove, Stream, Muslin and OpenEmber.
+
 ### Changed
 
 - The showcase components page is now a browser: a grouped sidebar, one

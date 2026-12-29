@@ -38,3 +38,38 @@ jobs:
         run: cargo test --locked -p opencodepers-ui
       - name: Build showcase
         run: cargo build --locked -p showcase
+
+  web-ui-package:
+    name: Test framework-free web UI package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test web tokens and components
+        run: npm test
+      - name: Validate npm package contents
+        run: npm pack --dry-run
+
+  web:
+    name: Build browser playground
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-bindgen CLI matching Cargo.lock
+        run: |
+          VERSION=$(python3 -c 'import tomllib; lock = tomllib.load(open("Cargo.lock", "rb")); print(next(p["version"] for p in lock["package"] if p["name"] == "wasm-bindgen"))')
+          cargo install wasm-bindgen-cli --version "$VERSION" --locked
+      - name: Build self-contained browser playground
+        run: python3 web/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencodepers-ui-browser-playground
+          path: web/dist/playground.html
+          if-no-files-found: error
+          retention-days: 7
