@@ -114,7 +114,7 @@ The only runtime dependency is `egui`.
 - [Components](docs/components.md): APIs, examples, keyboard behaviour
 - [Theming and density](docs/theming.md)
 - [Changelog](CHANGELOG.md)
-- [Screenshots](docs/shots/showcase/)
+- [Screenshots](docs/shots/0.3.0/)
 - [Next batch](docs/next-batch.md)
 
 ## Checks
@@ -126,12 +126,12 @@ cargo test --locked -p opencodepers-ui
 cargo build --locked -p showcase
 ```
 
-Screenshots (`docs/shots/showcase/`) come from `xtask/shots`, a standalone
+Screenshots (`docs/shots/0.3.0/`) come from `xtask/shots`, a standalone
 maintainer tool. It renders headlessly through egui_kittest's wgpu backend
 (CPU adapter; on Linux install `mesa-vulkan-drivers`):
 
 ```sh
-cargo run --manifest-path xtask/shots/Cargo.toml -- docs/shots/showcase
+cargo run --manifest-path xtask/shots/Cargo.toml -- docs/shots/0.3.0
 ```
 
 ## Licence

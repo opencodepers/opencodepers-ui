@@ -90,6 +90,12 @@ impl App {
         &mut self.gallery
     }
 
+    /// Switch between dark and light mode. Used by `xtask/shots`.
+    pub fn set_dark(&mut self, ctx: &egui::Context, dark: bool) {
+        self.dark = dark;
+        install(ctx, &self.theme());
+    }
+
     fn theme(&self) -> Theme {
         let mode = if self.dark { Mode::Dark } else { Mode::Light };
         let mut t = Theme::new(APPS[self.app], mode, Density::ALL[self.density]);

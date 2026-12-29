@@ -1,4 +1,4 @@
-//! Renders the showcase headlessly and writes PNGs to `docs/shots/showcase/`.
+//! Renders the showcase headlessly and writes PNGs to an output directory.
 //!
 //! Run from the repository root:
 //!
@@ -19,6 +19,7 @@ struct Shot {
     name: &'static str,
     width: f32,
     height: f32,
+    dark: bool,
     page: usize,
     /// Gallery page to open, by its sidebar name.
     component: Option<&'static str>,
@@ -29,6 +30,7 @@ const SHOTS: &[Shot] = &[
         name: "workspace-1440x900",
         width: 1440.0,
         height: 900.0,
+        dark: true,
         page: 0,
         component: None,
     },
@@ -36,6 +38,7 @@ const SHOTS: &[Shot] = &[
         name: "workspace-1280x800",
         width: 1280.0,
         height: 800.0,
+        dark: true,
         page: 0,
         component: None,
     },
@@ -43,6 +46,7 @@ const SHOTS: &[Shot] = &[
         name: "gallery-1440x900",
         width: 1440.0,
         height: 900.0,
+        dark: true,
         page: 1,
         component: Some("Button"),
     },
@@ -50,6 +54,7 @@ const SHOTS: &[Shot] = &[
         name: "gallery-1280x800",
         width: 1280.0,
         height: 800.0,
+        dark: true,
         page: 1,
         component: Some("Number input"),
     },
@@ -57,8 +62,25 @@ const SHOTS: &[Shot] = &[
         name: "gallery-1440x900-banner",
         width: 1440.0,
         height: 900.0,
+        dark: true,
         page: 1,
         component: Some("Banner"),
+    },
+    Shot {
+        name: "light-theme-1440x900",
+        width: 1440.0,
+        height: 900.0,
+        dark: false,
+        page: 1,
+        component: Some("Badge"),
+    },
+    Shot {
+        name: "dark-theme-1440x900",
+        width: 1440.0,
+        height: 900.0,
+        dark: true,
+        page: 1,
+        component: Some("Badge"),
     },
 ];
 
@@ -70,6 +92,7 @@ fn render(shot: &Shot, out: &PathBuf) -> Result<(), String> {
         .build_eframe(|cc| {
             let mut app = App::new(&cc.egui_ctx);
             app.set_page(shot.page);
+            app.set_dark(&cc.egui_ctx, shot.dark);
             if let Some(name) = shot.component {
                 app.gallery_mut().select(name);
             }
@@ -91,7 +114,7 @@ fn main() {
     let out = std::env::args()
         .nth(1)
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("docs/shots/showcase"));
+        .unwrap_or_else(|| PathBuf::from("docs/shots/0.3.0"));
     std::fs::create_dir_all(&out).expect("create output directory");
     let mut failed = false;
     for shot in SHOTS {

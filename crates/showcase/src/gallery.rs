@@ -1943,8 +1943,14 @@ impl Gallery {
                 });
                 row(ui, "Error", |ui| {
                     let mut bad = String::from("oak bark?");
-                    ui.add(TextInput::new(&mut bad).error(true).label("Error"));
-                    primitives::field_message(ui, "Use letters, numbers and underscores.", true);
+                    ui.vertical(|ui| {
+                        ui.add(TextInput::new(&mut bad).error(true).label("Error"));
+                        primitives::field_message(
+                            ui,
+                            "Use letters, numbers and underscores.",
+                            true,
+                        );
+                    });
                 });
                 row(ui, "Disabled", |ui| {
                     let mut off = String::from("oak_bark");
@@ -1953,22 +1959,24 @@ impl Gallery {
             }
             "Number input" => {
                 row(ui, "Mixed selection", |ui| {
-                    let response = ui.add(
-                        NumberInput::new(&mut self.number)
-                            .label("Height")
-                            .unit("m")
-                            .decimals(2)
-                            .default_value(2.4)
-                            .mixed_value(self.number_mixed),
-                    );
-                    if response.changed() {
-                        self.number_mixed = false;
-                    }
-                    primitives::field_message(
-                        ui,
-                        "An em dash means the selected objects have different values.",
-                        false,
-                    );
+                    ui.vertical(|ui| {
+                        let response = ui.add(
+                            NumberInput::new(&mut self.number)
+                                .label("Height")
+                                .unit("m")
+                                .decimals(2)
+                                .default_value(2.4)
+                                .mixed_value(self.number_mixed),
+                        );
+                        if response.changed() {
+                            self.number_mixed = false;
+                        }
+                        primitives::field_message(
+                            ui,
+                            "An em dash means the selected objects have different values.",
+                            false,
+                        );
+                    });
                 });
                 row(ui, "Stacked", |ui| {
                     ui.vertical(|ui| self.stack(ui));
@@ -2011,16 +2019,22 @@ impl Gallery {
             }
             "Vector input" => {
                 row(ui, "Mixed axes", |ui| {
-                    let response = ui.add(
-                        VectorInput::new(&mut self.vector)
-                            .label("Location")
-                            .unit("m")
-                            .mixed_value(self.vector_mixed),
-                    );
-                    if response.changed() {
-                        self.vector_mixed = [false; 3];
-                    }
-                    primitives::field_message(ui, "Each axis can be mixed independently.", false);
+                    ui.vertical(|ui| {
+                        let response = ui.add(
+                            VectorInput::new(&mut self.vector)
+                                .label("Location")
+                                .unit("m")
+                                .mixed_value(self.vector_mixed),
+                        );
+                        if response.changed() {
+                            self.vector_mixed = [false; 3];
+                        }
+                        primitives::field_message(
+                            ui,
+                            "Each axis can be mixed independently.",
+                            false,
+                        );
+                    });
                 });
                 row(ui, "Location", |ui| {
                     ui.add(
